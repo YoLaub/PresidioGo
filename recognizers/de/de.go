@@ -13,14 +13,13 @@
 package de
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 	"unicode"
 
 	"github.com/YoLaub/PresidioGo/pii"
 	"github.com/YoLaub/PresidioGo/recognizer"
-
-	"regexp"
 )
 
 // All returns the 13 German recognizers for the given language (Presidio
@@ -272,7 +271,8 @@ func NewSocialSecurity(language string) *recognizer.PatternRecognizer {
 				return verdict(false)
 			}
 			day, month := head[2]*10+head[3], head[4]*10+head[5]
-			if !(day >= 1 && day <= 31 || day >= 51 && day <= 81) || month < 1 || month > 12 {
+			validDay := day >= 1 && day <= 31 || day >= 51 && day <= 81
+			if !validDay || month < 1 || month > 12 {
 				return verdict(false)
 			}
 			eff := string(rs[:8]) + letterOrdinal(rs[8]) + string(rs[9:11])

@@ -94,7 +94,7 @@ func TestPatternRecognizer_NotPrecededBy(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var got [][2]int
+		got := make([][2]int, 0, len(results))
 		for _, res := range results {
 			got = append(got, [2]int{res.Start, res.End})
 		}

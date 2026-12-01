@@ -1,0 +1,31 @@
+{"text": "Meine Steuer-ID lautet 86095742719.", "results": [["DE_TAX_ID", 23, 34, 1.0]]}
+{"text": "Steuernummer 181/815/08155 beim Finanzamt", "results": [["DE_PLZ", 21, 26, 0.05], ["DE_TAX_NUMBER", 13, 26, 0.75]]}
+{"text": "Die Steuernummern sind 133/8150/8159 und 21/815/08150.", "results": [["DE_PLZ", 48, 53, 0.05], ["DE_TAX_NUMBER", 23, 36, 0.55], ["DE_TAX_NUMBER", 41, 53, 0.55]]}
+{"text": "Mein Finanzamt hat mir 133/8150/8159 zugeteilt.", "results": [["DE_TAX_NUMBER", 23, 36, 0.55]]}
+{"text": "133/8150/8159 ist meine Steuernummer.", "results": [["DE_TAX_NUMBER", 0, 13, 0.2]]}
+{"text": "Wohnhaft in der Hauptstraße 5, 10115 Berlin.", "results": [["DE_PLZ", 31, 36, 0.4]]}
+{"text": "PLZ: 80331 München", "results": [["DE_PLZ", 5, 10, 0.4]]}
+{"text": "Die Postleitzahl lautet 01001.", "results": [["DE_PLZ", 24, 29, 0.4]]}
+{"text": "Lieferadresse: Gartenweg 3, 22085 Hamburg", "results": [["DE_PLZ", 28, 33, 0.05]]}
+{"text": "10115 Berlin ohne Kontext", "results": [["DE_PLZ", 0, 5, 0.05]]}
+{"text": "Kennzeichen B AB 1234", "results": [["DE_KFZ", 12, 21, 0.65]]}
+{"text": "Mein Auto hat das Kennzeichen M-XY-999.", "results": [["DE_KFZ", 30, 38, 0.65]]}
+{"text": "Das Fahrzeug S AB 12 parkt hier.", "results": [["DE_KFZ", 13, 20, 0.65]]}
+{"text": "Die Fahrzeuge HH-AB 1234 und KA EF 1H.", "results": [["DE_KFZ", 14, 24, 0.65], ["DE_KFZ", 29, 37, 0.65]]}
+{"text": "Amtsgericht Köln HRB 12345", "results": [["DE_HANDELSREGISTER", 17, 26, 0.85], ["DE_PLZ", 21, 26, 0.05]]}
+{"text": "Die GmbH ist unter HRB 98765 eingetragen.", "results": [["DE_HANDELSREGISTER", 19, 28, 0.85], ["DE_PLZ", 23, 28, 0.05]]}
+{"text": "Betriebsstättennummer 021234568", "results": [["DE_BSNR", 22, 31, 0.55]]}
+{"text": "Die Praxis hat die BSNR 381789045.", "results": [["DE_BSNR", 24, 33, 0.55]]}
+{"text": "Meine Arztnummer ist 123456601.", "results": [["DE_BSNR", 21, 30, 0.2], ["DE_LANR", 21, 30, 1.0]]}
+{"text": "Das Rezept vom Hausarzt: 234567770.", "results": [["DE_BSNR", 25, 34, 0.2], ["DE_LANR", 25, 34, 1.0]]}
+{"text": "Krankenversichertennummer A000500015 bei der AOK", "results": [["DE_HEALTH_INSURANCE", 26, 36, 1.0]]}
+{"text": "Versichertennummer Z123456783", "results": [["DE_HEALTH_INSURANCE", 19, 29, 1.0]]}
+{"text": "Rentenversicherungsnummer 15070649C103", "results": [["DE_SOCIAL_SECURITY", 26, 38, 1.0]]}
+{"text": "Der Reisepass C01X00T41 ist gültig.", "results": [["DE_ID_CARD", 14, 23, 1.0], ["DE_PASSPORT", 14, 23, 1.0]]}
+{"text": "Personalausweis T22000124", "results": [["DE_ID_CARD", 16, 25, 0.85], ["DE_PASSPORT", 16, 25, 1.0]]}
+{"text": "USt-IdNr. DE136912011 und falsch DE136912012", "results": [["DE_FUEHRERSCHEIN", 10, 21, 0.35], ["DE_FUEHRERSCHEIN", 33, 44, 0.35], ["DE_VAT_ID", 10, 21, 1.0], ["DE_VAT_ID", 33, 44, 0.85]]}
+{"text": "Rechnung mit der Mehrwertsteuer DE 136 912 012", "results": [["DE_VAT_ID", 32, 46, 0.75]]}
+{"text": "Führerscheinnummer BO12345678A", "results": [["DE_FUEHRERSCHEIN", 19, 30, 0.7]]}
+{"text": "Mein Führerschein hat die Nummer HH98765432C.", "results": [["DE_FUEHRERSCHEIN", 33, 44, 0.7]]}
+{"text": "Ein langer Satz mit vielen Wörtern vor der Zahl Postleitzahl eins zwei drei vier fünf sechs 10115", "results": [["DE_PLZ", 92, 97, 0.4]]}
+{"text": "Sehr geehrte Damen und Herren, meine Steuer-ID ist 86095742719, meine Rentenversicherungsnummer 15070649C103, Versichertennummer A000500015. Wohnhaft in 10115 Berlin, Fahrzeug B XY 2024E. Firma: HRB 98765, USt-IdNr. DE136912011. Personalausweis L01X00T44.", "results": [["DE_FUEHRERSCHEIN", 216, 227, 0.35], ["DE_HANDELSREGISTER", 195, 204, 0.85], ["DE_HEALTH_INSURANCE", 129, 139, 1.0], ["DE_ID_CARD", 245, 254, 1.0], ["DE_KFZ", 176, 186, 0.65], ["DE_PASSPORT", 245, 254, 1.0], ["DE_PLZ", 153, 158, 0.05], ["DE_PLZ", 199, 204, 0.05], ["DE_SOCIAL_SECURITY", 96, 108, 1.0], ["DE_TAX_ID", 51, 62, 1.0], ["DE_VAT_ID", 216, 227, 1.0]]}
