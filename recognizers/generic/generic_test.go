@@ -91,3 +91,27 @@ func TestIban_LowercaseKeepsPatternScore(t *testing.T) {
 		t.Errorf("invalid lowercase IBAN must be rejected, got %+v", results)
 	}
 }
+
+// Presidio's email pattern uses \w, which is Unicode in Python's regex
+// module: accented local parts and domains match. Spans are those returned by
+// presidio-analyzer 2.2.366 (internal/testdata/unicode_corpus.jsonl).
+func TestEmail_UnicodeWordCharacters(t *testing.T) {
+	rec := generic.NewEmail("en")
+	for _, tc := range []struct {
+		text       string
+		start, end int
+	}{
+		{"contact : josé@example.org", 10, 26},
+		{"contact : jose@société.fr", 10, 25},
+		{"écrireàjose@example.org", 0, 23},
+		{"✉️josee@example.org", 1, 19}, // U+FE0F is a mark, hence a word character
+	} {
+		results, err := rec.Analyze(context.Background(), tc.text, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(results) != 1 || results[0].Start != tc.start || results[0].End != tc.end {
+			t.Errorf("%q: got %+v, want [%d:%d]", tc.text, results, tc.start, tc.end)
+		}
+	}
+}
