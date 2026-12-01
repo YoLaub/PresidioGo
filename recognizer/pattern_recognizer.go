@@ -16,6 +16,7 @@ type PatternRecognizer struct {
 	entity       string
 	language     string
 	patterns     []pii.Pattern
+	bounded      []*boundedPattern // per pattern; nil when it has no edge \b
 	validate     ValidateFunc
 	contextWords []string
 }
@@ -44,6 +45,10 @@ func NewPattern(name, entity, language string, patterns []pii.Pattern, opts ...O
 		entity:   entity,
 		language: language,
 		patterns: patterns,
+		bounded:  make([]*boundedPattern, len(patterns)),
+	}
+	for i, p := range patterns {
+		r.bounded[i] = newBoundedPattern(p.Regex)
 	}
 	for _, opt := range opts {
 		opt(r)
@@ -79,7 +84,13 @@ func (r *PatternRecognizer) Analyze(_ context.Context, text string, _ *nlp.Artif
 	var offsets []int
 	for i := range r.patterns {
 		p := &r.patterns[i]
-		for _, loc := range p.Regex.FindAllStringIndex(text, -1) {
+		var locs [][]int
+		if b := r.bounded[i]; b != nil {
+			locs = b.findAll(text)
+		} else {
+			locs = p.Regex.FindAllStringIndex(text, -1)
+		}
+		for _, loc := range locs {
 			score := p.Score
 			if r.validate != nil {
 				switch v := r.validate(text[loc[0]:loc[1]]); {

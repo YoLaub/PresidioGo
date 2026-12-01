@@ -1,5 +1,13 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-01 — unicode-word-boundary
+- Presidio uses the `regex` module, not `re`: its \w includes combining marks
+  (U+0301, U+FE0F). Probe the real engine char by char before porting rules.
+- Dropping the trailing \b from RE2 broke the driver-license pattern: in an
+  alternation, \b chooses the alternative. Only the leading one can go.
+- Two of my first test cases passed before the fix: always watch the red
+  bar fail for the reason you expect.
+
 ## 2026-12-01 — salted-hash / PDF
 - `mdls -name kMDItemNumberOfPages` reads the Spotlight index, which lags:
   it reported 4 pages for a 5-page PDF shipped in v0.3.1. Count pages with
