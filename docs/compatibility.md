@@ -86,6 +86,6 @@ Presidio column: entities its default service supports in English
 - `PHONE_NUMBER`: leniencies POSSIBLE and VALID (Presidio's default) only; STRICT and
   EXACT grouping are not supported. The matcher itself agrees with Python
   `phonenumbers` on 368/368 generated cases (`internal/phonematch`).
-- Context enhancement matches words exactly; Presidio also compares lemmas.
+- Context enhancement uses Presidio's settings (+0.35, 5 words before, substring match) on words as written; Presidio matches spaCy lemmas.
 - NER uses a BERT model through ONNX instead of spaCy: entities match by name,
   not span by span, and are not compared here.

@@ -128,8 +128,11 @@ le modèle :
 - **Téléphone** : niveaux de tolérance POSSIBLE et VALID seulement (VALID est le
   défaut de Presidio). Chercher dans les 8 régions par défaut coûte cher en
   mémoire ; `generic.WithPhoneRegions("FR")` réduit ce coût d'environ 8×.
-- **Contexte** : le boost contextuel compare les mots exacts ; Presidio compare
-  aussi les lemmes.
+- **Contexte** : mêmes réglages que Presidio (boost +0,35, 5 mots avant
+  l'entité, recherche par sous-chaîne), mais sur les mots tels qu'écrits alors
+  que Presidio cherche dans les lemmes de spaCy. La sous-chaîne couvre les
+  pluriels réguliers (« cartes » contient « carte ») ; une forme irrégulière peut
+  ne pas déclencher le boost.
 - **NER** : modèle BERT via ONNX au lieu de spaCy ; les entités ont les mêmes
   noms mais ne sont pas comparées span par span.
 
@@ -144,9 +147,11 @@ fait pas :
   protection des données dès la conception (art. 25) et la sécurité du
   traitement (art. 32).
 - **Pseudonymiser n'est pas anonymiser.** `Replace`, `Mask` et `Redact` retirent
-  la valeur du texte. `Encrypt` est réversible avec la clé. `Hash` est un
-  SHA-256 sans sel : pour un identifiant court (téléphone, NIR), on retrouve la
-  valeur en essayant toutes les possibilités. Une donnée pseudonymisée reste une
+  la valeur du texte. `Encrypt` est réversible avec la clé. `Hash` ajoute à
+  chaque entité un sel aléatoire de 32 octets, comme Presidio : on ne retrouve
+  pas un téléphone ou un NIR en essayant toutes les possibilités.
+  `HashWithSalt` donne un résultat stable (utile pour relier les documents d'une
+  même personne) ; le sel doit alors rester secret. Une donnée pseudonymisée reste une
   donnée personnelle au sens du RGPD (considérant 26) ; seule une anonymisation
   irréversible la fait sortir du champ du règlement.
 - **La détection n'est pas exhaustive.** Regex et checksums ne voient que ce qui
