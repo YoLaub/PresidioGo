@@ -1,5 +1,12 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-01 — iban
+- Found by running a realistic example, not by the test suite: the corpus
+  only had unspaced IBANs, so a v0.1 simplification (no separators, no
+  country formats) passed every check. Write showcase-style inputs early.
+- A fresh `IbanRecognizer()` is case-sensitive but the one the service loads
+  is not: take ground truth from the registry's instance, not a new object.
+
 ## 2026-12-01 — uuid-uk-nhs-ignorecase
 - The harness' score >= 0.4 filter hid a v0.1 porting bug for months: Presidio's
   AnalyzerEngine passes IGNORECASE to every recognizer (overriding the
