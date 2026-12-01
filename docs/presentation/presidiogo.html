@@ -54,8 +54,8 @@
   — as a library you import, not a Python service you deploy.</p>
 
   <div class="kpis">
-    <div class="kpi"><b>~6×</b><span>faster than Presidio on one CPU core (113 ms vs ~650 ms, same 26 KB text)</span></div>
-    <div class="kpi"><b>78 / 78</b><span>spans identical to the official Presidio service, at every score level</span></div>
+    <div class="kpi"><b>~6×</b><span>faster than Presidio on one CPU core (110 ms vs ~650 ms, same 26 KB text)</span></div>
+    <div class="kpi"><b>81 / 81</b><span>spans identical to the official Presidio service, at every score level</span></div>
     <div class="kpi"><b>0</b><span>runtime dependencies by default: pure Go, one static binary</span></div>
   </div>
 
@@ -138,18 +138,48 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
 </section>
 
 <section class="page">
+  <div class="eyebrow">Real output, pinned in CI</div>
+  <h2 style="margin-top:0">One message, before and after</h2>
+  <p>Produced by <code>go run ./examples/showcase</code>. A test compares it byte for byte with
+  <code>examples/showcase/testdata/output.golden</code>: if the library's behavior changes, the build
+  fails. All values are synthetic (computed checksums, fiction phone range, documentation IP).</p>
+  <h3>Input</h3>
+  <div class="box" style="font-size:9.5pt">Bonjour, je m&#x27;appelle Claire Dubois, née le 14/03/1990. Mon numéro de sécurité sociale : 2 90 03 75 056 412 54. Pour le remboursement, mon IBAN est FR76 3000 1000 6400 0123 4567 831 et ma carte 4012 8888 8888 1881. Vous pouvez me joindre au 01 99 00 12 34 ou à claire.dubois@example.org. Mon entreprise (SIREN 732 829 320) a immatriculé le véhicule AB-123-CD. Dernière connexion depuis 192.0.2.44.</div>
+  <h3>Anonymized</h3>
+  <div class="box" style="font-size:9.5pt; background: var(--accent-soft); border-color: var(--accent)">Bonjour, je m&#x27;appelle Claire Dubois, née le &lt;DATE_TIME&gt;. Mon numéro de sécurité sociale : &lt;FR_NIR&gt;. Pour le remboursement, mon IBAN est &lt;IBAN_CODE&gt; et ma carte ***************1881. Vous pouvez me joindre au &lt;FR_PHONE_NUMBER&gt; ou à &lt;EMAIL_ADDRESS&gt;. Mon entreprise (SIREN &lt;FR_SIREN&gt;) a immatriculé le véhicule &lt;FR_LICENSE_PLATE&gt;. Dernière connexion depuis &lt;IP_ADDRESS&gt;.</div>
+  <h3>Detected (score ≥ 0.4)</h3>
+  <table>
+    <tr><th>Entity</th><th>Value</th><th class="num">Score</th><th>Recognizer</th></tr>
+    <tr><td><code>DATE_TIME</code></td><td>14/03/1990</td><td class="num">0.60</td><td class="note">DateRecognizer</td></tr>
+    <tr><td><code>FR_NIR</code></td><td>2 90 03 75 056 412 54</td><td class="num">1.00</td><td class="note">FrNirRecognizer, context +0.35</td></tr>
+    <tr><td><code>IBAN_CODE</code></td><td>FR76 3000 1000 6400 0123 4567 831</td><td class="num">1.00</td><td class="note">IbanRecognizer, context +0.35</td></tr>
+    <tr><td><code>CREDIT_CARD</code></td><td>4012 8888 8888 1881</td><td class="num">1.00</td><td class="note">CreditCardRecognizer</td></tr>
+    <tr><td><code>FR_PHONE_NUMBER</code></td><td>01 99 00 12 34</td><td class="num">0.75</td><td class="note">FrPhoneRecognizer, context +0.35</td></tr>
+    <tr><td><code>PHONE_NUMBER</code></td><td>01 99 00 12 34</td><td class="num">0.40</td><td class="note">PhoneRecognizer</td></tr>
+    <tr><td><code>EMAIL_ADDRESS</code></td><td>claire.dubois@example.org</td><td class="num">0.50</td><td class="note">EmailRecognizer</td></tr>
+    <tr><td><code>URL</code></td><td>example.org</td><td class="num">0.50</td><td class="note">UrlRecognizer</td></tr>
+    <tr><td><code>FR_SIREN</code></td><td>732 829 320</td><td class="num">1.00</td><td class="note">FrSirenRecognizer, context +0.35</td></tr>
+    <tr><td><code>FR_LICENSE_PLATE</code></td><td>AB-123-CD</td><td class="num">0.75</td><td class="note">FrLicensePlateRecognizer, context +0.35</td></tr>
+    <tr><td><code>IP_ADDRESS</code></td><td>192.0.2.44</td><td class="num">0.60</td><td class="note">IpRecognizer</td></tr>
+  </table>
+  <p class="note">Not detected: the name “Claire Dubois” — names need the optional NER (build tag <code>onnx</code>).
+  Overlaps are settled by score: <code>FR_PHONE_NUMBER</code> (0.75) beats <code>PHONE_NUMBER</code> (0.40),
+  and the email contains the URL <code>example.org</code>.</p>
+</section>
+
+<section class="page">
   <div class="eyebrow">Measured, not claimed</div>
   <h2 style="margin-top:0">Speed: side by side with the official image</h2>
   <p>Same text (26 KB of French prose with PII), language <code>en</code>, median of 20 runs.
   Presidio runs inside <code>presidio-analyzer:2.2.366</code>, timed in-process (no HTTP) and through its API.</p>
   <table>
     <tr><th>Setup</th><th class="num">Median per analysis</th><th class="num">Results</th></tr>
-    <tr class="hl"><td>PresidioGo, 1 core</td><td class="num">113 ms</td><td class="num">1300</td></tr>
-    <tr><td>PresidioGo, 2 cores</td><td class="num">60 ms</td><td class="num">1300</td></tr>
+    <tr class="hl"><td>PresidioGo, 1 core</td><td class="num">110 ms</td><td class="num">1300</td></tr>
+    <tr><td>PresidioGo, 2 cores</td><td class="num">61 ms</td><td class="num">1300</td></tr>
     <tr><td>PresidioGo, 10 cores</td><td class="num">26 ms</td><td class="num">1300</td></tr>
-    <tr class="hl"><td>Presidio, in-process (spaCy NER included)</td><td class="num">654 ms</td><td class="num">1400</td></tr>
-    <tr><td>Presidio, in-process, NER recognizer removed</td><td class="num">668 ms</td><td class="num">1300</td></tr>
-    <tr><td>Presidio, REST API</td><td class="num">675 ms</td><td class="num">1400</td></tr>
+    <tr class="hl"><td>Presidio, in-process (spaCy NER included)</td><td class="num">651 ms</td><td class="num">1400</td></tr>
+    <tr><td>Presidio, in-process, NER recognizer removed</td><td class="num">643 ms</td><td class="num">1300</td></tr>
+    <tr><td>Presidio, REST API</td><td class="num">668 ms</td><td class="num">1400</td></tr>
   </table>
   <p class="note">Python runs single-threaded, so the fair comparison is PresidioGo on one core.
   Removing Presidio's NER results leaves exactly the same 1300 results as PresidioGo; the spaCy
@@ -161,8 +191,9 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
   (entity, start, end) found by either side is compared, at every score level.</p>
   <table>
     <tr><th>Evidence</th><th class="num">Result</th></tr>
-    <tr><td>Spans vs the official Presidio service (17 entity types)</td><td class="num">78 / 78</td></tr>
+    <tr><td>Spans vs the official Presidio service (17 entity types)</td><td class="num">81 / 81</td></tr>
     <tr><td>Phone matcher vs Python <code>phonenumbers</code> (generated cases)</td><td class="num">368 / 368</td></tr>
+    <tr><td>IBAN recognizer vs the service's own <code>IbanRecognizer</code> (spans and scores)</td><td class="num">342 / 342</td></tr>
     <tr><td>Non-NER entities of Presidio's default English service covered</td><td class="num">all</td></tr>
   </table>
   <p>Comparing at every score paid off: it exposed a bug the usual 0.4 threshold had hidden

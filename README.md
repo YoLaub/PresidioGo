@@ -109,7 +109,7 @@ le modèle :
   code Python (par AST, pas retranscrits à la main) et un corpus oracle
   (`internal/testdata/oracle.jsonl`) issu des tests de Presidio verrouille la
   non-régression. Le harness E2E compare span par span avec le service
-  Presidio officiel, à tous les niveaux de score : **78/78 spans identiques**,
+  Presidio officiel, à tous les niveaux de score : **81/81 spans identiques**,
   et toutes les entités non-NER du service anglais par défaut sont couvertes.
   Détail par entité : [`docs/compatibility.md`](docs/compatibility.md).
 - **NER maîtrisé.** Là où Presidio embarque spaCy, PresidioGo propose un NER
