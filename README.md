@@ -37,8 +37,9 @@ de Presidio.
 
 | Groupe | Entités |
 |---|---|
-| Génériques | `CREDIT_CARD` (Luhn), `EMAIL_ADDRESS`, `IBAN_CODE` (mod-97), `IP_ADDRESS` (v4/v6), `URL`, `MAC_ADDRESS`, `CRYPTO` (base58check, bech32) |
+| Génériques | `CREDIT_CARD` (Luhn), `EMAIL_ADDRESS`, `IBAN_CODE` (mod-97), `IP_ADDRESS` (v4/v6), `URL`, `MAC_ADDRESS`, `CRYPTO` (base58check, bech32), `PHONE_NUMBER` (règles libphonenumber, multi-pays), `DATE_TIME` (dont ISO 8601), `UUID` |
 | États-Unis | `US_SSN`, `US_ITIN`, `US_PASSPORT`, `US_DRIVER_LICENSE`, `US_BANK_NUMBER`, `ABA_ROUTING_NUMBER`, `US_NPI` (Luhn), `US_MBI`, `MEDICAL_LICENSE` (DEA) |
+| Royaume-Uni | `UK_NHS` (mod-11) |
 | France | `FR_NIR` (clé 97, Corse incluse), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV), `FR_PHONE_NUMBER` |
 | NER (opt-in) | `PERSON`, `LOCATION`, `ORGANIZATION`, `NRP` via BERT-NER (ONNX) |
 
@@ -59,19 +60,38 @@ le modèle :
 - **100 % Go pur par défaut.** Sans le tag `onnx`, aucune dépendance cgo ni
   binaire externe : la lib se cross-compile et s'embarque dans un binaire
   statique unique (CLI, Lambda, sidecar…).
-- **Rapide et sobre.** Regex RE2 en temps linéaire garanti, recognizers exécutés
-  en parallèle (goroutines), fenêtre contextuelle bornée. Mesuré sur un document
-  de 30 Ko avec les 28 recognizers en+fr : **13,3 ms et 3,8 Mo alloués par
-  analyse** (contre 550 ms / 534 Mo avant optimisation — ×41 en vitesse, ÷139
-  en mémoire).
+- **Rapide.** Regex RE2 en temps linéaire garanti, recognizers exécutés en
+  parallèle (goroutines). Sur le même texte de 26 Ko, comparé à l'image
+  officielle `presidio-analyzer` 2.2.366 : **113 ms sur un seul cœur contre
+  ~650 ms pour Presidio** (~6×, Python n'utilisant qu'un cœur), et 26 ms sur
+  10 cœurs. Méthode et chiffres complets : [`docs/benchmark.md`](docs/benchmark.md).
 - **Fidèle à l'original.** Les patterns et règles de validation sont extraits du
   code Python (par AST, pas retranscrits à la main) et un corpus oracle
   (`internal/testdata/oracle.jsonl`) issu des tests de Presidio verrouille la
-  non-régression. Le harness E2E compare span par span avec le
-  presidio-analyzer Python : **100 % d'accord** sur les entités communes.
+  non-régression. Le harness E2E compare span par span avec le service
+  Presidio officiel, à tous les niveaux de score : **78/78 spans identiques**,
+  et toutes les entités non-NER du service anglais par défaut sont couvertes.
+  Détail par entité : [`docs/compatibility.md`](docs/compatibility.md).
 - **NER maîtrisé.** Là où Presidio embarque spaCy, PresidioGo propose un NER
   opt-in : tokenizer WordPiece et agrégation BIO en pur Go, inférence
   BERT-NER via ONNX Runtime uniquement si vous activez le tag de build.
+
+## Limites (à connaître avant de l'adopter)
+
+- **Version 0.x** : l'API peut encore bouger.
+- **Couverture pays** : génériques, États-Unis, Royaume-Uni (NHS) et France.
+  Les autres pays que Presidio propose (désactivés par défaut chez lui) ne sont
+  pas encore portés.
+- **Unicode** : `\b`, `\d` et `\w` sont ASCII en Go, Unicode en Python. Un
+  numéro collé à une lettre accentuée (`é5/21`) peut être détecté ici et pas par
+  Presidio ; les emails IDN bruts ne sont pas détectés.
+- **Téléphone** : niveaux de tolérance POSSIBLE et VALID seulement (VALID est le
+  défaut de Presidio). Chercher dans les 8 régions par défaut coûte cher en
+  mémoire ; `generic.WithPhoneRegions("FR")` réduit ce coût d'environ 8×.
+- **Contexte** : le boost contextuel compare les mots exacts ; Presidio compare
+  aussi les lemmes.
+- **NER** : modèle BERT via ONNX au lieu de spaCy ; les entités ont les mêmes
+  noms mais ne sont pas comparées span par span.
 
 ## Installation
 
@@ -145,11 +165,17 @@ rien à configurer.
 ```sh
 go test ./...          # tests (TDD, corpus oracle)
 golangci-lint run      # lint
-go run ./internal/oracleharness   # E2E vs presidio-analyzer Python (Docker, port 5002)
+
+# Comparaison avec le service Presidio officiel
+docker run -d --name presidio-analyzer-e2e -p 127.0.0.1:5002:3000 \
+    ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366
+go run ./internal/oracleharness -report docs/compatibility.md   # E2E span par span
+go run ./internal/benchharness > docs/benchmark.md               # benchmark côte à côte
 ```
 
-Statut : v0.2 — pipeline complet (analyzer, anonymizer, 21 recognizers en/fr,
-NER ONNX, harness oracle). Feuille de route : `docs/PLAN.md`, fiches par
+Statut : v0.3 (preview) — pipeline complet (analyzer, anonymizer,
+25 recognizers génériques/US/UK/FR, NER ONNX optionnel, harness E2E et
+benchmark contre Presidio). Feuille de route : `docs/PLAN.md`, fiches par
 feature : `docs/index/`.
 
 ## Licence
