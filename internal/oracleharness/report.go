@@ -55,7 +55,7 @@ func writeReport(path, url string, stats entityStats, agree, total int) error {
 
 	fmt.Fprintf(&b, "## Span agreement on the oracle corpus\n\n")
 	fmt.Fprintf(&b, "Each English case of `internal/testdata/oracle.jsonl` (built from Presidio's own\n")
-	fmt.Fprintf(&b, "tests) runs through both engines. A span (entity, start, end, score ≥ 0.4) found by\n")
+	fmt.Fprintf(&b, "tests) runs through both engines. A span (entity, start, end, any score above 0) found by\n")
 	fmt.Fprintf(&b, "either side counts once; it agrees when both sides report it. Presidio results from\n")
 	fmt.Fprintf(&b, "its NER (spaCy) count only when they match a Go span.\n\n")
 	fmt.Fprintf(&b, "**Overall: %d/%d spans agree (%.1f %%).** The corpus is small: read the\n", agree, total, percent(agree, total))

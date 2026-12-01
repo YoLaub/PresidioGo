@@ -1,5 +1,12 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-01 — uuid-uk-nhs-ignorecase
+- The harness' score >= 0.4 filter hid a v0.1 porting bug for months: Presidio's
+  AnalyzerEngine passes IGNORECASE to every recognizer (overriding the
+  recognizer's own flags), so `[A-Z]` matches lowercase. Compare at every score.
+- Check behavior on the running service, not by reading one recognizer:
+  IbanRecognizer sets its own flags without IGNORECASE, yet the engine wins.
+
 ## 2026-12-01 — benchmark-vs-presidio
 - The official container sees 2 CPUs and Python is single-threaded: comparing
   it to Go on 10 cores flatters Go ×4. Report GOMAXPROCS=1 as the fair row.

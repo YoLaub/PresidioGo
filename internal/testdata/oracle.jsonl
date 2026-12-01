@@ -61,3 +61,7 @@
 {"id": "us-passport", "source": "presidio test_us_passport_recognizer.py", "language": "en", "text": "my travel document is A12803456", "expected": [{"entity_type": "US_PASSPORT", "start": 22, "end": 31, "min_score": 0.0}]}
 {"id": "us-driver-license", "source": "presidio test_us_driver_license_recognizer.py", "language": "en", "text": "H12234567", "expected": [{"entity_type": "US_DRIVER_LICENSE", "start": 0, "end": 9, "min_score": 0.3}]}
 {"id": "us-bank-number", "source": "presidio test_us_bank_recognizer.py", "language": "en", "text": "945456787654", "expected": [{"entity_type": "US_BANK_NUMBER", "start": 0, "end": 12, "min_score": 0.05}]}
+{"id": "iban-lowercase", "source": "presidio service (IGNORECASE engine flag)", "language": "en", "text": "iban gb29nwbk60161331926819", "expected": [{"entity_type": "IBAN_CODE", "start": 5, "end": 27, "min_score": 0.5}]}
+{"id": "us-passport-lowercase", "source": "presidio service (IGNORECASE engine flag)", "language": "en", "text": "passport a12803456", "expected": [{"entity_type": "US_PASSPORT", "start": 9, "end": 18, "min_score": 0.1}]}
+{"id": "us-driver-license-lowercase", "source": "presidio service (IGNORECASE engine flag)", "language": "en", "text": "license h12234567", "expected": [{"entity_type": "US_DRIVER_LICENSE", "start": 8, "end": 17, "min_score": 0.3}]}
+{"id": "us-mbi-lowercase", "source": "presidio service (IGNORECASE engine flag)", "language": "en", "text": "medicare 1eg4-te5-mk73", "expected": [{"entity_type": "US_MBI", "start": 9, "end": 22, "min_score": 0.5}]}

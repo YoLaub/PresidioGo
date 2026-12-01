@@ -6,11 +6,11 @@ against `ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366` (default "en" con
 ## Span agreement on the oracle corpus
 
 Each English case of `internal/testdata/oracle.jsonl` (built from Presidio's own
-tests) runs through both engines. A span (entity, start, end, score ≥ 0.4) found by
+tests) runs through both engines. A span (entity, start, end, any score above 0) found by
 either side counts once; it agrees when both sides report it. Presidio results from
 its NER (spaCy) count only when they match a Go span.
 
-**Overall: 32/32 spans agree (100.0 %).** The corpus is small: read the
+**Overall: 78/78 spans agree (100.0 %).** The corpus is small: read the
 per-entity counts as a regression check, not as a statistical measure.
 
 | Entity | Spans compared | Agreement |
@@ -19,25 +19,27 @@ per-entity counts as a regression check, not as a statistical measure.
 | `CRYPTO` | 1 | 100 % |
 | `DATE_TIME` | 5 | 100 % |
 | `EMAIL_ADDRESS` | 1 | 100 % |
-| `IBAN_CODE` | 1 | 100 % |
+| `IBAN_CODE` | 2 | 100 % |
 | `IP_ADDRESS` | 2 | 100 % |
 | `MAC_ADDRESS` | 1 | 100 % |
 | `MEDICAL_LICENSE` | 1 | 100 % |
 | `PHONE_NUMBER` | 11 | 100 % |
+| `UK_NHS` | 2 | 100 % |
 | `URL` | 3 | 100 % |
-| `US_ITIN` | 1 | 100 % |
-| `US_SSN` | 2 | 100 % |
+| `US_BANK_NUMBER` | 11 | 100 % |
+| `US_DRIVER_LICENSE` | 23 | 100 % |
+| `US_ITIN` | 2 | 100 % |
+| `US_PASSPORT` | 5 | 100 % |
+| `US_SSN` | 3 | 100 % |
+| `UUID` | 2 | 100 % |
 | `ABA_ROUTING_NUMBER` | 0 | not loaded by Presidio's default service: nothing to compare |
 | `FR_LICENSE_PLATE` | 0 | no Presidio equivalent (France) |
 | `FR_NIR` | 0 | no Presidio equivalent (France) |
 | `FR_PHONE_NUMBER` | 0 | no Presidio equivalent (France) |
 | `FR_SIREN` | 0 | no Presidio equivalent (France) |
 | `FR_SIRET` | 0 | no Presidio equivalent (France) |
-| `US_BANK_NUMBER` | 0 | no span in the corpus: not compared yet |
-| `US_DRIVER_LICENSE` | 0 | no span in the corpus: not compared yet |
 | `US_MBI` | 0 | not loaded by Presidio's default service: nothing to compare |
 | `US_NPI` | 0 | not loaded by Presidio's default service: nothing to compare |
-| `US_PASSPORT` | 0 | no span in the corpus: not compared yet |
 
 ## Entity coverage
 
@@ -65,7 +67,7 @@ Presidio column: entities its default service supports in English
 | `ORGANIZATION` | — | ✅ | NER: PresidioGo needs the `onnx` build tag (BERT), Presidio uses spaCy |
 | `PERSON` | ✅ | ✅ | NER: PresidioGo needs the `onnx` build tag (BERT), Presidio uses spaCy |
 | `PHONE_NUMBER` | ✅ | ✅ |  |
-| `UK_NHS` | ✅ | — | not ported yet |
+| `UK_NHS` | ✅ | ✅ |  |
 | `URL` | ✅ | ✅ |  |
 | `US_BANK_NUMBER` | ✅ | ✅ |  |
 | `US_DRIVER_LICENSE` | ✅ | ✅ |  |
@@ -74,7 +76,7 @@ Presidio column: entities its default service supports in English
 | `US_NPI` | — | ✅ | ported, but not loaded by Presidio's default service |
 | `US_PASSPORT` | ✅ | ✅ |  |
 | `US_SSN` | ✅ | ✅ |  |
-| `UUID` | ✅ | — | not ported yet |
+| `UUID` | ✅ | ✅ |  |
 
 ## Known divergences
 
