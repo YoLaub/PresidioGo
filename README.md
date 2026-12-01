@@ -33,6 +33,8 @@ Un match regex peut être **validé** (checksum OK → score maximal), **invalid
 (checksum KO → rejeté) ou laissé au score du pattern — exactement la sémantique
 de Presidio.
 
+![Pipeline PresidioGo : le texte passe par le registry, les recognizers en parallèle, le boost contextuel et le filtrage, puis l'anonymizer applique un opérateur par entité — le tout dans le processus Go](docs/assets/pipeline.svg)
+
 ### Entités supportées
 
 | Groupe | Entités |
@@ -92,6 +94,38 @@ le modèle :
   aussi les lemmes.
 - **NER** : modèle BERT via ONNX au lieu de spaCy ; les entités ont les mêmes
   noms mais ne sont pas comparées span par span.
+
+## Europe et RGPD
+
+PresidioGo est un outil qui aide à protéger des données personnelles ; il ne
+rend pas un traitement conforme à lui seul. Ce qu'il apporte, et ce qu'il ne
+fait pas :
+
+- **Les données restent chez vous.** L'analyse tourne dans votre processus :
+  aucun envoi à un service tiers pour cette étape. C'est cohérent avec la
+  protection des données dès la conception (art. 25) et la sécurité du
+  traitement (art. 32).
+- **Pseudonymiser n'est pas anonymiser.** `Replace`, `Mask` et `Redact` retirent
+  la valeur du texte. `Encrypt` est réversible avec la clé. `Hash` est un
+  SHA-256 sans sel : pour un identifiant court (téléphone, NIR), on retrouve la
+  valeur en essayant toutes les possibilités. Une donnée pseudonymisée reste une
+  donnée personnelle au sens du RGPD (considérant 26) ; seule une anonymisation
+  irréversible la fait sortir du champ du règlement.
+- **La détection n'est pas exhaustive.** Regex et checksums ne voient que ce qui
+  a un format. Un nom (sans le NER), une adresse postale ou une donnée de santé
+  écrite en toutes lettres passent à travers. Pour les données sensibles
+  (art. 9), prévoyez d'autres contrôles.
+- **France** : NIR, SIREN, SIRET, plaques et téléphones français, absents de
+  Presidio. L'usage du NIR est strictement encadré en France : le détecter aide
+  à le repérer là où il ne devrait pas être (logs, tickets, exports).
+- **Reste de l'Europe** : couvert seulement pour l'IBAN (tous pays) et les
+  téléphones (régions DE et FR par défaut, et tout numéro au format
+  international `+CC`). Presidio propose l'Allemagne, l'Espagne, l'Italie, la
+  Pologne, la Finlande et la Suède (désactivés par défaut chez lui) : ce sont
+  les prochains candidats au portage.
+
+Cette section décrit le fonctionnement de l'outil ; ce n'est pas un avis
+juridique.
 
 ## Installation
 
