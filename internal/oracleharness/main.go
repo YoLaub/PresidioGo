@@ -100,14 +100,14 @@ func main() {
 		}
 		goSet := map[span]bool{}
 		for _, r := range goResults {
-			if !excluded[r.EntityType] && r.Score >= 0.4 {
+			if !excluded[r.EntityType] && r.Score > 0 {
 				goSet[span{r.EntityType, r.Start, r.End}] = true
 			}
 		}
 		pySet := map[span]bool{}        // any Python recognizer
 		pyPatternSet := map[span]bool{} // Python pattern recognizers only
 		for _, r := range pyResults {
-			if !excluded[r.EntityType] && r.Score >= 0.4 {
+			if !excluded[r.EntityType] && r.Score > 0 {
 				pySet[span{r.EntityType, r.Start, r.End}] = true
 				if !nerRecognizers[r.Explanation.Recognizer] {
 					pyPatternSet[span{r.EntityType, r.Start, r.End}] = true
