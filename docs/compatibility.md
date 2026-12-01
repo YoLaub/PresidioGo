@@ -82,11 +82,22 @@ Presidio column: entities its default service supports in English
 
 - `\b` and `\w` follow the Unicode word definition of Python's `regex` module
   (checked on `internal/testdata/unicode_corpus.jsonl`: accented, Cyrillic, CJK
-  neighbors, non-breaking spaces, non-ASCII digits, accented emails). Residual edge:
-  a trailing `\b` right after a non-ASCII letter may still differ.
+  neighbors, non-breaking spaces, non-ASCII digits, accented emails).
 - `PHONE_NUMBER`: leniencies POSSIBLE and VALID (Presidio's default) only; STRICT and
   EXACT grouping are not supported. The matcher itself agrees with Python
   `phonenumbers` on 368/368 generated cases (`internal/phonematch`).
-- Context enhancement uses Presidio's settings (+0.35, 5 words before, substring match) on words as written; Presidio matches spaCy lemmas.
+- Context enhancement uses Presidio's settings (+0.35, 5 words before, substring match) on words as written; Presidio matches spaCy lemmas,
+  skips stop words when counting the 5 words and keeps some hyphenated words whole.
+
+## Germany
+
+Presidio ships 13 German recognizers, disabled in its default service, so they are
+checked outside this harness, in `recognizers/de`:
+
+- recognizers alone (`scripts/gen_de_truth.py`): 46/46 texts give the same types,
+  spans and scores;
+- with context, against AnalyzerEngine + `de_core_news_sm`
+  (`scripts/gen_de_context_truth.py`): 27/31 agree; the 4 others differ in the context
+  window only (stop words, a hyphenated token, a spaCy lemma) and are pinned in the test.
 - NER uses a BERT model through ONNX instead of spaCy: entities match by name,
   not span by span, and are not compared here.

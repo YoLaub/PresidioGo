@@ -17,5 +17,5 @@ decisions:
   - "2026-12-01: stayed on RE2 (linear time); cost +13% on one core"
 ---
 
-**What**: removes the README's Unicode limit. Residual, unobserved edge: a
-trailing \b right after a non-ASCII letter.
+**What**: removes the README's Unicode limit. The residual edge (trailing
+\b after a non-ASCII letter) was closed in okf-022.

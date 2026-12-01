@@ -1,5 +1,16 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-01 — de-recognizers
+- The residual edge I had called "theoretical" (trailing \b after a non-ASCII
+  char) was the only failing German case: a value ending in an Arabic-Indic
+  digit. Don't label a known gap unobservable before a corpus hunts for it.
+- Presidio's service answers "No matching recognizers" for "de": disabled
+  recognizers need truth from the recognizer objects, and context truth needs
+  `spacy download de_core_news_sm` inside the container.
+- Context divergences came from spaCy's tokens, not from patterns: it keeps
+  USt-IdNr whole, skips stop words in the 5-word window, and lemmatizes
+  Lieferadresse to "lieferadres". Inspect nlp_artifacts before blaming a port.
+
 ## 2026-12-01 — unicode-word-boundary
 - Presidio uses the `regex` module, not `re`: its \w includes combining marks
   (U+0301, U+FE0F). Probe the real engine char by char before porting rules.
