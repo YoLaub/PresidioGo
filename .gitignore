@@ -15,3 +15,6 @@ Thumbs.db
 
 # Env local
 .env
+
+# Local clone of upstream Presidio for comparison (not part of this module)
+/comparatif/
