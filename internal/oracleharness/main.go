@@ -3,7 +3,7 @@
 //
 // Usage :
 //
-//	docker run -d -p 5002:5001 -e PORT=5001 <image presidio-analyzer>
+//	docker run -d -p 127.0.0.1:5002:3000 ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366
 //	go run ./internal/oracleharness            # PRESIDIO_URL défaut http://localhost:5002
 //
 // Critère v0.1.0 (docs/PLAN.md §7) : ≥ 95 % d'accord sur les entités pattern.
@@ -25,11 +25,11 @@ import (
 )
 
 // excluded : entités hors comparaison — NER (moteurs différents : spaCy vs
-// BERT), DATE_TIME/PHONE_NUMBER (recognizers non portés), et ABA/NPI/MBI que
+// BERT), DATE_TIME (recognizer non porté), et ABA/NPI/MBI que
 // le registre PAR DÉFAUT du service Python ne charge pas (voir /recognizers).
 var excluded = map[string]bool{
 	"PERSON": true, "LOCATION": true, "ORGANIZATION": true, "NRP": true,
-	"DATE_TIME": true, "PHONE_NUMBER": true,
+	"DATE_TIME":          true,
 	"ABA_ROUTING_NUMBER": true, "US_NPI": true, "US_MBI": true,
 }
 

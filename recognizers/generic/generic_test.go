@@ -12,8 +12,8 @@ import (
 // TestOracle exécute les recognizers génériques sur le corpus oracle partagé.
 func TestOracle(t *testing.T) {
 	recognizers := generic.All("en")
-	if len(recognizers) < 7 {
-		t.Fatalf("generic.All doit fournir au moins 7 recognizers, obtenu %d", len(recognizers))
+	if len(recognizers) < 8 {
+		t.Fatalf("generic.All doit fournir au moins 8 recognizers, obtenu %d", len(recognizers))
 	}
 	oracletest.Run(t, recognizers)
 }

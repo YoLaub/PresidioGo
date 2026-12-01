@@ -1,5 +1,21 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-01 — phone-number
+- nyaruka/phonenumbers: `NewPhoneNumberMatcher` and `CheckNumberGroupingIsValid`
+  are empty stubs; `AllNumberGroupsRemainGrouped`, `AllNumberGroupsAreExactlyPresent`,
+  `ContainsMoreThanOneSlashInNationalNumber` and `UNWANTED_END_CHAR_PATTERN`
+  (Java `&&` class syntax, meaningless in RE2) are wrong. Only parse/validate/
+  metadata are trustworthy — read a Go port's source before assuming parity.
+- Ground truth generated from the reference Python lib (scripts/gen_phone_truth.py)
+  made the port pass 368/368 first try; a mutated truth line confirmed the test bites.
+- Python Unicode `\d \s \w` ≠ Go ASCII ones: translate to `\p{Nd}`, explicit
+  space class, `[\p{L}\p{N}_]`. Python `search(s, pos+1)` advances one code
+  point: advance by the rune's size in Go, never by 1 byte.
+- Benchmark caught a ×10 regression (7.8 → 79 ms): nyaruka Parse allocates
+  heavily and runs ×8 regions. Concurrent regions → ~27 ms wall, CPU/alloc unchanged.
+- `go build ./internal/oracleharness` drops a binary at the repo root: use `go vet`
+  or `go build -o /dev/null` to check that it compiles.
+
 ## 2026-07-17 — Rétro v0.2.0 (performance)
 **Leçon majeure** : le benchmark baseline a invalidé l'intuition — le goulot
 n'était pas la séquentialité des recognizers mais la fenêtre contextuelle
