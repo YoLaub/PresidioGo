@@ -25,11 +25,10 @@ import (
 )
 
 // excluded : entités hors comparaison — NER (moteurs différents : spaCy vs
-// BERT), DATE_TIME (recognizer non porté), et ABA/NPI/MBI que
+// BERT), et ABA/NPI/MBI que
 // le registre PAR DÉFAUT du service Python ne charge pas (voir /recognizers).
 var excluded = map[string]bool{
 	"PERSON": true, "LOCATION": true, "ORGANIZATION": true, "NRP": true,
-	"DATE_TIME":          true,
 	"ABA_ROUTING_NUMBER": true, "US_NPI": true, "US_MBI": true,
 }
 
@@ -40,10 +39,22 @@ type oracleCase struct {
 }
 
 type pyResult struct {
-	EntityType string  `json:"entity_type"`
-	Start      int     `json:"start"`
-	End        int     `json:"end"`
-	Score      float64 `json:"score"`
+	EntityType  string  `json:"entity_type"`
+	Start       int     `json:"start"`
+	End         int     `json:"end"`
+	Score       float64 `json:"score"`
+	Explanation struct {
+		Recognizer string `json:"recognizer"`
+	} `json:"analysis_explanation"`
+}
+
+// nerRecognizers produce entities from the NLP engine. DATE_TIME, for one,
+// comes from both DateRecognizer (pattern) and SpacyRecognizer (NER), and
+// Presidio keeps the NER span when it contains the pattern one with a higher
+// score. So a Go span agrees if Python has it from ANY recognizer, while a
+// Python-only span is a disagreement only if a pattern recognizer produced it.
+var nerRecognizers = map[string]bool{
+	"SpacyRecognizer": true, "StanzaRecognizer": true, "TransformersRecognizer": true,
 }
 
 func main() {
@@ -88,10 +99,14 @@ func main() {
 				goSet[span{r.EntityType, r.Start, r.End}] = true
 			}
 		}
-		pySet := map[span]bool{}
+		pySet := map[span]bool{}        // any Python recognizer
+		pyPatternSet := map[span]bool{} // Python pattern recognizers only
 		for _, r := range pyResults {
 			if !excluded[r.EntityType] && r.Score >= 0.4 {
 				pySet[span{r.EntityType, r.Start, r.End}] = true
+				if !nerRecognizers[r.Explanation.Recognizer] {
+					pyPatternSet[span{r.EntityType, r.Start, r.End}] = true
+				}
 			}
 		}
 		for s := range goSet {
@@ -102,7 +117,7 @@ func main() {
 				fmt.Printf("  [%s] Go seul   : %s [%d:%d]\n", c.ID, s.entity, s.start, s.end)
 			}
 		}
-		for s := range pySet {
+		for s := range pyPatternSet {
 			if !goSet[s] {
 				total++
 				fmt.Printf("  [%s] Python seul : %s [%d:%d]\n", c.ID, s.entity, s.start, s.end)
@@ -158,7 +173,7 @@ func waitHealthy(url string) error {
 }
 
 func analyzePython(url, text, lang string) []pyResult {
-	body, _ := json.Marshal(map[string]any{"text": text, "language": lang})
+	body, _ := json.Marshal(map[string]any{"text": text, "language": lang, "return_decision_process": true})
 	resp, err := http.Post(url+"/analyze", "application/json", bytes.NewReader(body))
 	if err != nil {
 		panic(err)

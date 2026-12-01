@@ -43,3 +43,11 @@
 {"id": "phone-france-international", "source": "presidio test_phone_recognizer.py", "language": "en", "text": "My US number is (415) 555-0132, and my international one is +33 1 42 68 53 00", "expected": [{"entity_type": "PHONE_NUMBER", "start": 16, "end": 30, "min_score": 0.4}, {"entity_type": "PHONE_NUMBER", "start": 60, "end": 77, "min_score": 0.4}]}
 {"id": "phone-rune-offsets", "source": "presidigo-go", "language": "fr", "text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "expected": [{"entity_type": "PHONE_NUMBER", "start": 21, "end": 38, "min_score": 0.4}]}
 {"id": "phone-glued-to-letters", "source": "presidigo-go", "language": "en", "text": "abc4155550132 et 4155550132def", "expected": [], "forbid": ["PHONE_NUMBER"]}
+{"id": "date-mm-dd-yyyy", "source": "presidio test_date_recognizer.py", "language": "en", "text": "Today is 5-20-2021", "expected": [{"entity_type": "DATE_TIME", "start": 9, "end": 18, "min_score": 0.6}]}
+{"id": "date-iso", "source": "presidio test_date_recognizer.py", "language": "en", "text": "Today is 2021-05-21", "expected": [{"entity_type": "DATE_TIME", "start": 9, "end": 19, "min_score": 0.6}]}
+{"id": "date-dotted", "source": "presidio test_date_recognizer.py", "language": "en", "text": "Today is 21.5.2021", "expected": [{"entity_type": "DATE_TIME", "start": 9, "end": 18, "min_score": 0.6}]}
+{"id": "date-month-name", "source": "presidio test_date_recognizer.py", "language": "en", "text": "Today is 5-May-2021", "expected": [{"entity_type": "DATE_TIME", "start": 9, "end": 19, "min_score": 0.6}]}
+{"id": "date-iso8601-tz", "source": "presidio test_date_recognizer.py", "language": "en", "text": "Today is 2024-06-05T09:15:30.500-07:00 or not?", "expected": [{"entity_type": "DATE_TIME", "start": 9, "end": 38, "min_score": 0.6}]}
+{"id": "date-iso8601-invalid-month", "source": "presidio test_date_recognizer.py", "language": "en", "text": "2024-13-15T14:30:00Z", "expected": [], "forbid": ["DATE_TIME"]}
+{"id": "date-glued-word", "source": "presidio test_date_recognizer.py", "language": "en", "text": "Today is2024-03-15T14:30Z", "expected": [], "forbid": ["DATE_TIME"]}
+{"id": "date-rune-offsets", "source": "presidigo-go", "language": "fr", "text": "Né le 21/05/1990 à Zoé 🙂", "expected": [{"entity_type": "DATE_TIME", "start": 6, "end": 16, "min_score": 0.6}]}
