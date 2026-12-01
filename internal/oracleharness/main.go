@@ -5,6 +5,7 @@
 //
 //	docker run -d -p 127.0.0.1:5002:3000 ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366
 //	go run ./internal/oracleharness            # PRESIDIO_URL défaut http://localhost:5002
+//	go run ./internal/oracleharness -report docs/compatibility.md
 //
 // Critère v0.1.0 (docs/PLAN.md §7) : ≥ 95 % d'accord sur les entités pattern.
 // Le NER n'est pas comparé (moteurs différents : spaCy vs BERT ONNX).
@@ -15,6 +16,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"net/http"
 	"os"
@@ -58,6 +60,8 @@ var nerRecognizers = map[string]bool{
 }
 
 func main() {
+	reportPath := flag.String("report", "", "write a Markdown compatibility report to this path")
+	flag.Parse()
 	url := os.Getenv("PRESIDIO_URL")
 	if url == "" {
 		url = "http://localhost:5002"
@@ -74,6 +78,7 @@ func main() {
 	}
 
 	agree, total := 0, 0
+	stats := entityStats{}
 	for _, c := range cases {
 		if c.Text == "" {
 			continue
@@ -111,6 +116,7 @@ func main() {
 		}
 		for s := range goSet {
 			total++
+			stats.add(s.entity, pySet[s])
 			if pySet[s] {
 				agree++
 			} else {
@@ -120,6 +126,7 @@ func main() {
 		for s := range pyPatternSet {
 			if !goSet[s] {
 				total++
+				stats.add(s.entity, false)
 				fmt.Printf("  [%s] Python seul : %s [%d:%d]\n", c.ID, s.entity, s.start, s.end)
 			}
 		}
@@ -130,6 +137,12 @@ func main() {
 		pct = float64(agree) / float64(total) * 100
 	}
 	fmt.Printf("\nAccord Go/Python sur les entités pattern : %d/%d (%.1f %%)\n", agree, total, pct)
+	if *reportPath != "" {
+		if err := writeReport(*reportPath, url, stats, agree, total); err != nil {
+			fmt.Fprintf(os.Stderr, "rapport : %v\n", err)
+			os.Exit(1)
+		}
+	}
 	if pct < 95 {
 		fmt.Println("SOUS le critère v0.1.0 (95 %)")
 		os.Exit(1)
