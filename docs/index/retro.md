@@ -1,5 +1,13 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-01 — benchmark-vs-presidio
+- The official container sees 2 CPUs and Python is single-threaded: comparing
+  it to Go on 10 cores flatters Go ×4. Report GOMAXPROCS=1 as the fair row.
+- `docker exec python /tmp/script.py` puts /tmp, not the cwd, on sys.path:
+  set `PYTHONPATH=/app` to import presidio_analyzer in the official image.
+- Wrote a report note ("counts differ by design") before measuring; the data
+  said the opposite (1300 = 1300). Write interpretation after the numbers.
+
 ## 2026-12-01 — date-time
 - Harness dropped to 68 %: every gap was SpacyRecognizer emitting DATE_TIME.
   Excluding by entity type breaks once an entity has a pattern AND a NER
