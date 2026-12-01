@@ -1,5 +1,15 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-01 — date-time
+- Harness dropped to 68 %: every gap was SpacyRecognizer emitting DATE_TIME.
+  Excluding by entity type breaks once an entity has a pattern AND a NER
+  source; filter by `analysis_explanation.recognizer` (return_decision_process).
+- Then 2 "Go only" spans: Presidio's final dedup had dropped DateRecognizer's
+  span under spaCy's identical, higher-scored one. Compare asymmetrically
+  (Go span vs any Python source; Python-only spans from patterns only).
+- The analyzer's context enhancer is on by default: recognizer-level ports of
+  Presidio tests must use `analyzer.WithEnhancer(nil)`.
+
 ## 2026-12-01 — phone-number
 - nyaruka/phonenumbers: `NewPhoneNumberMatcher` and `CheckNumberGroupingIsValid`
   are empty stubs; `AllNumberGroupsRemainGrouped`, `AllNumberGroupsAreExactlyPresent`,
