@@ -3,7 +3,7 @@
 //
 // Usage :
 //
-//	docker run -d -p 5002:5001 -e PORT=5001 <image presidio-analyzer>
+//	docker run -d -p 127.0.0.1:5002:3000 ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366
 //	go run ./internal/oracleharness            # PRESIDIO_URL défaut http://localhost:5002
 //
 // Critère v0.1.0 (docs/PLAN.md §7) : ≥ 95 % d'accord sur les entités pattern.

@@ -2,7 +2,7 @@
 id: okf-015
 feature: phone-number
 branch: feature/phone-number
-status: e2e-pending
+status: done
 files:
   - internal/phonematch/phonematch.go (port of libphonenumber PhoneNumberMatcher)
   - recognizers/generic/phone.go (PhoneRecognizer, PHONE_NUMBER)
@@ -10,6 +10,7 @@ files:
 tests:
   - internal/phonematch/phonematch_test.go (368 cases vs Python phonenumbers 9.0.37, 100 %)
   - recognizers/generic/phone_test.go (test_phone_recognizer.py ported) + 8 oracle cases
+  - E2E harness vs official presidio-analyzer 2.2.366: 27/27 (100 %)
 decisions:
   - "2026-12-01: nyaruka/phonenumbers used for parse/validate only; its matcher is a stub and several helpers are buggy → matcher ported from Python"
   - "2026-12-01: leniency POSSIBLE and VALID only (STRICT/EXACT_GROUPING need alternate formats nyaruka lacks)"
@@ -24,4 +25,5 @@ words, containment dedup. Offsets in runes.
 
 **Cost** (BenchmarkAnalyze_RegistryComplet, 30 KB, en+fr): 7.8 ms → ~27 ms
 wall, 3.6 MB → 21.6 MB allocated. Dominated by nyaruka Parse allocations,
-×8 regions. E2E harness vs presidio-analyzer not yet run.
+×8 regions; defaults kept for Presidio parity, `WithPhoneRegions("FR")` cuts
+it ~8×. E2E run against the official image (the fork is absent on this machine).
