@@ -80,12 +80,13 @@ Presidio column: entities its default service supports in English
 
 ## Known divergences
 
-- Go's `\b`, `\d` and `\w` are ASCII; Python's are Unicode. A match glued to an
-  accented letter (e.g. `é5/21`) can be found by PresidioGo and not by Presidio;
-  raw IDN email addresses are not detected (punycode `xn--` forms are).
+- `\b` and `\w` follow the Unicode word definition of Python's `regex` module
+  (checked on `internal/testdata/unicode_corpus.jsonl`: accented, Cyrillic, CJK
+  neighbors, non-breaking spaces, non-ASCII digits, accented emails). Residual edge:
+  a trailing `\b` right after a non-ASCII letter may still differ.
 - `PHONE_NUMBER`: leniencies POSSIBLE and VALID (Presidio's default) only; STRICT and
   EXACT grouping are not supported. The matcher itself agrees with Python
   `phonenumbers` on 368/368 generated cases (`internal/phonematch`).
-- Context enhancement matches words exactly; Presidio also compares lemmas.
+- Context enhancement uses Presidio's settings (+0.35, 5 words before, substring match) on words as written; Presidio matches spaCy lemmas.
 - NER uses a BERT model through ONNX instead of spaCy: entities match by name,
   not span by span, and are not compared here.

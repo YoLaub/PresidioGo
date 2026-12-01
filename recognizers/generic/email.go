@@ -7,12 +7,21 @@ import (
 	"github.com/YoLaub/PresidioGo/recognizer"
 )
 
-// Regex portée telle quelle du fork (RE2-compatible). Divergence assumée :
-// \w est ASCII en Go alors qu'il est Unicode en Python — les emails IDN
-// bruts ne sont pas détectés (les formes punycode xn-- le sont).
+// emailWord is \w as Python's regex module defines it (Presidio's engine):
+// letters, marks, Nd/Nl digits, connector punctuation and zero-width joiners.
+// Go's \w is ASCII-only, which missed accented local parts and IDN domains.
+const emailWord = `\p{L}\p{M}\p{Nd}\p{Nl}\p{Pc}\x{200C}\x{200D}`
+
+// emailSpecial are the local-part symbols allowed by Presidio's pattern.
+const emailSpecial = "!#$%&'*+\\-/=?^_`{|}~"
+
+// emailPattern is Presidio's EmailRecognizer pattern with \w spelled out:
+// \b((([S\w])|([S\w][S\.\w]{0,}[S\w]))[@]\w+(?:-+\w+)*(?:\.\w+(?:-+\w+)*)+)\b
 var emailPattern = pii.Pattern{
-	Name:  "Email (Medium)",
-	Regex: regexp.MustCompile(`\b((([!#$%&'*+\-/=?^_` + "`" + `{|}~\w])|([!#$%&'*+\-/=?^_` + "`" + `{|}~\w][!#$%&'*+\-/=?^_` + "`" + `{|}~\.\w]{0,}[!#$%&'*+\-/=?^_` + "`" + `{|}~\w]))[@]\w+(?:-+\w+)*(?:\.\w+(?:-+\w+)*)+)\b`),
+	Name: "Email (Medium)",
+	Regex: regexp.MustCompile(`\b(((` + "[" + emailSpecial + emailWord + "]" + `)|(` +
+		"[" + emailSpecial + emailWord + "][" + emailSpecial + `\.` + emailWord + "]{0,}[" + emailSpecial + emailWord + "]" +
+		`))[@][` + emailWord + `]+(?:-+[` + emailWord + `]+)*(?:\.[` + emailWord + `]+(?:-+[` + emailWord + `]+)*)+)\b`),
 	Score: 0.5,
 }
 

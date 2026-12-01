@@ -102,15 +102,17 @@ le modèle :
   statique unique (CLI, Lambda, sidecar…).
 - **Rapide.** Regex RE2 en temps linéaire garanti, recognizers exécutés en
   parallèle (goroutines). Sur le même texte de 26 Ko, comparé à l'image
-  officielle `presidio-analyzer` 2.2.366 : **110 ms sur un seul cœur contre
-  ~650 ms pour Presidio** (~6×, Python n'utilisant qu'un cœur), et 26 ms sur
+  officielle `presidio-analyzer` 2.2.366 : **125 ms sur un seul cœur contre
+  ~655 ms pour Presidio** (~5×, Python n'utilisant qu'un cœur), et 29 ms sur
   10 cœurs. Méthode et chiffres complets : [`docs/benchmark.md`](docs/benchmark.md).
 - **Fidèle à l'original.** Les patterns et règles de validation sont extraits du
   code Python (par AST, pas retranscrits à la main) et un corpus oracle
   (`internal/testdata/oracle.jsonl`) issu des tests de Presidio verrouille la
   non-régression. Le harness E2E compare span par span avec le service
   Presidio officiel, à tous les niveaux de score : **81/81 spans identiques**,
-  et toutes les entités non-NER du service anglais par défaut sont couvertes.
+  plus 39/39 sur un corpus Unicode (lettres accentuées ou cyrilliques collées aux
+  valeurs, espaces insécables, chiffres non ASCII, emails accentués). Toutes les
+  entités non-NER du service anglais par défaut sont couvertes.
   Détail par entité : [`docs/compatibility.md`](docs/compatibility.md).
 - **NER maîtrisé.** Là où Presidio embarque spaCy, PresidioGo propose un NER
   opt-in : tokenizer WordPiece et agrégation BIO en pur Go, inférence
@@ -122,14 +124,14 @@ le modèle :
 - **Couverture pays** : génériques, États-Unis, Royaume-Uni (NHS) et France.
   Les autres pays que Presidio propose (désactivés par défaut chez lui) ne sont
   pas encore portés.
-- **Unicode** : `\b`, `\d` et `\w` sont ASCII en Go, Unicode en Python. Un
-  numéro collé à une lettre accentuée (`é5/21`) peut être détecté ici et pas par
-  Presidio ; les emails IDN bruts ne sont pas détectés.
 - **Téléphone** : niveaux de tolérance POSSIBLE et VALID seulement (VALID est le
   défaut de Presidio). Chercher dans les 8 régions par défaut coûte cher en
   mémoire ; `generic.WithPhoneRegions("FR")` réduit ce coût d'environ 8×.
-- **Contexte** : le boost contextuel compare les mots exacts ; Presidio compare
-  aussi les lemmes.
+- **Contexte** : mêmes réglages que Presidio (boost +0,35, 5 mots avant
+  l'entité, recherche par sous-chaîne), mais sur les mots tels qu'écrits alors
+  que Presidio cherche dans les lemmes de spaCy. La sous-chaîne couvre les
+  pluriels réguliers (« cartes » contient « carte ») ; une forme irrégulière peut
+  ne pas déclencher le boost.
 - **NER** : modèle BERT via ONNX au lieu de spaCy ; les entités ont les mêmes
   noms mais ne sont pas comparées span par span.
 
@@ -144,9 +146,11 @@ fait pas :
   protection des données dès la conception (art. 25) et la sécurité du
   traitement (art. 32).
 - **Pseudonymiser n'est pas anonymiser.** `Replace`, `Mask` et `Redact` retirent
-  la valeur du texte. `Encrypt` est réversible avec la clé. `Hash` est un
-  SHA-256 sans sel : pour un identifiant court (téléphone, NIR), on retrouve la
-  valeur en essayant toutes les possibilités. Une donnée pseudonymisée reste une
+  la valeur du texte. `Encrypt` est réversible avec la clé. `Hash` ajoute à
+  chaque entité un sel aléatoire de 32 octets, comme Presidio : on ne retrouve
+  pas un téléphone ou un NIR en essayant toutes les possibilités.
+  `HashWithSalt` donne un résultat stable (utile pour relier les documents d'une
+  même personne) ; le sel doit alors rester secret. Une donnée pseudonymisée reste une
   donnée personnelle au sens du RGPD (considérant 26) ; seule une anonymisation
   irréversible la fait sortir du champ du règlement.
 - **La détection n'est pas exhaustive.** Regex et checksums ne voient que ce qui

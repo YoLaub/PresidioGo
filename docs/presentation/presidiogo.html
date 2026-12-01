@@ -42,6 +42,8 @@
   .note { font-size: 8.8pt; color: var(--muted); }
   .box { border: 1px solid var(--line); border-radius: 3mm; padding: 3mm 4mm; }
   .page { break-after: page; }
+  .compact th, .compact td { padding: 1.1mm 2mm; }
+  .compact h2 { margin-top: 5mm; }
   .foot { margin-top: 6mm; font-size: 8.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 2mm; }
 </style>
 </head>
@@ -54,7 +56,7 @@
   — as a library you import, not a Python service you deploy.</p>
 
   <div class="kpis">
-    <div class="kpi"><b>~6×</b><span>faster than Presidio on one CPU core (110 ms vs ~650 ms, same 26 KB text)</span></div>
+    <div class="kpi"><b>~5×</b><span>faster than Presidio on one CPU core (125 ms vs ~655 ms, same 26 KB text)</span></div>
     <div class="kpi"><b>81 / 81</b><span>spans identical to the official Presidio service, at every score level</span></div>
     <div class="kpi"><b>0</b><span>runtime dependencies by default: pure Go, one static binary</span></div>
   </div>
@@ -125,8 +127,8 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
       <h3>What it does not do</h3>
       <ul>
         <li><b>Pseudonymizing is not anonymizing.</b> <code>Encrypt</code> is reversible with
-          the key; <code>Hash</code> is unsalted SHA-256, so short identifiers (phone, NIR)
-          can be recovered by brute force. Pseudonymized data is still personal data
+          the key; <code>Hash</code> adds a random 32-byte salt per entity, as Presidio does;
+          <code>HashWithSalt</code> is stable for linking records, and its salt must stay secret. Pseudonymized data is still personal data
           (Recital 26).</li>
         <li><b>Detection is not exhaustive.</b> Patterns only see what has a format: names
           (without NER), postal addresses or health data written in plain words slip
@@ -167,19 +169,19 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
   and the email contains the URL <code>example.org</code>.</p>
 </section>
 
-<section class="page">
+<section class="page compact">
   <div class="eyebrow">Measured, not claimed</div>
   <h2 style="margin-top:0">Speed: side by side with the official image</h2>
   <p>Same text (26 KB of French prose with PII), language <code>en</code>, median of 20 runs.
   Presidio runs inside <code>presidio-analyzer:2.2.366</code>, timed in-process (no HTTP) and through its API.</p>
   <table>
     <tr><th>Setup</th><th class="num">Median per analysis</th><th class="num">Results</th></tr>
-    <tr class="hl"><td>PresidioGo, 1 core</td><td class="num">110 ms</td><td class="num">1300</td></tr>
-    <tr><td>PresidioGo, 2 cores</td><td class="num">61 ms</td><td class="num">1300</td></tr>
-    <tr><td>PresidioGo, 10 cores</td><td class="num">26 ms</td><td class="num">1300</td></tr>
-    <tr class="hl"><td>Presidio, in-process (spaCy NER included)</td><td class="num">651 ms</td><td class="num">1400</td></tr>
-    <tr><td>Presidio, in-process, NER recognizer removed</td><td class="num">643 ms</td><td class="num">1300</td></tr>
-    <tr><td>Presidio, REST API</td><td class="num">668 ms</td><td class="num">1400</td></tr>
+    <tr class="hl"><td>PresidioGo, 1 core</td><td class="num">125 ms</td><td class="num">1300</td></tr>
+    <tr><td>PresidioGo, 2 cores</td><td class="num">68 ms</td><td class="num">1300</td></tr>
+    <tr><td>PresidioGo, 10 cores</td><td class="num">29 ms</td><td class="num">1300</td></tr>
+    <tr class="hl"><td>Presidio, in-process (spaCy NER included)</td><td class="num">660 ms</td><td class="num">1400</td></tr>
+    <tr><td>Presidio, in-process, NER recognizer removed</td><td class="num">652 ms</td><td class="num">1300</td></tr>
+    <tr><td>Presidio, REST API</td><td class="num">653 ms</td><td class="num">1400</td></tr>
   </table>
   <p class="note">Python runs single-threaded, so the fair comparison is PresidioGo on one core.
   Removing Presidio's NER results leaves exactly the same 1300 results as PresidioGo; the spaCy
@@ -194,20 +196,18 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
     <tr><td>Spans vs the official Presidio service (17 entity types)</td><td class="num">81 / 81</td></tr>
     <tr><td>Phone matcher vs Python <code>phonenumbers</code> (generated cases)</td><td class="num">368 / 368</td></tr>
     <tr><td>IBAN recognizer vs the service's own <code>IbanRecognizer</code> (spans and scores)</td><td class="num">342 / 342</td></tr>
+    <tr><td>Unicode corpus: accented/Cyrillic/CJK neighbors, NBSP, non-ASCII digits, accented emails</td><td class="num">39 / 39</td></tr>
     <tr><td>Non-NER entities of Presidio's default English service covered</td><td class="num">all</td></tr>
   </table>
-  <p>Comparing at every score paid off: it exposed a bug the usual 0.4 threshold had hidden
-  (Presidio's engine matches case-insensitively, so <code>a12803456</code> is a passport too).
-  It is fixed. Reproduce: <code>go run ./internal/oracleharness -report docs/compatibility.md</code>.</p>
+  <p>Comparing at every score exposed a bug the usual 0.4 threshold hid (Presidio matches case-insensitively: <code>a12803456</code> is a passport too). Fixed. Reproduce: <code>go run ./internal/oracleharness</code>.</p>
 
   <div class="box">
     <h3 style="margin-top:0">Known limits</h3>
     <ul>
       <li>v0.x: the API may still change.</li>
       <li>Countries: generic, US, UK (NHS) and France. Other Presidio countries are not ported yet.</li>
-      <li>Go's <code>\b</code>, <code>\d</code>, <code>\w</code> are ASCII; Python's are Unicode (e.g. <code>é5/21</code>).</li>
       <li>Phone: POSSIBLE and VALID leniencies only. Searching 8 regions costs memory; restrict regions to cut it ~8×.</li>
-      <li>Context boost matches exact words; Presidio also compares lemmas.</li>
+      <li>Context boost: Presidio's settings, on words as written instead of spaCy lemmas.</li>
     </ul>
   </div>
 

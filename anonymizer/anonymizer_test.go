@@ -129,24 +129,56 @@ func TestMask_FromEnd(t *testing.T) {
 	}
 }
 
-func TestHash_Sha256Deterministe(t *testing.T) {
+// Like Presidio's hash operator, Hash salts each entity with 32 random bytes,
+// so equal values give different digests and short identifiers cannot be
+// recovered by trying every possibility.
+func TestHash_RandomSaltByDefault(t *testing.T) {
 	eng := anonymizer.New()
 	ops := map[string]anonymizer.Operator{"DEFAULT": anonymizer.Hash()}
-	out1, err := eng.Anonymize("x info@presidio.site",
-		[]pii.Result{res("EMAIL_ADDRESS", 2, 20, 0.5)}, ops)
+	results := []pii.Result{res("EMAIL_ADDRESS", 2, 20, 0.5)}
+	out1, err := eng.Anonymize("x info@presidio.site", results, ops)
 	if err != nil {
 		t.Fatal(err)
 	}
-	out2, _ := eng.Anonymize("x info@presidio.site",
-		[]pii.Result{res("EMAIL_ADDRESS", 2, 20, 0.5)}, ops)
-	if out1.Text != out2.Text {
-		t.Error("le hash doit être déterministe")
+	out2, err := eng.Anonymize("x info@presidio.site", results, ops)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if strings.Contains(out1.Text, "info@") {
-		t.Errorf("PII encore présente : %q", out1.Text)
+	if out1.Text == out2.Text {
+		t.Error("two hashes of the same value must differ (random salt)")
 	}
-	if len(out1.Text) != len("x ")+64 { // sha256 hex
-		t.Errorf("longueur inattendue : %q", out1.Text)
+	const unsalted = "x 3e66dc68d1f4cae7d398dcce076a0525ec69d053eb846a240416439e2e8258f4"
+	if strings.Contains(out1.Text, "info@") || len(out1.Text) != len("x ")+64 || out1.Text == unsalted {
+		t.Errorf("unexpected hash output %q", out1.Text)
+	}
+}
+
+// HashWithSalt reproduces Presidio's hash with a user salt: sha256(text + salt),
+// deterministic, for referential integrity across a dataset.
+func TestHashWithSalt_MatchesPresidioFormula(t *testing.T) {
+	op, err := anonymizer.HashWithSalt([]byte("0123456789abcdef"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = "x 7a60c6f11cf50d6dbd3e2de76ede6fe3d440a9f7d146d02d6244fab7a0b68a67"
+	for range 2 {
+		out, err := anonymizer.New().Anonymize("x info@presidio.site",
+			[]pii.Result{res("EMAIL_ADDRESS", 2, 20, 0.5)}, map[string]anonymizer.Operator{"DEFAULT": op})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if out.Text != want {
+			t.Errorf("got %q, want %q", out.Text, want)
+		}
+	}
+}
+
+// Presidio rejects an empty salt or one shorter than 16 bytes (128 bits).
+func TestHashWithSalt_RejectsShortSalt(t *testing.T) {
+	for _, salt := range [][]byte{nil, []byte("only-15-bytes!!")} {
+		if _, err := anonymizer.HashWithSalt(salt); err == nil {
+			t.Errorf("salt of %d bytes must be rejected", len(salt))
+		}
 	}
 }
 

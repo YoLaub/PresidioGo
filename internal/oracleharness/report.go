@@ -112,13 +112,14 @@ func writeReport(path, url string, stats entityStats, agree, total int) error {
 	}
 
 	fmt.Fprintf(&b, "\n## Known divergences\n\n")
-	fmt.Fprintf(&b, "- Go's `\\b`, `\\d` and `\\w` are ASCII; Python's are Unicode. A match glued to an\n")
-	fmt.Fprintf(&b, "  accented letter (e.g. `é5/21`) can be found by PresidioGo and not by Presidio;\n")
-	fmt.Fprintf(&b, "  raw IDN email addresses are not detected (punycode `xn--` forms are).\n")
+	fmt.Fprintf(&b, "- `\\b` and `\\w` follow the Unicode word definition of Python's `regex` module\n")
+	fmt.Fprintf(&b, "  (checked on `internal/testdata/unicode_corpus.jsonl`: accented, Cyrillic, CJK\n")
+	fmt.Fprintf(&b, "  neighbors, non-breaking spaces, non-ASCII digits, accented emails). Residual edge:\n")
+	fmt.Fprintf(&b, "  a trailing `\\b` right after a non-ASCII letter may still differ.\n")
 	fmt.Fprintf(&b, "- `PHONE_NUMBER`: leniencies POSSIBLE and VALID (Presidio's default) only; STRICT and\n")
 	fmt.Fprintf(&b, "  EXACT grouping are not supported. The matcher itself agrees with Python\n")
 	fmt.Fprintf(&b, "  `phonenumbers` on 368/368 generated cases (`internal/phonematch`).\n")
-	fmt.Fprintf(&b, "- Context enhancement matches words exactly; Presidio also compares lemmas.\n")
+	fmt.Fprintf(&b, "- Context enhancement uses Presidio's settings (+0.35, 5 words before, substring match) on words as written; Presidio matches spaCy lemmas.\n")
 	fmt.Fprintf(&b, "- NER uses a BERT model through ONNX instead of spaCy: entities match by name,\n")
 	fmt.Fprintf(&b, "  not span by span, and are not compared here.\n")
 
