@@ -6,6 +6,7 @@
 //	docker run -d -p 127.0.0.1:5002:3000 ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366
 //	go run ./internal/oracleharness            # PRESIDIO_URL défaut http://localhost:5002
 //	go run ./internal/oracleharness -report docs/compatibility.md
+//	go run ./internal/oracleharness -corpus internal/testdata/unicode_corpus.jsonl
 //
 // Critère v0.1.0 (docs/PLAN.md §7) : ≥ 95 % d'accord sur les entités pattern.
 // Le NER n'est pas comparé (moteurs différents : spaCy vs BERT ONNX).
@@ -61,6 +62,7 @@ var nerRecognizers = map[string]bool{
 
 func main() {
 	reportPath := flag.String("report", "", "write a Markdown compatibility report to this path")
+	corpus := flag.String("corpus", "internal/testdata/oracle.jsonl", "JSONL cases to compare (id, language, text)")
 	flag.Parse()
 	url := os.Getenv("PRESIDIO_URL")
 	if url == "" {
@@ -71,7 +73,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	cases := loadCases()
+	cases := loadCases(*corpus)
 	eng, err := analyzer.New(analyzer.WithRegistry(registry.Default("en", "fr")))
 	if err != nil {
 		panic(err)
@@ -150,8 +152,8 @@ func main() {
 	fmt.Println("Critère v0.1.0 atteint (>= 95 %)")
 }
 
-func loadCases() []oracleCase {
-	f, err := os.Open("internal/testdata/oracle.jsonl")
+func loadCases(path string) []oracleCase {
+	f, err := os.Open(path)
 	if err != nil {
 		panic(err)
 	}

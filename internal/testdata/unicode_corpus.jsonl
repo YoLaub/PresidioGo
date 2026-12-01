@@ -1,0 +1,38 @@
+{"id": "prose-facture", "source": "presidigo-go unicode corpus", "language": "en", "text": "Facture n° 2024-118 réglée le 14/03/1990 par carte 4012 8888 8888 1881, IBAN FR7630001000640001234567831."}
+{"id": "prose-rh", "source": "presidigo-go unicode corpus", "language": "en", "text": "Dossier RH : employée née le 02/11/1987, contact josee.martin@example.org, poste 4 — bureau à Lyon."}
+{"id": "prose-support", "source": "presidigo-go unicode corpus", "language": "en", "text": "Bonjour, ma connexion depuis 192.0.2.44 échoue depuis le 2024-03-15T14:30:00+01:00, pouvez-vous vérifier ?"}
+{"id": "prose-chat", "source": "presidigo-go unicode corpus", "language": "en", "text": "Salut ! Rappelle-moi au +1 415 555 0132 ou écris à support@example.com 🙂"}
+{"id": "nbsp-card", "source": "presidigo-go unicode corpus", "language": "en", "text": "Carte : 4012 8888 8888 1881"}
+{"id": "nnbsp-card", "source": "presidigo-go unicode corpus", "language": "en", "text": "Carte : 4012 8888 8888 1881"}
+{"id": "nbsp-iban", "source": "presidigo-go unicode corpus", "language": "en", "text": "IBAN : FR76 3000 1000 6400 0123 4567 831"}
+{"id": "nbsp-phone", "source": "presidigo-go unicode corpus", "language": "en", "text": "Tél. : +1 415 555 0132"}
+{"id": "nbsp-before", "source": "presidigo-go unicode corpus", "language": "en", "text": "Montant 4012888888881881 €"}
+{"id": "glued-date-before", "source": "presidigo-go unicode corpus", "language": "en", "text": "né14/03/1990 à Paris"}
+{"id": "glued-date-after", "source": "presidigo-go unicode corpus", "language": "en", "text": "le 14/03/1990à Paris"}
+{"id": "glued-card-before", "source": "presidigo-go unicode corpus", "language": "en", "text": "réf.4012888888881881 débitée"}
+{"id": "glued-card-accent", "source": "presidigo-go unicode corpus", "language": "en", "text": "carteé4012888888881881"}
+{"id": "glued-card-after", "source": "presidigo-go unicode corpus", "language": "en", "text": "4012888888881881é"}
+{"id": "glued-ip", "source": "presidigo-go unicode corpus", "language": "en", "text": "connexionà192.0.2.44"}
+{"id": "glued-uuid", "source": "presidigo-go unicode corpus", "language": "en", "text": "clé550e8400-e29b-41d4-a716-446655440000"}
+{"id": "glued-ssn", "source": "presidigo-go unicode corpus", "language": "en", "text": "numéro216-09-1234"}
+{"id": "glued-nhs", "source": "presidigo-go unicode corpus", "language": "en", "text": "dossierNHSé401-023-2137"}
+{"id": "glued-iban", "source": "presidigo-go unicode corpus", "language": "en", "text": "IBANéFR7630001000640001234567831"}
+{"id": "glued-email-accent", "source": "presidigo-go unicode corpus", "language": "en", "text": "écrireàjose@example.org"}
+{"id": "emoji-card", "source": "presidigo-go unicode corpus", "language": "en", "text": "💳4012888888881881"}
+{"id": "emoji-phone", "source": "presidigo-go unicode corpus", "language": "en", "text": "📞+1 415 555 0132"}
+{"id": "emoji-date", "source": "presidigo-go unicode corpus", "language": "en", "text": "🎂14/03/1990🎉"}
+{"id": "emoji-email", "source": "presidigo-go unicode corpus", "language": "en", "text": "✉️josee@example.org"}
+{"id": "fullwidth-card", "source": "presidigo-go unicode corpus", "language": "en", "text": "４０１２８８８８８８８８１８８１"}
+{"id": "fullwidth-date", "source": "presidigo-go unicode corpus", "language": "en", "text": "１４/０３/１９９０"}
+{"id": "fullwidth-ip", "source": "presidigo-go unicode corpus", "language": "en", "text": "１９２.０.２.４４"}
+{"id": "arabic-card", "source": "presidigo-go unicode corpus", "language": "en", "text": "٤٠١٢٨٨٨٨٨٨٨٨١٨٨١"}
+{"id": "arabic-date", "source": "presidigo-go unicode corpus", "language": "en", "text": "١٤/٠٣/١٩٩٠"}
+{"id": "email-idn-local", "source": "presidigo-go unicode corpus", "language": "en", "text": "contact : josé@example.org"}
+{"id": "email-idn-domain", "source": "presidigo-go unicode corpus", "language": "en", "text": "contact : jose@société.fr"}
+{"id": "url-accent-path", "source": "presidigo-go unicode corpus", "language": "en", "text": "voir https://example.org/café?id=1 pour le détail"}
+{"id": "url-idn", "source": "presidigo-go unicode corpus", "language": "en", "text": "voir https://société.fr pour le détail"}
+{"id": "cyrillic-before", "source": "presidigo-go unicode corpus", "language": "en", "text": "Оплата4012888888881881"}
+{"id": "greek-before", "source": "presidigo-go unicode corpus", "language": "en", "text": "κάρτα4012888888881881"}
+{"id": "cjk-before", "source": "presidigo-go unicode corpus", "language": "en", "text": "卡号4012888888881881"}
+{"id": "combining-accent", "source": "presidigo-go unicode corpus", "language": "en", "text": "né14/03/1990"}
+{"id": "ligature", "source": "presidigo-go unicode corpus", "language": "en", "text": "œuvre14/03/1990"}
