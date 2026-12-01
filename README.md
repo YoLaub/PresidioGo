@@ -35,6 +35,44 @@ de Presidio.
 
 ![Pipeline PresidioGo : le texte passe par le registry, les recognizers en parallèle, le boost contextuel et le filtrage, puis l'anonymizer applique un opérateur par entité — le tout dans le processus Go](docs/assets/pipeline.svg)
 
+### Exemple réel, vérifié à chaque build
+
+Ce n'est pas une sortie retouchée : elle est produite par
+`go run ./examples/showcase`, et le test `examples/showcase` la compare
+octet par octet à `examples/showcase/testdata/output.golden` en CI. Si le
+comportement de la bibliothèque change, le build casse. Toutes les valeurs sont
+synthétiques (checksums calculés, numéro de fiction ARCEP, IP de documentation).
+
+Entrée :
+
+> Bonjour, je m'appelle Claire Dubois, née le 14/03/1990. Mon numéro de sécurité sociale : 2 90 03 75 056 412 54. Pour le remboursement, mon IBAN est FR76 3000 1000 6400 0123 4567 831 et ma carte 4012 8888 8888 1881. Vous pouvez me joindre au 01 99 00 12 34 ou à claire.dubois@example.org. Mon entreprise (SIREN 732 829 320) a immatriculé le véhicule AB-123-CD. Dernière connexion depuis 192.0.2.44.
+
+Sortie anonymisée (carte masquée sauf les 4 derniers chiffres, le reste remplacé
+par son type) :
+
+> Bonjour, je m'appelle Claire Dubois, née le <DATE_TIME>. Mon numéro de sécurité sociale : <FR_NIR>. Pour le remboursement, mon IBAN est <IBAN_CODE> et ma carte ***************1881. Vous pouvez me joindre au <FR_PHONE_NUMBER> ou à <EMAIL_ADDRESS>. Mon entreprise (SIREN <FR_SIREN>) a immatriculé le véhicule <FR_LICENSE_PLATE>. Dernière connexion depuis <IP_ADDRESS>.
+
+Détections (type, position en runes, score, recognizer) :
+
+```text
+DATE_TIME         [ 44: 54] 0.60  "14/03/1990"                         DateRecognizer
+FR_NIR            [ 89:110] 1.00  "2 90 03 75 056 412 54"              FrNirRecognizer, context +0.35
+IBAN_CODE         [148:181] 1.00  "FR76 3000 1000 6400 0123 4567 831"  IbanRecognizer, context +0.35
+CREDIT_CARD       [194:213] 1.00  "4012 8888 8888 1881"                CreditCardRecognizer
+FR_PHONE_NUMBER   [241:255] 0.75  "01 99 00 12 34"                     FrPhoneRecognizer, context +0.35
+PHONE_NUMBER      [241:255] 0.40  "01 99 00 12 34"                     PhoneRecognizer
+EMAIL_ADDRESS     [261:286] 0.50  "claire.dubois@example.org"          EmailRecognizer
+URL               [275:286] 0.50  "example.org"                        UrlRecognizer
+FR_SIREN          [310:321] 1.00  "732 829 320"                        FrSirenRecognizer, context +0.35
+FR_LICENSE_PLATE  [349:358] 0.75  "AB-123-CD"                          FrLicensePlateRecognizer, context +0.35
+IP_ADDRESS        [386:396] 0.60  "192.0.2.44"                         IpRecognizer
+```
+
+Le nom « Claire Dubois » n'est pas détecté : les noms demandent le NER
+optionnel (tag `onnx`). Les chevauchements sont tranchés par le score :
+`FR_PHONE_NUMBER` (0,75) l'emporte sur `PHONE_NUMBER` (0,40), et l'email
+englobe l'URL `example.org`.
+
 ### Entités supportées
 
 | Groupe | Entités |
@@ -64,7 +102,7 @@ le modèle :
   statique unique (CLI, Lambda, sidecar…).
 - **Rapide.** Regex RE2 en temps linéaire garanti, recognizers exécutés en
   parallèle (goroutines). Sur le même texte de 26 Ko, comparé à l'image
-  officielle `presidio-analyzer` 2.2.366 : **113 ms sur un seul cœur contre
+  officielle `presidio-analyzer` 2.2.366 : **110 ms sur un seul cœur contre
   ~650 ms pour Presidio** (~6×, Python n'utilisant qu'un cœur), et 26 ms sur
   10 cœurs. Méthode et chiffres complets : [`docs/benchmark.md`](docs/benchmark.md).
 - **Fidèle à l'original.** Les patterns et règles de validation sont extraits du
