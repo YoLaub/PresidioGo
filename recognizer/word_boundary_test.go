@@ -53,6 +53,12 @@ func TestPatternRecognizer_UnicodeWordBoundary(t *testing.T) {
 		{`(?i)\b[A-Z][0-9]{8}\b`, "éA12803456", nil},
 		{`(\b[0-9]{9}\b)`, "n°912803456", [][2]int{{2, 11}}},
 		{`\b9\d{2}-\d{4}\b|\b9\d{6}\b`, "é9123456", nil},
+		// Trailing \b right after a non-ASCII word character: RE2's ASCII \b
+		// sees no boundary there, Python's Unicode one does.
+		{`\bcafé\b`, "un café. et cafés", [][2]int{{3, 7}}},
+		{`\b\p{Nd}{4}\b`, "1٢٣٤ x 5٦٧٨é", [][2]int{{0, 4}}},
+		{`(?i)\b[A-Z]{2}\p{Nd}{2}\b`, "éé ab1٢, xy34", [][2]int{{3, 7}, {9, 13}}},
+		{`\b\p{Nd}{2,3}/\p{Nd}{2}\b`, "12/3٤5 99/88", [][2]int{{7, 12}}},
 		// No \b in the pattern: nothing changes.
 		{`\d{4}`, "é1234", [][2]int{{1, 5}}},
 	} {

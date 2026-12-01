@@ -40,7 +40,14 @@ type boundedPattern struct {
 	relaxed              *regexp.Regexp
 	checkStart, checkEnd bool
 	notAfter             string // a match right after one of these runes is rejected
+	// endConsumed: the trailing \b was rewritten as "one non-word rune or the
+	// end of text", consumed by the match and trimmed off afterwards.
+	endConsumed bool
 }
+
+// nonWordOrEnd is a Unicode trailing \b for a pattern that always ends with
+// a word character: the next rune is not a word character, or there is none.
+const nonWordOrEnd = `(?:[^\p{L}\p{M}\p{Nd}\p{Nl}\p{Pc}\x{200C}\x{200D}]|\z)`
 
 // newBoundedPattern returns nil when every path through re does not start or
 // end with \b and notAfter is empty (the pattern is then used as is).
@@ -56,18 +63,108 @@ func newBoundedPattern(re *regexp.Regexp, notAfter string) *boundedPattern {
 		}
 		return &boundedPattern{relaxed: re, notAfter: notAfter}
 	}
-	// Only the leading \b is removed from what RE2 runs: RE2 then also tries
+	// The leading \b is removed from what RE2 runs: RE2 then also tries
 	// starts that follow a non-ASCII letter, and the Unicode check decides.
-	// The trailing \b stays, because it steers which alternative RE2 picks
-	// (e.g. the driver-license pattern); its Unicode re-check is stricter.
+	// The trailing \b must stay inside RE2, because it steers which
+	// alternative and which repetition count RE2 picks (e.g. the
+	// driver-license pattern). When every match ends with a word character it
+	// is rewritten exactly, as nonWordOrEnd; otherwise RE2's ASCII \b stays
+	// and the Unicode re-check can only reject.
 	if start {
 		dropEdgeWordBoundary(tree, true)
 	}
-	relaxed, err := regexp.Compile(tree.String())
+	consumed := false
+	if end {
+		if word, _ := endsWithWordRune(tree); word {
+			dropEdgeWordBoundary(tree, false)
+			consumed = true
+		}
+	}
+	expr := tree.String()
+	if consumed {
+		expr = "(?:" + expr + ")" + nonWordOrEnd
+	}
+	relaxed, err := regexp.Compile(expr)
 	if err != nil {
 		return nil
 	}
-	return &boundedPattern{relaxed: relaxed, checkStart: start, checkEnd: end, notAfter: notAfter}
+	return &boundedPattern{relaxed: relaxed, checkStart: start, checkEnd: end && !consumed,
+		notAfter: notAfter, endConsumed: consumed}
+}
+
+// endsWithWordRune reports whether every non-empty match of re ends with a
+// Presidio word character (word), and whether re can match the empty string
+// (empty), in which case the caller looks further left.
+func endsWithWordRune(re *syntax.Regexp) (word, empty bool) {
+	switch re.Op {
+	case syntax.OpEmptyMatch, syntax.OpWordBoundary, syntax.OpNoWordBoundary,
+		syntax.OpBeginLine, syntax.OpEndLine, syntax.OpBeginText, syntax.OpEndText:
+		return true, true
+	case syntax.OpLiteral:
+		if len(re.Rune) == 0 {
+			return true, true
+		}
+		last := re.Rune[len(re.Rune)-1]
+		if !isPresidioWordRune(last) {
+			return false, false
+		}
+		if re.Flags&syntax.FoldCase != 0 {
+			for f := unicode.SimpleFold(last); f != last; f = unicode.SimpleFold(f) {
+				if !isPresidioWordRune(f) {
+					return false, false
+				}
+			}
+		}
+		return true, false
+	case syntax.OpCharClass:
+		return classIsWord(re.Rune), false
+	case syntax.OpCapture:
+		return endsWithWordRune(re.Sub[0])
+	case syntax.OpStar, syntax.OpQuest:
+		w, _ := endsWithWordRune(re.Sub[0])
+		return w, true
+	case syntax.OpPlus:
+		return endsWithWordRune(re.Sub[0])
+	case syntax.OpRepeat:
+		w, e := endsWithWordRune(re.Sub[0])
+		return w, e || re.Min == 0
+	case syntax.OpConcat:
+		for i := len(re.Sub) - 1; i >= 0; i-- {
+			w, e := endsWithWordRune(re.Sub[i])
+			if !w {
+				return false, false
+			}
+			if !e {
+				return true, false
+			}
+		}
+		return true, true
+	case syntax.OpAlternate:
+		word, empty := true, false
+		for _, sub := range re.Sub {
+			w, e := endsWithWordRune(sub)
+			word, empty = word && w, empty || e
+		}
+		return word, empty
+	default:
+		return false, false
+	}
+}
+
+// classIsWord reports whether every rune of a character class (sorted
+// ranges, already case-folded by the parser) is a Presidio word character.
+// Large classes, such as negated ones, are reported as not all-word.
+func classIsWord(ranges []rune) bool {
+	const limit = 1 << 16
+	n := 0
+	for i := 0; i+1 < len(ranges); i += 2 {
+		for r := ranges[i]; r <= ranges[i+1]; r++ {
+			if n++; n > limit || !isPresidioWordRune(r) {
+				return false
+			}
+		}
+	}
+	return n > 0
 }
 
 func edgeIsWordBoundary(re *syntax.Regexp, first bool) bool {
@@ -138,6 +235,13 @@ func (b *boundedPattern) findAll(text string) [][]int {
 			break
 		}
 		s, e := pos+loc[0], pos+loc[1]
+		if b.endConsumed && e > s {
+			// Trim the non-word rune nonWordOrEnd consumed, if any: the
+			// match proper ends with a word rune.
+			if r, size := utf8.DecodeLastRuneInString(text[s:e]); !isPresidioWordRune(r) {
+				e -= size
+			}
+		}
 		if (!b.checkStart || atWordBoundary(text, s)) && (!b.checkEnd || atWordBoundary(text, e)) &&
 			!b.precededByForbidden(text, s) {
 			out = append(out, []int{s, e})
