@@ -59,11 +59,11 @@ func TestRegistry_Remove(t *testing.T) {
 
 func TestDefault_PreRempliParLangue(t *testing.T) {
 	reg := registry.Default("en", "fr")
-	if got := len(reg.Get("en")); got != 16 { // 7 génériques + 9 US
-		t.Errorf("Get(en) = %d recognizers, attendu 16", got)
+	if got := len(reg.Get("en")); got != 20 { // 10 génériques + 9 US + 1 UK
+		t.Errorf("Get(en) = %d recognizers, attendu 20", got)
 	}
-	if got := len(reg.Get("fr")); got != 12 { // 7 génériques + 5 FR
-		t.Errorf("Get(fr) = %d recognizers, attendu 12", got)
+	if got := len(reg.Get("fr")); got != 15 { // 10 génériques + 5 FR
+		t.Errorf("Get(fr) = %d recognizers, attendu 15", got)
 	}
 	if got := reg.Get("de"); len(got) != 0 {
 		t.Errorf("Get(de) = %d, attendu 0 (langue non demandée)", len(got))

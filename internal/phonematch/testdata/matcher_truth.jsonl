@@ -1,0 +1,368 @@
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "US", "leniency": 0, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "US", "leniency": 1, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "FR", "leniency": 0, "matches": [[60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "FR", "leniency": 1, "matches": [[60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "GB", "leniency": 0, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "GB", "leniency": 1, "matches": [[60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "DE", "leniency": 0, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "DE", "leniency": 1, "matches": [[60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "IL", "leniency": 0, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "IL", "leniency": 1, "matches": [[60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "IN", "leniency": 0, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "IN", "leniency": 1, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "CA", "leniency": 0, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "CA", "leniency": 1, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "BR", "leniency": 0, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is +1 415 555 0132", "region": "BR", "leniency": 1, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "US", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "US", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "FR", "leniency": 0, "matches": [[21, 31]], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "GB", "leniency": 0, "matches": [[21, 31]], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "DE", "leniency": 0, "matches": [[21, 31]], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "DE", "leniency": 1, "matches": [[21, 31]], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "IL", "leniency": 0, "matches": [[21, 31]], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "IL", "leniency": 1, "matches": [[21, 31]], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "IN", "leniency": 0, "matches": [[21, 31]], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "IN", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "CA", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "CA", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "BR", "leniency": 0, "matches": [[21, 31]], "phonenumbers": "9.0.37"}
+{"text": "My Israeli number is 09-7625400", "region": "BR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "US", "leniency": 0, "matches": [[3, 16]], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "US", "leniency": 1, "matches": [[3, 16]], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "GB", "leniency": 0, "matches": [[3, 16]], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "DE", "leniency": 0, "matches": [[3, 16]], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "IL", "leniency": 0, "matches": [[3, 16]], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "IN", "leniency": 0, "matches": [[3, 16]], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "IN", "leniency": 1, "matches": [[3, 16]], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "CA", "leniency": 0, "matches": [[3, 16]], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "CA", "leniency": 1, "matches": [[3, 16]], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "BR", "leniency": 0, "matches": [[3, 16]], "phonenumbers": "9.0.37"}
+{"text": "_: (415)555-0132", "region": "BR", "leniency": 1, "matches": [[3, 16]], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "US", "leniency": 0, "matches": [[15, 28]], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "US", "leniency": 1, "matches": [[15, 28]], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "GB", "leniency": 0, "matches": [[15, 28]], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "DE", "leniency": 0, "matches": [[15, 28]], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "IL", "leniency": 0, "matches": [[15, 28]], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "IN", "leniency": 0, "matches": [[15, 28]], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "IN", "leniency": 1, "matches": [[15, 28]], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "CA", "leniency": 0, "matches": [[15, 28]], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "CA", "leniency": 1, "matches": [[15, 28]], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "BR", "leniency": 0, "matches": [[15, 28]], "phonenumbers": "9.0.37"}
+{"text": "United States: (415)555-0132", "region": "BR", "leniency": 1, "matches": [[15, 28]], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "US", "leniency": 0, "matches": [[4, 16]], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "US", "leniency": 1, "matches": [[4, 16]], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "GB", "leniency": 0, "matches": [[4, 16]], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "DE", "leniency": 0, "matches": [[4, 16]], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "IL", "leniency": 0, "matches": [[4, 16]], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "IN", "leniency": 0, "matches": [[4, 16]], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "IN", "leniency": 1, "matches": [[4, 16]], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "CA", "leniency": 0, "matches": [[4, 16]], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "CA", "leniency": 1, "matches": [[4, 16]], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "BR", "leniency": 0, "matches": [[4, 16]], "phonenumbers": "9.0.37"}
+{"text": "US: 415-555-0132", "region": "BR", "leniency": 1, "matches": [[4, 16]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "US", "leniency": 0, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "US", "leniency": 1, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "FR", "leniency": 0, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "FR", "leniency": 1, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "GB", "leniency": 0, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "GB", "leniency": 1, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "DE", "leniency": 0, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "DE", "leniency": 1, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "IL", "leniency": 0, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "IL", "leniency": 1, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "IN", "leniency": 0, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "IN", "leniency": 1, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "CA", "leniency": 0, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "CA", "leniency": 1, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "BR", "leniency": 0, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "_: +55 11 98456 5666", "region": "BR", "leniency": 1, "matches": [[3, 20]], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "US", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "US", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "GB", "leniency": 0, "matches": [[16, 29]], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "GB", "leniency": 1, "matches": [[16, 29]], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "DE", "leniency": 0, "matches": [[16, 29]], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "IL", "leniency": 0, "matches": [[16, 29]], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "IN", "leniency": 0, "matches": [[16, 29]], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "IN", "leniency": 1, "matches": [[16, 29]], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "CA", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "CA", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "BR", "leniency": 0, "matches": [[16, 29]], "phonenumbers": "9.0.37"}
+{"text": "My UK number is 020 7946 0958", "region": "BR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "US", "leniency": 0, "matches": [[16, 30], [59, 71]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "US", "leniency": 1, "matches": [[16, 30]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "GB", "leniency": 0, "matches": [[16, 30], [59, 71]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "DE", "leniency": 0, "matches": [[16, 30], [59, 71]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "IL", "leniency": 0, "matches": [[16, 30], [59, 71]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "IN", "leniency": 0, "matches": [[16, 30], [59, 71]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "IN", "leniency": 1, "matches": [[16, 30]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "CA", "leniency": 0, "matches": [[16, 30], [59, 71]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "CA", "leniency": 1, "matches": [[16, 30]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "BR", "leniency": 0, "matches": [[16, 30], [59, 71]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is415-555-0132", "region": "BR", "leniency": 1, "matches": [[16, 30]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "US", "leniency": 0, "matches": [[16, 30]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "US", "leniency": 1, "matches": [[16, 30]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "GB", "leniency": 0, "matches": [[16, 30]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "DE", "leniency": 0, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "IL", "leniency": 0, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "IN", "leniency": 0, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "IN", "leniency": 1, "matches": [[16, 30], [60, 75]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "CA", "leniency": 0, "matches": [[16, 30]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "CA", "leniency": 1, "matches": [[16, 30]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "BR", "leniency": 0, "matches": [[16, 30]], "phonenumbers": "9.0.37"}
+{"text": "My US number is (415) 555-0132, and my international one is 91-415-555-0132", "region": "BR", "leniency": 1, "matches": [[16, 30]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "US", "leniency": 0, "matches": [[11, 25], [32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "US", "leniency": 1, "matches": [[32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "FR", "leniency": 0, "matches": [[11, 25], [32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "FR", "leniency": 1, "matches": [[11, 25], [32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "GB", "leniency": 0, "matches": [[11, 25], [32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "GB", "leniency": 1, "matches": [[32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "DE", "leniency": 0, "matches": [[11, 25], [32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "DE", "leniency": 1, "matches": [[32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "IL", "leniency": 0, "matches": [[32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "IL", "leniency": 1, "matches": [[32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "IN", "leniency": 0, "matches": [[11, 25], [32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "IN", "leniency": 1, "matches": [[32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "CA", "leniency": 0, "matches": [[11, 25], [32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "CA", "leniency": 1, "matches": [[32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "BR", "leniency": 0, "matches": [[11, 25], [32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Appelez le 01 42 68 53 00 ou le +33 6 12 34 56 78 — merci José", "region": "BR", "leniency": 1, "matches": [[32, 49]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "US", "leniency": 0, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "US", "leniency": 1, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "FR", "leniency": 0, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "FR", "leniency": 1, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "GB", "leniency": 0, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "GB", "leniency": 1, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "DE", "leniency": 0, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "DE", "leniency": 1, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "IL", "leniency": 0, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "IL", "leniency": 1, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "IN", "leniency": 0, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "IN", "leniency": 1, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "CA", "leniency": 0, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "CA", "leniency": 1, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "BR", "leniency": 0, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "Prénom : Zoé 🙂, tél. +33 1 42 68 53 00.", "region": "BR", "leniency": 1, "matches": [[21, 38]], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "US", "leniency": 0, "matches": [[3, 13], [17, 27]], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "US", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "GB", "leniency": 0, "matches": [[3, 13], [17, 27]], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "DE", "leniency": 0, "matches": [[3, 13], [17, 27]], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "IL", "leniency": 0, "matches": [[3, 13], [17, 27]], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "IN", "leniency": 0, "matches": [[3, 13], [17, 27]], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "IN", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "CA", "leniency": 0, "matches": [[3, 13], [17, 27]], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "CA", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "BR", "leniency": 0, "matches": [[3, 13], [17, 27]], "phonenumbers": "9.0.37"}
+{"text": "abc4155550132 et 4155550132def", "region": "BR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "US", "leniency": 0, "matches": [[5, 15], [25, 35]], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "US", "leniency": 1, "matches": [[25, 35]], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "GB", "leniency": 0, "matches": [[5, 15], [25, 35]], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "DE", "leniency": 0, "matches": [[5, 15], [20, 23], [25, 35]], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "IL", "leniency": 0, "matches": [[5, 15], [25, 35]], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "IN", "leniency": 0, "matches": [[5, 15], [25, 35]], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "IN", "leniency": 1, "matches": [[25, 35]], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "CA", "leniency": 0, "matches": [[5, 15], [25, 35]], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "CA", "leniency": 1, "matches": [[25, 35]], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "BR", "leniency": 0, "matches": [[5, 15], [25, 35]], "phonenumbers": "9.0.37"}
+{"text": "prix 4155550132€ ou 100% 4155550132", "region": "BR", "leniency": 1, "matches": [[25, 35]], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "US", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "US", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "GB", "leniency": 0, "matches": [[6, 13], [14, 19]], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "DE", "leniency": 0, "matches": [[6, 13], [14, 19]], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "IL", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "IN", "leniency": 0, "matches": [[6, 13]], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "IN", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "CA", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "CA", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "BR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Pages 211-227 (2003).", "region": "BR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "US", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "US", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "GB", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "DE", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "IL", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "IN", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "IN", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "CA", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "CA", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "BR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Le 3/10/2011 et 31/10/96", "region": "BR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "US", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "US", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "GB", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "DE", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "IL", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "IN", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "IN", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "CA", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "CA", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "BR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "2012-01-02 08:00 rendez-vous", "region": "BR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "US", "leniency": 0, "matches": [[5, 17], [18, 30]], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "US", "leniency": 1, "matches": [[5, 17], [18, 30]], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "GB", "leniency": 0, "matches": [[5, 17], [18, 30]], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "DE", "leniency": 0, "matches": [[5, 17], [18, 30]], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "IL", "leniency": 0, "matches": [[5, 17], [18, 30]], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "IN", "leniency": 0, "matches": [[5, 17], [18, 30]], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "IN", "leniency": 1, "matches": [[5, 17], [18, 30]], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "CA", "leniency": 0, "matches": [[5, 17], [18, 30]], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "CA", "leniency": 1, "matches": [[5, 17], [18, 30]], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "BR", "leniency": 0, "matches": [[5, 17], [18, 30]], "phonenumbers": "9.0.37"}
+{"text": "Call 650-234-2345/332-445-1234 now", "region": "BR", "leniency": 1, "matches": [[18, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "US", "leniency": 0, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "US", "leniency": 1, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "FR", "leniency": 0, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "FR", "leniency": 1, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "GB", "leniency": 0, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "GB", "leniency": 1, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "DE", "leniency": 0, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "DE", "leniency": 1, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "IL", "leniency": 0, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "IL", "leniency": 1, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "IN", "leniency": 0, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "IN", "leniency": 1, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "CA", "leniency": 0, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "CA", "leniency": 1, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "BR", "leniency": 0, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "ext: +1 650 253 0000 ext. 1234", "region": "BR", "leniency": 1, "matches": [[5, 30]], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "US", "leniency": 0, "matches": [[8, 18], [19, 29]], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "US", "leniency": 1, "matches": [[8, 18], [19, 29]], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "GB", "leniency": 0, "matches": [[8, 18], [19, 29]], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "DE", "leniency": 0, "matches": [[8, 18], [19, 29]], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "IL", "leniency": 0, "matches": [[8, 18], [19, 29]], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "IN", "leniency": 0, "matches": [[8, 18], [19, 29]], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "IN", "leniency": 1, "matches": [[8, 18], [19, 29]], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "CA", "leniency": 0, "matches": [[8, 18], [19, 29]], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "CA", "leniency": 1, "matches": [[8, 18], [19, 29]], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "BR", "leniency": 0, "matches": [[8, 18], [19, 29]], "phonenumbers": "9.0.37"}
+{"text": "Numbers 3324451234 8002341234", "region": "BR", "leniency": 1, "matches": [[8, 18]], "phonenumbers": "9.0.37"}
+{"text": "", "region": "US", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "US", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "GB", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "DE", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "IL", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "IN", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "IN", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "CA", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "CA", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "BR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "", "region": "BR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "US", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "US", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "GB", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "DE", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "IL", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "IN", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "IN", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "CA", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "CA", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "BR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "aucun numero ici", "region": "BR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "US", "leniency": 0, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "US", "leniency": 1, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "FR", "leniency": 0, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "FR", "leniency": 1, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "GB", "leniency": 0, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "GB", "leniency": 1, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "DE", "leniency": 0, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "DE", "leniency": 1, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "IL", "leniency": 0, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "IL", "leniency": 1, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "IN", "leniency": 0, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "IN", "leniency": 1, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "CA", "leniency": 0, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "CA", "leniency": 1, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "BR", "leniency": 0, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "+49 30 1234567 et +39 06 678 4343 et +30 21 0 1234567", "region": "BR", "leniency": 1, "matches": [[0, 14], [18, 33], [37, 53]], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "US", "leniency": 0, "matches": [[4, 18]], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "US", "leniency": 1, "matches": [[4, 18]], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "FR", "leniency": 0, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "FR", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "GB", "leniency": 0, "matches": [[4, 18]], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "GB", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "DE", "leniency": 0, "matches": [[0, 18]], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "DE", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "IL", "leniency": 0, "matches": [[4, 18]], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "IL", "leniency": 1, "matches": [], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "IN", "leniency": 0, "matches": [[0, 18]], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "IN", "leniency": 1, "matches": [[4, 18]], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "CA", "leniency": 0, "matches": [[4, 18]], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "CA", "leniency": 1, "matches": [[4, 18]], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "BR", "leniency": 0, "matches": [[4, 18]], "phonenumbers": "9.0.37"}
+{"text": "１２３ (415) ５５５-０１３２", "region": "BR", "leniency": 1, "matches": [[4, 18]], "phonenumbers": "9.0.37"}

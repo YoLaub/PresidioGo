@@ -12,8 +12,8 @@ import (
 // TestOracle exécute les recognizers génériques sur le corpus oracle partagé.
 func TestOracle(t *testing.T) {
 	recognizers := generic.All("en")
-	if len(recognizers) < 7 {
-		t.Fatalf("generic.All doit fournir au moins 7 recognizers, obtenu %d", len(recognizers))
+	if len(recognizers) < 10 {
+		t.Fatalf("generic.All doit fournir au moins 10 recognizers, obtenu %d", len(recognizers))
 	}
 	oracletest.Run(t, recognizers)
 }
@@ -64,5 +64,30 @@ func TestCrypto_Bech32Valide(t *testing.T) {
 	}
 	if len(results) != 1 || results[0].Score != pii.MaxScore {
 		t.Errorf("adresse bech32 valide attendue au score max, obtenu %+v", results)
+	}
+}
+
+// Presidio's IBAN validation promotes a valid IBAN to the maximum score only
+// when its country format matches, which is case-sensitive: a valid IBAN
+// written in lowercase keeps the pattern score.
+func TestIban_LowercaseKeepsPatternScore(t *testing.T) {
+	rec := generic.NewIban("en")
+	for _, tc := range []struct {
+		text  string
+		score float64
+	}{
+		{"GB29NWBK60161331926819", pii.MaxScore},
+		{"gb29nwbk60161331926819", 0.5},
+	} {
+		results, err := rec.Analyze(context.Background(), tc.text, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(results) != 1 || results[0].Score != tc.score {
+			t.Errorf("%q: got %+v, want one result at score %v", tc.text, results, tc.score)
+		}
+	}
+	if results, _ := rec.Analyze(context.Background(), "gb29nwbk60161331926820", nil); len(results) != 0 {
+		t.Errorf("invalid lowercase IBAN must be rejected, got %+v", results)
 	}
 }

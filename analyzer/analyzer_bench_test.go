@@ -10,7 +10,7 @@ import (
 )
 
 // benchDoc : document réaliste (~30 Ko) mêlant PII et texte accentué,
-// analysé par le registry complet en+fr (28 recognizers).
+// analysé par le registry complet en+fr (30 recognizers).
 func benchDoc() string {
 	para := "Le client José Martin (email : jose.martin@exemple.org, tél 06 01 02 03 04) " +
 		"a réglé avec la carte 4012-8888-8888-1881 depuis l'IP 192.168.0.1. " +

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PresidioGo</title>
+<!--
+  Source of PresidioGo.pdf (repo root). Regenerate with:
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+    --no-pdf-header-footer --print-to-pdf=PresidioGo.pdf docs/presentation/presidiogo.html
+  Figures come from docs/benchmark.md and docs/compatibility.md (2026-12-01).
+-->
+<style>
+  @page { size: A4; margin: 16mm 16mm 14mm; }
+  :root {
+    --ink: #1b1f24; --muted: #5b6470; --line: #dde1e6; --soft: #f4f6f8;
+    --accent: #0b6e70; --accent-soft: #e3f1f1; --warn: #8a5a00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: #fff;
+    font: 10.5pt/1.5 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  h1 { font-size: 30pt; line-height: 1.1; margin: 0 0 4mm; letter-spacing: -0.02em; }
+  h2 { font-size: 14pt; margin: 8mm 0 3mm; color: var(--accent); }
+  h3 { font-size: 11pt; margin: 4mm 0 1.5mm; }
+  p { margin: 0 0 2.5mm; }
+  .lead { font-size: 13pt; color: var(--muted); margin-bottom: 6mm; max-width: 150mm; }
+  .eyebrow { font-size: 9pt; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 3mm; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 6mm 0; }
+  .kpi { background: var(--accent-soft); border-radius: 3mm; padding: 4mm; }
+  .kpi b { display: block; font-size: 22pt; line-height: 1.1; color: var(--accent); }
+  .kpi span { font-size: 9pt; color: var(--muted); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  ul { margin: 0 0 2mm; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 2mm 0 3mm; }
+  th, td { text-align: left; padding: 1.6mm 2mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.hl td { background: var(--accent-soft); font-weight: 600; }
+  code, pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.8pt; }
+  code { background: var(--soft); padding: 0 1mm; border-radius: 1mm; }
+  pre { background: var(--soft); padding: 3mm 4mm; border-radius: 2mm; margin: 2mm 0 3mm; white-space: pre-wrap; }
+  .note { font-size: 8.8pt; color: var(--muted); }
+  .box { border: 1px solid var(--line); border-radius: 3mm; padding: 3mm 4mm; }
+  .page { break-after: page; }
+  .foot { margin-top: 6mm; font-size: 8.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 2mm; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <div class="eyebrow">Open source · Go library · MIT</div>
+  <h1>PresidioGo</h1>
+  <p class="lead">PII detection and anonymization for Go, compatible with Presidio
+  — as a library you import, not a Python service you deploy.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>~6×</b><span>faster than Presidio on one CPU core (113 ms vs ~650 ms, same 26 KB text)</span></div>
+    <div class="kpi"><b>78 / 78</b><span>spans identical to the official Presidio service, at every score level</span></div>
+    <div class="kpi"><b>0</b><span>runtime dependencies by default: pure Go, one static binary</span></div>
+  </div>
+
+  <h2>Why it exists</h2>
+  <p>Presidio is the reference for detecting personal data in text. It is also a Python
+  service: calling it from a Go backend means running a container with Python and spaCy
+  and paying an HTTP round trip per analysis. PresidioGo brings the same detection
+  rules into the Go process.</p>
+
+  <div class="cols">
+    <div>
+      <h3>What you get</h3>
+      <ul>
+        <li><b>Analyzer</b>: regex + checksum recognizers (Luhn, mod-97, mod-11…), context boost, score threshold.</li>
+        <li><b>Anonymizer</b>: replace, redact, mask, hash, encrypt/decrypt (AES-GCM).</li>
+        <li><b>Positions in runes</b>: safe with accents and emoji.</li>
+        <li><b>Optional NER</b> (person, location, organization) via BERT + ONNX, behind a build tag.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What it covers</h3>
+      <ul>
+        <li><b>Generic</b>: credit card, email, IBAN, IP, URL, MAC, crypto wallet, phone, date, UUID.</li>
+        <li><b>United States</b>: SSN, ITIN, passport, driver license, bank account, ABA, NPI, MBI, DEA.</li>
+        <li><b>United Kingdom</b>: NHS number.</li>
+        <li><b>France</b>: NIR, SIREN, SIRET, licence plate, phone. <span class="note">Not available in Presidio.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Quick start</h2>
+<pre>text := "Contact: jose@example.org, card 4012-8888-8888-1881"
+eng, _ := analyzer.New(analyzer.WithRegistry(registry.Default("en", "fr")))
+results, _ := eng.Analyze(ctx, text, analyzer.MinScore(0.4))
+
+out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operator{
+    "CREDIT_CARD": anonymizer.Mask('*', 15, false),
+    "DEFAULT":     anonymizer.Replace("&lt;PII&gt;"),
+})</pre>
+  <p class="note"><code>go get github.com/YoLaub/PresidioGo</code> — Go 1.26+. Status: v0.3 preview.</p>
+</section>
+
+<section class="page">
+  <div class="eyebrow">Measured, not claimed</div>
+  <h2 style="margin-top:0">Speed: side by side with the official image</h2>
+  <p>Same text (26 KB of French prose with PII), language <code>en</code>, median of 20 runs.
+  Presidio runs inside <code>presidio-analyzer:2.2.366</code>, timed in-process (no HTTP) and through its API.</p>
+  <table>
+    <tr><th>Setup</th><th class="num">Median per analysis</th><th class="num">Results</th></tr>
+    <tr class="hl"><td>PresidioGo, 1 core</td><td class="num">113 ms</td><td class="num">1300</td></tr>
+    <tr><td>PresidioGo, 2 cores</td><td class="num">60 ms</td><td class="num">1300</td></tr>
+    <tr><td>PresidioGo, 10 cores</td><td class="num">26 ms</td><td class="num">1300</td></tr>
+    <tr class="hl"><td>Presidio, in-process (spaCy NER included)</td><td class="num">654 ms</td><td class="num">1400</td></tr>
+    <tr><td>Presidio, in-process, NER recognizer removed</td><td class="num">668 ms</td><td class="num">1300</td></tr>
+    <tr><td>Presidio, REST API</td><td class="num">675 ms</td><td class="num">1400</td></tr>
+  </table>
+  <p class="note">Python runs single-threaded, so the fair comparison is PresidioGo on one core.
+  Removing Presidio's NER results leaves exactly the same 1300 results as PresidioGo; the spaCy
+  pipeline still runs, so it is not faster. Docker on macOS adds a VM layer to Presidio's figures.
+  Reproduce: <code>go run ./internal/benchharness</code>.</p>
+
+  <h2>Compatibility: checked span by span</h2>
+  <p>A corpus built from Presidio's own unit tests runs through both engines. Every span
+  (entity, start, end) found by either side is compared, at every score level.</p>
+  <table>
+    <tr><th>Evidence</th><th class="num">Result</th></tr>
+    <tr><td>Spans vs the official Presidio service (17 entity types)</td><td class="num">78 / 78</td></tr>
+    <tr><td>Phone matcher vs Python <code>phonenumbers</code> (generated cases)</td><td class="num">368 / 368</td></tr>
+    <tr><td>Non-NER entities of Presidio's default English service covered</td><td class="num">all</td></tr>
+  </table>
+  <p>Comparing at every score paid off: it exposed a bug the usual 0.4 threshold had hidden
+  (Presidio's engine matches case-insensitively, so <code>a12803456</code> is a passport too).
+  It is fixed. Reproduce: <code>go run ./internal/oracleharness -report docs/compatibility.md</code>.</p>
+
+  <div class="box">
+    <h3 style="margin-top:0">Known limits</h3>
+    <ul>
+      <li>v0.x: the API may still change.</li>
+      <li>Countries: generic, US, UK (NHS) and France. Other Presidio countries are not ported yet.</li>
+      <li>Go's <code>\b</code>, <code>\d</code>, <code>\w</code> are ASCII; Python's are Unicode (e.g. <code>é5/21</code>).</li>
+      <li>Phone: POSSIBLE and VALID leniencies only. Searching 8 regions costs memory; restrict regions to cut it ~8×.</li>
+      <li>Context boost matches exact words; Presidio also compares lemmas.</li>
+    </ul>
+  </div>
+
+  <div class="foot">github.com/YoLaub/PresidioGo · MIT · Independent project, derived from the architecture of
+  Presidio (MIT). Not affiliated with the Presidio maintainers.</div>
+</section>
+
+</body>
+</html>

@@ -1,5 +1,46 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-01 — uuid-uk-nhs-ignorecase
+- The harness' score >= 0.4 filter hid a v0.1 porting bug for months: Presidio's
+  AnalyzerEngine passes IGNORECASE to every recognizer (overriding the
+  recognizer's own flags), so `[A-Z]` matches lowercase. Compare at every score.
+- Check behavior on the running service, not by reading one recognizer:
+  IbanRecognizer sets its own flags without IGNORECASE, yet the engine wins.
+
+## 2026-12-01 — benchmark-vs-presidio
+- The official container sees 2 CPUs and Python is single-threaded: comparing
+  it to Go on 10 cores flatters Go ×4. Report GOMAXPROCS=1 as the fair row.
+- `docker exec python /tmp/script.py` puts /tmp, not the cwd, on sys.path:
+  set `PYTHONPATH=/app` to import presidio_analyzer in the official image.
+- Wrote a report note ("counts differ by design") before measuring; the data
+  said the opposite (1300 = 1300). Write interpretation after the numbers.
+
+## 2026-12-01 — date-time
+- Harness dropped to 68 %: every gap was SpacyRecognizer emitting DATE_TIME.
+  Excluding by entity type breaks once an entity has a pattern AND a NER
+  source; filter by `analysis_explanation.recognizer` (return_decision_process).
+- Then 2 "Go only" spans: Presidio's final dedup had dropped DateRecognizer's
+  span under spaCy's identical, higher-scored one. Compare asymmetrically
+  (Go span vs any Python source; Python-only spans from patterns only).
+- The analyzer's context enhancer is on by default: recognizer-level ports of
+  Presidio tests must use `analyzer.WithEnhancer(nil)`.
+
+## 2026-12-01 — phone-number
+- nyaruka/phonenumbers: `NewPhoneNumberMatcher` and `CheckNumberGroupingIsValid`
+  are empty stubs; `AllNumberGroupsRemainGrouped`, `AllNumberGroupsAreExactlyPresent`,
+  `ContainsMoreThanOneSlashInNationalNumber` and `UNWANTED_END_CHAR_PATTERN`
+  (Java `&&` class syntax, meaningless in RE2) are wrong. Only parse/validate/
+  metadata are trustworthy — read a Go port's source before assuming parity.
+- Ground truth generated from the reference Python lib (scripts/gen_phone_truth.py)
+  made the port pass 368/368 first try; a mutated truth line confirmed the test bites.
+- Python Unicode `\d \s \w` ≠ Go ASCII ones: translate to `\p{Nd}`, explicit
+  space class, `[\p{L}\p{N}_]`. Python `search(s, pos+1)` advances one code
+  point: advance by the rune's size in Go, never by 1 byte.
+- Benchmark caught a ×10 regression (7.8 → 79 ms): nyaruka Parse allocates
+  heavily and runs ×8 regions. Concurrent regions → ~27 ms wall, CPU/alloc unchanged.
+- `go build ./internal/oracleharness` drops a binary at the repo root: use `go vet`
+  or `go build -o /dev/null` to check that it compiles.
+
 ## 2026-07-17 — Rétro v0.2.0 (performance)
 **Leçon majeure** : le benchmark baseline a invalidé l'intuition — le goulot
 n'était pas la séquentialité des recognizers mais la fenêtre contextuelle

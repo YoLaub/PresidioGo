@@ -3,8 +3,9 @@
 //
 // Usage :
 //
-//	docker run -d -p 5002:5001 -e PORT=5001 <image presidio-analyzer>
+//	docker run -d -p 127.0.0.1:5002:3000 ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366
 //	go run ./internal/oracleharness            # PRESIDIO_URL défaut http://localhost:5002
+//	go run ./internal/oracleharness -report docs/compatibility.md
 //
 // Critère v0.1.0 (docs/PLAN.md §7) : ≥ 95 % d'accord sur les entités pattern.
 // Le NER n'est pas comparé (moteurs différents : spaCy vs BERT ONNX).
@@ -15,6 +16,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"net/http"
 	"os"
@@ -25,11 +27,10 @@ import (
 )
 
 // excluded : entités hors comparaison — NER (moteurs différents : spaCy vs
-// BERT), DATE_TIME/PHONE_NUMBER (recognizers non portés), et ABA/NPI/MBI que
+// BERT), et ABA/NPI/MBI que
 // le registre PAR DÉFAUT du service Python ne charge pas (voir /recognizers).
 var excluded = map[string]bool{
 	"PERSON": true, "LOCATION": true, "ORGANIZATION": true, "NRP": true,
-	"DATE_TIME": true, "PHONE_NUMBER": true,
 	"ABA_ROUTING_NUMBER": true, "US_NPI": true, "US_MBI": true,
 }
 
@@ -40,13 +41,27 @@ type oracleCase struct {
 }
 
 type pyResult struct {
-	EntityType string  `json:"entity_type"`
-	Start      int     `json:"start"`
-	End        int     `json:"end"`
-	Score      float64 `json:"score"`
+	EntityType  string  `json:"entity_type"`
+	Start       int     `json:"start"`
+	End         int     `json:"end"`
+	Score       float64 `json:"score"`
+	Explanation struct {
+		Recognizer string `json:"recognizer"`
+	} `json:"analysis_explanation"`
+}
+
+// nerRecognizers produce entities from the NLP engine. DATE_TIME, for one,
+// comes from both DateRecognizer (pattern) and SpacyRecognizer (NER), and
+// Presidio keeps the NER span when it contains the pattern one with a higher
+// score. So a Go span agrees if Python has it from ANY recognizer, while a
+// Python-only span is a disagreement only if a pattern recognizer produced it.
+var nerRecognizers = map[string]bool{
+	"SpacyRecognizer": true, "StanzaRecognizer": true, "TransformersRecognizer": true,
 }
 
 func main() {
+	reportPath := flag.String("report", "", "write a Markdown compatibility report to this path")
+	flag.Parse()
 	url := os.Getenv("PRESIDIO_URL")
 	if url == "" {
 		url = "http://localhost:5002"
@@ -63,6 +78,7 @@ func main() {
 	}
 
 	agree, total := 0, 0
+	stats := entityStats{}
 	for _, c := range cases {
 		if c.Text == "" {
 			continue
@@ -84,27 +100,33 @@ func main() {
 		}
 		goSet := map[span]bool{}
 		for _, r := range goResults {
-			if !excluded[r.EntityType] && r.Score >= 0.4 {
+			if !excluded[r.EntityType] && r.Score > 0 {
 				goSet[span{r.EntityType, r.Start, r.End}] = true
 			}
 		}
-		pySet := map[span]bool{}
+		pySet := map[span]bool{}        // any Python recognizer
+		pyPatternSet := map[span]bool{} // Python pattern recognizers only
 		for _, r := range pyResults {
-			if !excluded[r.EntityType] && r.Score >= 0.4 {
+			if !excluded[r.EntityType] && r.Score > 0 {
 				pySet[span{r.EntityType, r.Start, r.End}] = true
+				if !nerRecognizers[r.Explanation.Recognizer] {
+					pyPatternSet[span{r.EntityType, r.Start, r.End}] = true
+				}
 			}
 		}
 		for s := range goSet {
 			total++
+			stats.add(s.entity, pySet[s])
 			if pySet[s] {
 				agree++
 			} else {
 				fmt.Printf("  [%s] Go seul   : %s [%d:%d]\n", c.ID, s.entity, s.start, s.end)
 			}
 		}
-		for s := range pySet {
+		for s := range pyPatternSet {
 			if !goSet[s] {
 				total++
+				stats.add(s.entity, false)
 				fmt.Printf("  [%s] Python seul : %s [%d:%d]\n", c.ID, s.entity, s.start, s.end)
 			}
 		}
@@ -115,6 +137,12 @@ func main() {
 		pct = float64(agree) / float64(total) * 100
 	}
 	fmt.Printf("\nAccord Go/Python sur les entités pattern : %d/%d (%.1f %%)\n", agree, total, pct)
+	if *reportPath != "" {
+		if err := writeReport(*reportPath, url, stats, agree, total); err != nil {
+			fmt.Fprintf(os.Stderr, "rapport : %v\n", err)
+			os.Exit(1)
+		}
+	}
 	if pct < 95 {
 		fmt.Println("SOUS le critère v0.1.0 (95 %)")
 		os.Exit(1)
@@ -158,7 +186,7 @@ func waitHealthy(url string) error {
 }
 
 func analyzePython(url, text, lang string) []pyResult {
-	body, _ := json.Marshal(map[string]any{"text": text, "language": lang})
+	body, _ := json.Marshal(map[string]any{"text": text, "language": lang, "return_decision_process": true})
 	resp, err := http.Post(url+"/analyze", "application/json", bytes.NewReader(body))
 	if err != nil {
 		panic(err)
