@@ -56,7 +56,7 @@
   — as a library you import, not a Python service you deploy.</p>
 
   <div class="kpis">
-    <div class="kpi"><b>~6×</b><span>faster than Presidio on one CPU core (110 ms vs ~650 ms, same 26 KB text)</span></div>
+    <div class="kpi"><b>~5×</b><span>faster than Presidio on one CPU core (125 ms vs ~655 ms, same 26 KB text)</span></div>
     <div class="kpi"><b>81 / 81</b><span>spans identical to the official Presidio service, at every score level</span></div>
     <div class="kpi"><b>0</b><span>runtime dependencies by default: pure Go, one static binary</span></div>
   </div>
@@ -176,12 +176,12 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
   Presidio runs inside <code>presidio-analyzer:2.2.366</code>, timed in-process (no HTTP) and through its API.</p>
   <table>
     <tr><th>Setup</th><th class="num">Median per analysis</th><th class="num">Results</th></tr>
-    <tr class="hl"><td>PresidioGo, 1 core</td><td class="num">110 ms</td><td class="num">1300</td></tr>
-    <tr><td>PresidioGo, 2 cores</td><td class="num">61 ms</td><td class="num">1300</td></tr>
-    <tr><td>PresidioGo, 10 cores</td><td class="num">26 ms</td><td class="num">1300</td></tr>
-    <tr class="hl"><td>Presidio, in-process (spaCy NER included)</td><td class="num">651 ms</td><td class="num">1400</td></tr>
-    <tr><td>Presidio, in-process, NER recognizer removed</td><td class="num">643 ms</td><td class="num">1300</td></tr>
-    <tr><td>Presidio, REST API</td><td class="num">668 ms</td><td class="num">1400</td></tr>
+    <tr class="hl"><td>PresidioGo, 1 core</td><td class="num">125 ms</td><td class="num">1300</td></tr>
+    <tr><td>PresidioGo, 2 cores</td><td class="num">68 ms</td><td class="num">1300</td></tr>
+    <tr><td>PresidioGo, 10 cores</td><td class="num">29 ms</td><td class="num">1300</td></tr>
+    <tr class="hl"><td>Presidio, in-process (spaCy NER included)</td><td class="num">660 ms</td><td class="num">1400</td></tr>
+    <tr><td>Presidio, in-process, NER recognizer removed</td><td class="num">652 ms</td><td class="num">1300</td></tr>
+    <tr><td>Presidio, REST API</td><td class="num">653 ms</td><td class="num">1400</td></tr>
   </table>
   <p class="note">Python runs single-threaded, so the fair comparison is PresidioGo on one core.
   Removing Presidio's NER results leaves exactly the same 1300 results as PresidioGo; the spaCy
@@ -196,6 +196,7 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
     <tr><td>Spans vs the official Presidio service (17 entity types)</td><td class="num">81 / 81</td></tr>
     <tr><td>Phone matcher vs Python <code>phonenumbers</code> (generated cases)</td><td class="num">368 / 368</td></tr>
     <tr><td>IBAN recognizer vs the service's own <code>IbanRecognizer</code> (spans and scores)</td><td class="num">342 / 342</td></tr>
+    <tr><td>Unicode corpus: accented/Cyrillic/CJK neighbors, NBSP, non-ASCII digits, accented emails</td><td class="num">39 / 39</td></tr>
     <tr><td>Non-NER entities of Presidio's default English service covered</td><td class="num">all</td></tr>
   </table>
   <p>Comparing at every score exposed a bug the usual 0.4 threshold hid (Presidio matches case-insensitively: <code>a12803456</code> is a passport too). Fixed. Reproduce: <code>go run ./internal/oracleharness</code>.</p>
@@ -205,7 +206,6 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
     <ul>
       <li>v0.x: the API may still change.</li>
       <li>Countries: generic, US, UK (NHS) and France. Other Presidio countries are not ported yet.</li>
-      <li>Go's <code>\b</code>, <code>\d</code>, <code>\w</code> are ASCII; Python's are Unicode (e.g. <code>é5/21</code>).</li>
       <li>Phone: POSSIBLE and VALID leniencies only. Searching 8 regions costs memory; restrict regions to cut it ~8×.</li>
       <li>Context boost: Presidio's settings, on words as written instead of spaCy lemmas.</li>
     </ul>
