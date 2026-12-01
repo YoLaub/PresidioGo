@@ -1,6 +1,6 @@
 // Package generic fournit les recognizers PII indépendants du pays,
 // portés des predefined_recognizers/generic du fork Presidio :
-// carte bancaire, email, IBAN, IP, URL, MAC, crypto, téléphone, date.
+// carte bancaire, email, IBAN, IP, URL, MAC, crypto, téléphone, date, UUID.
 //
 // Les regex Python utilisant lookahead/lookbehind/backreferences (non
 // supportés par RE2) sont réécrites : la contrainte est déplacée dans la
@@ -24,6 +24,7 @@ func All(language string) []recognizer.Recognizer {
 		NewCrypto(language),
 		NewPhone(language),
 		NewDate(language),
+		NewUUID(language),
 	}
 }
 

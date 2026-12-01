@@ -3,6 +3,7 @@ package registry
 import (
 	"github.com/YoLaub/PresidioGo/recognizers/fr"
 	"github.com/YoLaub/PresidioGo/recognizers/generic"
+	"github.com/YoLaub/PresidioGo/recognizers/uk"
 	"github.com/YoLaub/PresidioGo/recognizers/us"
 )
 
@@ -18,6 +19,9 @@ func Default(languages ...string) *Registry {
 		switch lang {
 		case "en":
 			for _, rec := range us.All(lang) {
+				reg.Add(rec)
+			}
+			for _, rec := range uk.All(lang) {
 				reg.Add(rec)
 			}
 		case "fr":

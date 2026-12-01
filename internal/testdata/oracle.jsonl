@@ -51,3 +51,13 @@
 {"id": "date-iso8601-invalid-month", "source": "presidio test_date_recognizer.py", "language": "en", "text": "2024-13-15T14:30:00Z", "expected": [], "forbid": ["DATE_TIME"]}
 {"id": "date-glued-word", "source": "presidio test_date_recognizer.py", "language": "en", "text": "Today is2024-03-15T14:30Z", "expected": [], "forbid": ["DATE_TIME"]}
 {"id": "date-rune-offsets", "source": "presidigo-go", "language": "fr", "text": "Né le 21/05/1990 à Zoé 🙂", "expected": [{"entity_type": "DATE_TIME", "start": 6, "end": 16, "min_score": 0.6}]}
+{"id": "uuid-v4", "source": "presidio test_uuid_recognizer.py", "language": "en", "text": "Request ID: 550e8400-e29b-41d4-a716-446655440000", "expected": [{"entity_type": "UUID", "start": 12, "end": 48, "min_score": 0.5}]}
+{"id": "uuid-uppercase", "source": "presidio test_uuid_recognizer.py", "language": "en", "text": "GUID: 550E8400-E29B-41D4-A716-446655440000", "expected": [{"entity_type": "UUID", "start": 6, "end": 42, "min_score": 0.5}]}
+{"id": "uuid-nil", "source": "presidio test_uuid_recognizer.py", "language": "en", "text": "Nil UUID: 00000000-0000-0000-0000-000000000000", "expected": [], "forbid": ["UUID"]}
+{"id": "uuid-bad-variant", "source": "presidio test_uuid_recognizer.py", "language": "en", "text": "Bad variant: 550e8400-e29b-41d4-1716-446655440000", "expected": [], "forbid": ["UUID"]}
+{"id": "uk-nhs-dashes", "source": "presidio test_uk_nhs_recognizer.py", "language": "en", "text": "401-023-2137", "expected": [{"entity_type": "UK_NHS", "start": 0, "end": 12, "min_score": 1.0}]}
+{"id": "uk-nhs-spaces", "source": "presidio test_uk_nhs_recognizer.py", "language": "en", "text": "221 395 1837", "expected": [{"entity_type": "UK_NHS", "start": 0, "end": 12, "min_score": 1.0}]}
+{"id": "uk-nhs-invalid", "source": "presidio test_uk_nhs_recognizer.py", "language": "en", "text": "401-023-2138", "expected": [], "forbid": ["UK_NHS"]}
+{"id": "us-passport", "source": "presidio test_us_passport_recognizer.py", "language": "en", "text": "my travel document is A12803456", "expected": [{"entity_type": "US_PASSPORT", "start": 22, "end": 31, "min_score": 0.0}]}
+{"id": "us-driver-license", "source": "presidio test_us_driver_license_recognizer.py", "language": "en", "text": "H12234567", "expected": [{"entity_type": "US_DRIVER_LICENSE", "start": 0, "end": 9, "min_score": 0.3}]}
+{"id": "us-bank-number", "source": "presidio test_us_bank_recognizer.py", "language": "en", "text": "945456787654", "expected": [{"entity_type": "US_BANK_NUMBER", "start": 0, "end": 12, "min_score": 0.05}]}
