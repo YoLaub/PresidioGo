@@ -25,11 +25,11 @@ import (
 )
 
 // excluded : entités hors comparaison — NER (moteurs différents : spaCy vs
-// BERT), DATE_TIME/PHONE_NUMBER (recognizers non portés), et ABA/NPI/MBI que
+// BERT), DATE_TIME (recognizer non porté), et ABA/NPI/MBI que
 // le registre PAR DÉFAUT du service Python ne charge pas (voir /recognizers).
 var excluded = map[string]bool{
 	"PERSON": true, "LOCATION": true, "ORGANIZATION": true, "NRP": true,
-	"DATE_TIME": true, "PHONE_NUMBER": true,
+	"DATE_TIME":          true,
 	"ABA_ROUTING_NUMBER": true, "US_NPI": true, "US_MBI": true,
 }
 
