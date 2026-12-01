@@ -252,3 +252,34 @@ func TestEncrypt_CleInvalide(t *testing.T) {
 		t.Error("clé de longueur invalide : erreur attendue")
 	}
 }
+
+func BenchmarkAnonymizeDisjoint(b *testing.B) {
+	const count = 1000
+	text := strings.Repeat("é ", count)
+	results := make([]pii.Result, count)
+	for i := range results {
+		results[i] = res("ID", 2*i, 2*i+1, 0.7)
+	}
+	engine := anonymizer.New()
+	ops := map[string]anonymizer.Operator{"ID": anonymizer.Redact()}
+	for b.Loop() {
+		out, err := engine.Anonymize(text, results, ops)
+		if err != nil || len(out.Items) != count {
+			b.Fatalf("unexpected anonymization: %v", err)
+		}
+	}
+}
+
+func TestAnonymizeCustomUsesOriginalSpans(t *testing.T) {
+	results := []pii.Result{res("A", 0, 1, 0.4), res("B", 2, 3, 0.8)}
+	ops := map[string]anonymizer.Operator{
+		"A": anonymizer.Custom("edit", func(string) (string, error) {
+			results[1].Start = 0
+			return "X", nil
+		}),
+	}
+	out, err := anonymizer.New().Anonymize("a b", results, ops)
+	if err != nil || out.Text != "X <B>" {
+		t.Fatalf("unexpected result %+v, err %v", out, err)
+	}
+}

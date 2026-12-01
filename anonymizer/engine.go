@@ -2,6 +2,7 @@ package anonymizer
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
 	"github.com/YoLaub/PresidioGo/pii"
@@ -97,8 +98,12 @@ func pickOperator(operators map[string]Operator, entityType string) Operator {
 // score le plus haut (puis le plus long, puis le plus à gauche), et retourne
 // les résultats retenus triés par position.
 func resolveConflicts(results []pii.Result) []pii.Result {
-	byPriority := make([]pii.Result, len(results))
-	copy(byPriority, results)
+	// Les opérateurs personnalisés peuvent modifier la tranche fournie par
+	// l'appelant pendant une substitution. Conserver un instantané des spans.
+	byPriority := slices.Clone(results)
+	if sortedDisjoint(byPriority) {
+		return byPriority
+	}
 	sort.SliceStable(byPriority, func(i, j int) bool {
 		a, b := byPriority[i], byPriority[j]
 		if a.Score != b.Score {
@@ -125,4 +130,16 @@ func resolveConflicts(results []pii.Result) []pii.Result {
 	}
 	sort.Slice(kept, func(i, j int) bool { return kept[i].Start < kept[j].Start })
 	return kept
+}
+
+// Seuls les spans non vides et disjoints ont un ordre sans ambiguïté.
+func sortedDisjoint(results []pii.Result) bool {
+	end := 0
+	for _, r := range results {
+		if r.Start < end || r.End <= r.Start {
+			return false
+		}
+		end = r.End
+	}
+	return true
 }
