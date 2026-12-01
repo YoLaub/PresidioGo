@@ -1,0 +1,46 @@
+{"text": "Meine Steuer-ID lautet 86095742719.", "results": [["DE_TAX_ID", 23, 34, 1.0]]}
+{"text": "steueridentifikationsnummer 86095742710", "results": []}
+{"text": "IdNr 11112345678 wurde abgelehnt", "results": []}
+{"text": "06095742719 beginnt mit Null", "results": []}
+{"text": "x86095742719 und 86095742719y und é86095742719 und 86095742719ß", "results": []}
+{"text": "Steuer-ID 86095742719 bitte", "results": [["DE_TAX_ID", 10, 21, 1.0]]}
+{"text": "Steuernummer 181/815/08155 beim Finanzamt", "results": [["DE_PLZ", 21, 26, 0.05], ["DE_TAX_NUMBER", 13, 26, 0.4]]}
+{"text": "St.-Nr. 133/8150/8159 (NRW)", "results": [["DE_TAX_NUMBER", 8, 21, 0.2]]}
+{"text": "Berlin: 21/815/08150, Hamburg 02/123/45678", "results": [["DE_PLZ", 15, 20, 0.05], ["DE_PLZ", 37, 42, 0.05], ["DE_TAX_NUMBER", 8, 20, 0.2], ["DE_TAX_NUMBER", 30, 42, 0.2]]}
+{"text": "ELSTER 2181508150815 und 0218150815081 und 1781508150815", "results": [["DE_TAX_NUMBER", 25, 38, 0.5]]}
+{"text": "Datum 1/2/3 ist keine 1234/567/8901 Nummer", "results": []}
+{"text": "a181/815/08155 und 181/815/08155b", "results": [["DE_PLZ", 9, 14, 0.05]]}
+{"text": "Reisepass Nr. C01X00T41 gültig", "results": [["DE_ID_CARD", 14, 23, 1.0], ["DE_PASSPORT", 14, 23, 1.0]]}
+{"text": "Ausweis L01X00T44 und alter Ausweis T22000124", "results": [["DE_ID_CARD", 8, 17, 1.0], ["DE_ID_CARD", 36, 45, 0.5], ["DE_PASSPORT", 8, 17, 1.0], ["DE_PASSPORT", 36, 45, 1.0]]}
+{"text": "pass c01x00t41 klein", "results": [["DE_ID_CARD", 5, 14, 1.0], ["DE_PASSPORT", 5, 14, 1.0]]}
+{"text": "falsch C01X00T42 und L01X00T45", "results": []}
+{"text": "Verbotene Buchstaben: CA1X00T41 und C01X0OT41", "results": []}
+{"text": "Rentenversicherungsnummer 15070649C103", "results": [["DE_SOCIAL_SECURITY", 26, 38, 1.0]]}
+{"text": "SV-Nummer 65170882M523 und kleingeschrieben 15070649c103", "results": [["DE_SOCIAL_SECURITY", 10, 22, 1.0], ["DE_SOCIAL_SECURITY", 44, 56, 1.0]]}
+{"text": "falsch 15070649C104 und Tag 40: 15400649C103 und Monat 13: 15071349C103", "results": []}
+{"text": "Krankenversichertennummer A000500015 bei der AOK", "results": [["DE_HEALTH_INSURANCE", 26, 36, 1.0]]}
+{"text": "KVNR Z123456783, z123456783, falsch A000500016", "results": [["DE_HEALTH_INSURANCE", 5, 15, 1.0], ["DE_HEALTH_INSURANCE", 17, 27, 1.0]]}
+{"text": "Kennzeichen B AB 1234 und M-XY-999 und HH-AB 1234", "results": [["DE_KFZ", 12, 21, 0.3], ["DE_KFZ", 26, 34, 0.3], ["DE_KFZ", 39, 49, 0.3]]}
+{"text": "KA EF 1H, MIL E 1234E und S AB 12", "results": [["DE_KFZ", 0, 8, 0.3], ["DE_KFZ", 10, 21, 0.3], ["DE_KFZ", 26, 33, 0.3]]}
+{"text": "Köln: K-AB 123, München MÜ AB 12, ÖHR XY 7", "results": [["DE_KFZ", 6, 14, 0.3], ["DE_KFZ", 24, 32, 0.3], ["DE_KFZ", 34, 42, 0.3]]}
+{"text": "Bindestrich davor: -B AB 1234 und x-M AB 12", "results": []}
+{"text": "kleingeschrieben: b ab 1234 und auf der a b 3 strasse", "results": [["DE_KFZ", 18, 27, 0.3], ["DE_KFZ", 40, 45, 0.3]]}
+{"text": "Wort davor: XB AB 1234, éB AB 1234", "results": [["DE_KFZ", 12, 22, 0.3]]}
+{"text": "Kennzeichen B AB 1234 mit NBSP", "results": [["DE_KFZ", 12, 21, 0.3]]}
+{"text": "Amtsgericht Köln HRB 12345, HRA12345, hrb 1234567", "results": [["DE_HANDELSREGISTER", 17, 26, 0.5], ["DE_HANDELSREGISTER", 28, 36, 0.5], ["DE_PLZ", 21, 26, 0.05]]}
+{"text": "HRB 999 und HRBX 12", "results": [["DE_HANDELSREGISTER", 0, 7, 0.5]]}
+{"text": "PLZ 10115 Berlin, 80331 München, 01000 und 99999 nicht, 01001 ja", "results": [["DE_PLZ", 4, 9, 0.05], ["DE_PLZ", 18, 23, 0.05], ["DE_PLZ", 56, 61, 0.05]]}
+{"text": "Postleitzahl 00999 und 123456", "results": []}
+{"text": "LANR 123456601, Arzt 234567770, falsch 123456701", "results": [["DE_BSNR", 5, 14, 0.2], ["DE_BSNR", 21, 30, 0.2], ["DE_BSNR", 39, 48, 0.2], ["DE_LANR", 5, 14, 1.0], ["DE_LANR", 21, 30, 1.0]]}
+{"text": "BSNR 021234568 und 000000000", "results": [["DE_BSNR", 5, 14, 0.2], ["DE_LANR", 19, 28, 1.0]]}
+{"text": "USt-IdNr. DE136912011, DE 136912011, DE-136-912-011", "results": [["DE_BSNR", 26, 35, 0.2], ["DE_FUEHRERSCHEIN", 10, 21, 0.35], ["DE_VAT_ID", 10, 21, 1.0], ["DE_VAT_ID", 23, 35, 1.0], ["DE_VAT_ID", 37, 51, 1.0]]}
+{"text": "de136912011 und DE.136.912.011 und falsch DE136912012", "results": [["DE_FUEHRERSCHEIN", 0, 11, 0.35], ["DE_FUEHRERSCHEIN", 42, 53, 0.35], ["DE_VAT_ID", 0, 11, 1.0], ["DE_VAT_ID", 16, 30, 1.0], ["DE_VAT_ID", 42, 53, 0.5]]}
+{"text": "Führerscheinnummer BO12345678A und mu12345678b", "results": [["DE_FUEHRERSCHEIN", 19, 30, 0.35], ["DE_FUEHRERSCHEIN", 35, 46, 0.35]]}
+{"text": "Feld 5: HH98765432C, B012345678X", "results": [["DE_FUEHRERSCHEIN", 8, 19, 0.35]]}
+{"text": "Nr.86095742719€ und ²86095742719", "results": [["DE_TAX_ID", 3, 14, 1.0], ["DE_TAX_ID", 21, 32, 1.0]]}
+{"text": "Arabisch-indische Ziffern: ٨٦٠٩٥٧٤٢٧١٩", "results": []}
+{"text": "Vollbreite: １０１１５", "results": []}
+{"text": "Emoji 🙂B AB 1234 und 🙂10115", "results": [["DE_KFZ", 7, 16, 0.3], ["DE_PLZ", 22, 27, 0.05]]}
+{"text": "PLZ 1٢٣٤٥ und Steuer-ID 8٦٠٩٥٧٤٢٧١٩", "results": [["DE_PLZ", 4, 9, 0.05], ["DE_TAX_ID", 24, 35, 1.0]]}
+{"text": "Kennzeichen ı AB 12 und HRı 1", "results": [["DE_KFZ", 12, 19, 0.3]]}
+{"text": "Sehr geehrte Damen und Herren, meine Steuer-ID ist 86095742719, meine Rentenversicherungsnummer 15070649C103, Versichertennummer A000500015. Wohnhaft in 10115 Berlin, Fahrzeug B XY 2024E. Firma: HRB 98765, USt-IdNr. DE136912011. Personalausweis L01X00T44.", "results": [["DE_FUEHRERSCHEIN", 216, 227, 0.35], ["DE_HANDELSREGISTER", 195, 204, 0.5], ["DE_HEALTH_INSURANCE", 129, 139, 1.0], ["DE_ID_CARD", 245, 254, 1.0], ["DE_KFZ", 176, 186, 0.3], ["DE_PASSPORT", 245, 254, 1.0], ["DE_PLZ", 153, 158, 0.05], ["DE_PLZ", 199, 204, 0.05], ["DE_SOCIAL_SECURITY", 96, 108, 1.0], ["DE_TAX_ID", 51, 62, 1.0], ["DE_VAT_ID", 216, 227, 1.0]]}

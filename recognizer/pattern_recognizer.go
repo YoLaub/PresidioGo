@@ -19,6 +19,7 @@ type PatternRecognizer struct {
 	bounded      []*boundedPattern // per pattern; nil when it has no edge \b
 	validate     ValidateFunc
 	contextWords []string
+	notAfter     string
 }
 
 // Option configure un PatternRecognizer.
@@ -35,6 +36,13 @@ func WithContextWords(words ...string) Option {
 	return func(r *PatternRecognizer) { r.contextWords = words }
 }
 
+// WithNotPrecededBy rejects any match that directly follows one of chars,
+// the RE2 stand-in for a negative lookbehind such as Presidio's (?<![\w-]):
+// put the \w part as a leading \b in the pattern and the rest here.
+func WithNotPrecededBy(chars string) Option {
+	return func(r *PatternRecognizer) { r.notAfter = chars }
+}
+
 // NewPattern construit un PatternRecognizer. Au moins un pattern est requis.
 func NewPattern(name, entity, language string, patterns []pii.Pattern, opts ...Option) (*PatternRecognizer, error) {
 	if len(patterns) == 0 {
@@ -47,11 +55,11 @@ func NewPattern(name, entity, language string, patterns []pii.Pattern, opts ...O
 		patterns: patterns,
 		bounded:  make([]*boundedPattern, len(patterns)),
 	}
-	for i, p := range patterns {
-		r.bounded[i] = newBoundedPattern(p.Regex)
-	}
 	for _, opt := range opts {
 		opt(r)
+	}
+	for i, p := range patterns {
+		r.bounded[i] = newBoundedPattern(p.Regex, r.notAfter)
 	}
 	return r, nil
 }
