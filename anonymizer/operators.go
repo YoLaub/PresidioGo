@@ -65,12 +65,39 @@ func Mask(maskChar rune, charsToMask int, fromEnd bool) Operator {
 	}}
 }
 
-// Hash remplace l'entité par son SHA-256 en hexadécimal (déterministe).
+// Hash replaces the entity with the hex SHA-256 of the value followed by 32
+// random bytes drawn for each entity, like Presidio's hash operator: equal
+// values give different digests, and short identifiers (phone, NIR) cannot
+// be recovered by trying every possibility. Use HashWithSalt when equal
+// values must map to the same digest.
 func Hash() Operator {
 	return funcOperator{"hash", func(v string) (string, error) {
-		sum := sha256.Sum256([]byte(v))
-		return hex.EncodeToString(sum[:]), nil
+		salt := make([]byte, 32)
+		if _, err := rand.Read(salt); err != nil {
+			return "", fmt.Errorf("anonymizer: hash salt: %w", err)
+		}
+		return saltedSHA256(v, salt), nil
 	}}
+}
+
+// HashWithSalt replaces the entity with the hex SHA-256 of the value followed
+// by salt, as Presidio does with a user salt. The digest is deterministic, which
+// keeps referential integrity across a dataset; keep the salt secret, since
+// anyone holding it can test candidate values. Like Presidio, it rejects a salt
+// shorter than 16 bytes (128 bits).
+func HashWithSalt(salt []byte) (Operator, error) {
+	if len(salt) < 16 {
+		return nil, fmt.Errorf("anonymizer: hash salt must be at least 16 bytes (128 bits), got %d", len(salt))
+	}
+	salt = append([]byte(nil), salt...)
+	return funcOperator{"hash", func(v string) (string, error) {
+		return saltedSHA256(v, salt), nil
+	}}, nil
+}
+
+func saltedSHA256(value string, salt []byte) string {
+	sum := sha256.Sum256(append([]byte(value), salt...))
+	return hex.EncodeToString(sum[:])
 }
 
 func newGCM(key []byte) (cipher.AEAD, error) {

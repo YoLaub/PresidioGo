@@ -42,6 +42,8 @@
   .note { font-size: 8.8pt; color: var(--muted); }
   .box { border: 1px solid var(--line); border-radius: 3mm; padding: 3mm 4mm; }
   .page { break-after: page; }
+  .compact th, .compact td { padding: 1.1mm 2mm; }
+  .compact h2 { margin-top: 5mm; }
   .foot { margin-top: 6mm; font-size: 8.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 2mm; }
 </style>
 </head>
@@ -125,8 +127,8 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
       <h3>What it does not do</h3>
       <ul>
         <li><b>Pseudonymizing is not anonymizing.</b> <code>Encrypt</code> is reversible with
-          the key; <code>Hash</code> is unsalted SHA-256, so short identifiers (phone, NIR)
-          can be recovered by brute force. Pseudonymized data is still personal data
+          the key; <code>Hash</code> adds a random 32-byte salt per entity, as Presidio does;
+          <code>HashWithSalt</code> is stable for linking records, and its salt must stay secret. Pseudonymized data is still personal data
           (Recital 26).</li>
         <li><b>Detection is not exhaustive.</b> Patterns only see what has a format: names
           (without NER), postal addresses or health data written in plain words slip
@@ -167,7 +169,7 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
   and the email contains the URL <code>example.org</code>.</p>
 </section>
 
-<section class="page">
+<section class="page compact">
   <div class="eyebrow">Measured, not claimed</div>
   <h2 style="margin-top:0">Speed: side by side with the official image</h2>
   <p>Same text (26 KB of French prose with PII), language <code>en</code>, median of 20 runs.
@@ -196,9 +198,7 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
     <tr><td>IBAN recognizer vs the service's own <code>IbanRecognizer</code> (spans and scores)</td><td class="num">342 / 342</td></tr>
     <tr><td>Non-NER entities of Presidio's default English service covered</td><td class="num">all</td></tr>
   </table>
-  <p>Comparing at every score paid off: it exposed a bug the usual 0.4 threshold had hidden
-  (Presidio's engine matches case-insensitively, so <code>a12803456</code> is a passport too).
-  It is fixed. Reproduce: <code>go run ./internal/oracleharness -report docs/compatibility.md</code>.</p>
+  <p>Comparing at every score exposed a bug the usual 0.4 threshold hid (Presidio matches case-insensitively: <code>a12803456</code> is a passport too). Fixed. Reproduce: <code>go run ./internal/oracleharness</code>.</p>
 
   <div class="box">
     <h3 style="margin-top:0">Known limits</h3>
@@ -207,7 +207,7 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
       <li>Countries: generic, US, UK (NHS) and France. Other Presidio countries are not ported yet.</li>
       <li>Go's <code>\b</code>, <code>\d</code>, <code>\w</code> are ASCII; Python's are Unicode (e.g. <code>é5/21</code>).</li>
       <li>Phone: POSSIBLE and VALID leniencies only. Searching 8 regions costs memory; restrict regions to cut it ~8×.</li>
-      <li>Context boost matches exact words; Presidio also compares lemmas.</li>
+      <li>Context boost: Presidio's settings, on words as written instead of spaCy lemmas.</li>
     </ul>
   </div>
 

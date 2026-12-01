@@ -118,7 +118,7 @@ func writeReport(path, url string, stats entityStats, agree, total int) error {
 	fmt.Fprintf(&b, "- `PHONE_NUMBER`: leniencies POSSIBLE and VALID (Presidio's default) only; STRICT and\n")
 	fmt.Fprintf(&b, "  EXACT grouping are not supported. The matcher itself agrees with Python\n")
 	fmt.Fprintf(&b, "  `phonenumbers` on 368/368 generated cases (`internal/phonematch`).\n")
-	fmt.Fprintf(&b, "- Context enhancement matches words exactly; Presidio also compares lemmas.\n")
+	fmt.Fprintf(&b, "- Context enhancement uses Presidio's settings (+0.35, 5 words before, substring match) on words as written; Presidio matches spaCy lemmas.\n")
 	fmt.Fprintf(&b, "- NER uses a BERT model through ONNX instead of spaCy: entities match by name,\n")
 	fmt.Fprintf(&b, "  not span by span, and are not compared here.\n")
 

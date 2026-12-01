@@ -1,5 +1,12 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-01 — salted-hash / PDF
+- `mdls -name kMDItemNumberOfPages` reads the Spotlight index, which lags:
+  it reported 4 pages for a 5-page PDF shipped in v0.3.1. Count pages with
+  PDFKit (scratchpad pagetext.swift) on the file itself.
+- README limits must be checked against the code: "exact words" was wrong,
+  contextaware already did substring matching.
+
 ## 2026-12-01 — iban
 - Found by running a realistic example, not by the test suite: the corpus
   only had unspaced IBANs, so a v0.1 simplification (no separators, no
