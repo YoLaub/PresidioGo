@@ -3,6 +3,7 @@ package recognizer
 import (
 	"regexp"
 	"regexp/syntax"
+	"strings"
 	"unicode"
 	"unicode/utf8"
 )
@@ -38,18 +39,22 @@ func atWordBoundary(text string, i int) bool {
 type boundedPattern struct {
 	relaxed              *regexp.Regexp
 	checkStart, checkEnd bool
+	notAfter             string // a match right after one of these runes is rejected
 }
 
 // newBoundedPattern returns nil when every path through re does not start or
-// end with \b (the pattern is then used as is).
-func newBoundedPattern(re *regexp.Regexp) *boundedPattern {
+// end with \b and notAfter is empty (the pattern is then used as is).
+func newBoundedPattern(re *regexp.Regexp, notAfter string) *boundedPattern {
 	tree, err := syntax.Parse(re.String(), syntax.Perl)
 	if err != nil {
 		return nil
 	}
 	start, end := edgeIsWordBoundary(tree, true), edgeIsWordBoundary(tree, false)
 	if !start && !end {
-		return nil
+		if notAfter == "" {
+			return nil
+		}
+		return &boundedPattern{relaxed: re, notAfter: notAfter}
 	}
 	// Only the leading \b is removed from what RE2 runs: RE2 then also tries
 	// starts that follow a non-ASCII letter, and the Unicode check decides.
@@ -62,7 +67,7 @@ func newBoundedPattern(re *regexp.Regexp) *boundedPattern {
 	if err != nil {
 		return nil
 	}
-	return &boundedPattern{relaxed: relaxed, checkStart: start, checkEnd: end}
+	return &boundedPattern{relaxed: relaxed, checkStart: start, checkEnd: end, notAfter: notAfter}
 }
 
 func edgeIsWordBoundary(re *syntax.Regexp, first bool) bool {
@@ -112,6 +117,16 @@ func edgeSub(re *syntax.Regexp, first bool) *syntax.Regexp {
 	return re.Sub[len(re.Sub)-1]
 }
 
+// precededByForbidden reports whether the rune before byte offset s is one
+// of notAfter.
+func (b *boundedPattern) precededByForbidden(text string, s int) bool {
+	if b.notAfter == "" || s == 0 {
+		return false
+	}
+	r, _ := utf8.DecodeLastRuneInString(text[:s])
+	return strings.ContainsRune(b.notAfter, r)
+}
+
 // findAll returns the byte spans of the pattern's matches, keeping only
 // those whose \b edges hold under the Unicode definition. After a rejected
 // match the search resumes one character later, as Python's finditer does.
@@ -123,7 +138,8 @@ func (b *boundedPattern) findAll(text string) [][]int {
 			break
 		}
 		s, e := pos+loc[0], pos+loc[1]
-		if (!b.checkStart || atWordBoundary(text, s)) && (!b.checkEnd || atWordBoundary(text, e)) {
+		if (!b.checkStart || atWordBoundary(text, s)) && (!b.checkEnd || atWordBoundary(text, e)) &&
+			!b.precededByForbidden(text, s) {
 			out = append(out, []int{s, e})
 			if e > s {
 				pos = e

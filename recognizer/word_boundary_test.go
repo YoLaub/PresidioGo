@@ -61,3 +61,39 @@ func TestPatternRecognizer_UnicodeWordBoundary(t *testing.T) {
 		}
 	}
 }
+
+// WithNotPrecededBy stands in for a lookbehind such as Presidio's KFZ
+// (?<![\w-]): a match right after one of the listed characters is rejected
+// and the search resumes one character later. Spans checked with the regex
+// module against the Python lookbehind form of each pattern.
+func TestPatternRecognizer_NotPrecededBy(t *testing.T) {
+	for _, tc := range []struct {
+		regex, text string
+		want        [][2]int
+	}{
+		{`\b[A-Z]{1,3}\s[A-Z]{1,2}\s\d{1,4}\b`, "-B AB 1234", nil},
+		{`\b[A-Z]{1,3}\s[A-Z]{1,2}\s\d{1,4}\b`, "x-M AB 12", nil},
+		{`\b[A-Z]{1,3}\s[A-Z]{1,2}\s\d{1,4}\b`, "B AB 1234", [][2]int{{0, 9}}},
+		{`\b[A-Z]{1,3}\s[A-Z]{1,2}\s\d{1,4}\b`, "-AB CD 12", nil},
+		{`\b[A-Z]{1,3}\s[A-Z]{1,2}\s\d{1,4}\b`, "a -B AB 1 C DE 2", [][2]int{{10, 16}}},
+		{`\d{2}`, "-12 34", [][2]int{{4, 6}}}, // works without any \b too
+	} {
+		r, err := recognizer.NewPattern("Test", "TEST", "de",
+			[]pii.Pattern{{Name: "p", Regex: regexp.MustCompile(tc.regex), Score: 0.5}},
+			recognizer.WithNotPrecededBy("-"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		results, err := r.Analyze(context.Background(), tc.text, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got [][2]int
+		for _, res := range results {
+			got = append(got, [2]int{res.Start, res.End})
+		}
+		if !slices.Equal(got, tc.want) {
+			t.Errorf("%s on %q: got %v, want %v", tc.regex, tc.text, got, tc.want)
+		}
+	}
+}
