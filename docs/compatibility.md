@@ -10,7 +10,7 @@ tests) runs through both engines. A span (entity, start, end, any score above 0)
 either side counts once; it agrees when both sides report it. Presidio results from
 its NER (spaCy) count only when they match a Go span.
 
-**Overall: 78/78 spans agree (100.0 %).** The corpus is small: read the
+**Overall: 81/81 spans agree (100.0 %).** The corpus is small: read the
 per-entity counts as a regression check, not as a statistical measure.
 
 | Entity | Spans compared | Agreement |
@@ -19,7 +19,7 @@ per-entity counts as a regression check, not as a statistical measure.
 | `CRYPTO` | 1 | 100 % |
 | `DATE_TIME` | 5 | 100 % |
 | `EMAIL_ADDRESS` | 1 | 100 % |
-| `IBAN_CODE` | 2 | 100 % |
+| `IBAN_CODE` | 5 | 100 % |
 | `IP_ADDRESS` | 2 | 100 % |
 | `MAC_ADDRESS` | 1 | 100 % |
 | `MEDICAL_LICENSE` | 1 | 100 % |
