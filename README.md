@@ -257,7 +257,7 @@ go run ./internal/oracleharness -report docs/compatibility.md   # E2E span par s
 go run ./internal/benchharness > docs/benchmark.md               # benchmark côte à côte
 ```
 
-Statut : v0.3 (preview) — pipeline complet (analyzer, anonymizer,
+Statut : v0.4 (preview) — pipeline complet (analyzer, anonymizer,
 38 recognizers génériques/US/UK/FR/DE, NER ONNX optionnel, harness E2E et
 benchmark contre Presidio). Feuille de route : `docs/PLAN.md`, fiches par
 feature : `docs/index/`.
