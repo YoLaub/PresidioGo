@@ -56,7 +56,7 @@
   — as a library you import, not a Python service you deploy.</p>
 
   <div class="kpis">
-    <div class="kpi"><b>~5×</b><span>faster than Presidio on one CPU core (125 ms vs ~655 ms, same 26 KB text)</span></div>
+    <div class="kpi"><b>~6.5×</b><span>faster than Presidio on one CPU core (98 ms vs ~655 ms, same 26 KB text)</span></div>
     <div class="kpi"><b>81 / 81</b><span>spans identical to the official Presidio service, at every score level</span></div>
     <div class="kpi"><b>0</b><span>runtime dependencies by default: pure Go, one static binary</span></div>
   </div>
@@ -84,6 +84,7 @@
         <li><b>United States</b>: SSN, ITIN, passport, driver license, bank account, ABA, NPI, MBI, DEA.</li>
         <li><b>United Kingdom</b>: NHS number.</li>
         <li><b>France</b>: NIR, SIREN, SIRET, licence plate, phone. <span class="note">Not available in Presidio.</span></li>
+        <li><b>Germany</b>: all 13 Presidio recognizers (tax ID, ID card, pension and health insurance numbers, plates, VAT ID…).</li>
       </ul>
     </div>
   </div>
@@ -97,7 +98,7 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
     "CREDIT_CARD": anonymizer.Mask('*', 15, false),
     "DEFAULT":     anonymizer.Replace("&lt;PII&gt;"),
 })</pre>
-  <p class="note"><code>go get github.com/YoLaub/PresidioGo</code> — Go 1.26+. Status: v0.3 preview.</p>
+  <p class="note"><code>go get github.com/YoLaub/PresidioGo</code> — Go 1.26+. Status: v0.4 preview.</p>
 </section>
 
 <section class="page">
@@ -119,8 +120,9 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
         <li><b>French identifiers</b> Presidio lacks: NIR, SIREN, SIRET, licence plates,
           phones. NIR use is strictly regulated in France; detecting it finds it where it
           should not be (logs, tickets, exports).</li>
-        <li><b>Rest of Europe:</b> IBAN (all countries) and phone numbers today. Germany,
-          Spain, Italy, Poland, Finland and Sweden are the next candidates.</li>
+        <li><b>Germany:</b> Presidio's 13 recognizers, with their checksums.</li>
+        <li><b>Rest of Europe:</b> IBAN (all countries) and phone numbers today. Spain,
+          Italy, Poland, Finland and Sweden are the next candidates.</li>
       </ul>
     </div>
     <div>
@@ -176,12 +178,12 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
   Presidio runs inside <code>presidio-analyzer:2.2.366</code>, timed in-process (no HTTP) and through its API.</p>
   <table>
     <tr><th>Setup</th><th class="num">Median per analysis</th><th class="num">Results</th></tr>
-    <tr class="hl"><td>PresidioGo, 1 core</td><td class="num">125 ms</td><td class="num">1300</td></tr>
-    <tr><td>PresidioGo, 2 cores</td><td class="num">68 ms</td><td class="num">1300</td></tr>
-    <tr><td>PresidioGo, 10 cores</td><td class="num">29 ms</td><td class="num">1300</td></tr>
-    <tr class="hl"><td>Presidio, in-process (spaCy NER included)</td><td class="num">660 ms</td><td class="num">1400</td></tr>
+    <tr class="hl"><td>PresidioGo, 1 core</td><td class="num">98 ms</td><td class="num">1300</td></tr>
+    <tr><td>PresidioGo, 2 cores</td><td class="num">56 ms</td><td class="num">1300</td></tr>
+    <tr><td>PresidioGo, 10 cores</td><td class="num">28 ms</td><td class="num">1300</td></tr>
+    <tr class="hl"><td>Presidio, in-process (spaCy NER included)</td><td class="num">656 ms</td><td class="num">1400</td></tr>
     <tr><td>Presidio, in-process, NER recognizer removed</td><td class="num">652 ms</td><td class="num">1300</td></tr>
-    <tr><td>Presidio, REST API</td><td class="num">653 ms</td><td class="num">1400</td></tr>
+    <tr><td>Presidio, REST API</td><td class="num">662 ms</td><td class="num">1400</td></tr>
   </table>
   <p class="note">Python runs single-threaded, so the fair comparison is PresidioGo on one core.
   Removing Presidio's NER results leaves exactly the same 1300 results as PresidioGo; the spaCy
@@ -197,7 +199,7 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
     <tr><td>Phone matcher vs Python <code>phonenumbers</code> (generated cases)</td><td class="num">368 / 368</td></tr>
     <tr><td>IBAN recognizer vs the service's own <code>IbanRecognizer</code> (spans and scores)</td><td class="num">342 / 342</td></tr>
     <tr><td>Unicode corpus: accented/Cyrillic/CJK neighbors, NBSP, non-ASCII digits, accented emails</td><td class="num">39 / 39</td></tr>
-    <tr><td>Non-NER entities of Presidio's default English service covered</td><td class="num">all</td></tr>
+    <tr><td>German recognizers vs Presidio's (types, spans and scores)</td><td class="num">46 / 46</td></tr>
   </table>
   <p>Comparing at every score exposed a bug the usual 0.4 threshold hid (Presidio matches case-insensitively: <code>a12803456</code> is a passport too). Fixed. Reproduce: <code>go run ./internal/oracleharness</code>.</p>
 
@@ -205,7 +207,7 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
     <h3 style="margin-top:0">Known limits</h3>
     <ul>
       <li>v0.x: the API may still change.</li>
-      <li>Countries: generic, US, UK (NHS) and France. Other Presidio countries are not ported yet.</li>
+      <li>Countries: generic, US, UK (NHS), France and Germany. Other Presidio countries are not ported yet.</li>
       <li>Phone: POSSIBLE and VALID leniencies only. Searching 8 regions costs memory; restrict regions to cut it ~8×.</li>
       <li>Context boost: Presidio's settings, on words as written instead of spaCy lemmas.</li>
     </ul>

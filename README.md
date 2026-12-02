@@ -81,10 +81,12 @@ englobe l'URL `example.org`.
 | États-Unis | `US_SSN`, `US_ITIN`, `US_PASSPORT`, `US_DRIVER_LICENSE`, `US_BANK_NUMBER`, `ABA_ROUTING_NUMBER`, `US_NPI` (Luhn), `US_MBI`, `MEDICAL_LICENSE` (DEA) |
 | Royaume-Uni | `UK_NHS` (mod-11) |
 | France | `FR_NIR` (clé 97, Corse incluse), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV), `FR_PHONE_NUMBER` |
+| Allemagne | `DE_TAX_ID` (MOD 11,10), `DE_TAX_NUMBER`, `DE_PASSPORT` et `DE_ID_CARD` (ICAO 9303), `DE_SOCIAL_SECURITY` (VKVV), `DE_HEALTH_INSURANCE` (SGB V), `DE_KFZ`, `DE_HANDELSREGISTER`, `DE_PLZ`, `DE_LANR`, `DE_BSNR`, `DE_VAT_ID`, `DE_FUEHRERSCHEIN` |
 | NER (opt-in) | `PERSON`, `LOCATION`, `ORGANIZATION`, `NRP` via BERT-NER (ONNX) |
 
-`registry.Default("en", "fr")` assemble génériques + recognizers de chaque langue
-demandée. Ajouter un recognizer maison = implémenter une petite interface et
+`registry.Default("en", "fr", "de")` assemble génériques + recognizers de chaque
+langue demandée (Presidio livre ses recognizers allemands désactivés ; ici,
+demander `"de"` suffit). Ajouter un recognizer maison = implémenter une petite interface et
 l'enregistrer.
 
 ## Pourquoi un portage Go ?
@@ -102,8 +104,8 @@ le modèle :
   statique unique (CLI, Lambda, sidecar…).
 - **Rapide.** Regex RE2 en temps linéaire garanti, recognizers exécutés en
   parallèle (goroutines). Sur le même texte de 26 Ko, comparé à l'image
-  officielle `presidio-analyzer` 2.2.366 : **125 ms sur un seul cœur contre
-  ~655 ms pour Presidio** (~5×, Python n'utilisant qu'un cœur), et 29 ms sur
+  officielle `presidio-analyzer` 2.2.366 : **98 ms sur un seul cœur contre
+  ~655 ms pour Presidio** (~6,5×, Python n'utilisant qu'un cœur), et 28 ms sur
   10 cœurs. Méthode et chiffres complets : [`docs/benchmark.md`](docs/benchmark.md).
 - **Fidèle à l'original.** Les patterns et règles de validation sont extraits du
   code Python (par AST, pas retranscrits à la main) et un corpus oracle
@@ -112,7 +114,9 @@ le modèle :
   Presidio officiel, à tous les niveaux de score : **81/81 spans identiques**,
   plus 39/39 sur un corpus Unicode (lettres accentuées ou cyrilliques collées aux
   valeurs, espaces insécables, chiffres non ASCII, emails accentués). Toutes les
-  entités non-NER du service anglais par défaut sont couvertes.
+  entités non-NER du service anglais par défaut sont couvertes. Les 13
+  recognizers allemands donnent les mêmes types, positions et scores que ceux de
+  Presidio sur 46/46 textes.
   Détail par entité : [`docs/compatibility.md`](docs/compatibility.md).
 - **NER maîtrisé.** Là où Presidio embarque spaCy, PresidioGo propose un NER
   opt-in : tokenizer WordPiece et agrégation BIO en pur Go, inférence
@@ -121,9 +125,9 @@ le modèle :
 ## Limites (à connaître avant de l'adopter)
 
 - **Version 0.x** : l'API peut encore bouger.
-- **Couverture pays** : génériques, États-Unis, Royaume-Uni (NHS) et France.
-  Les autres pays que Presidio propose (désactivés par défaut chez lui) ne sont
-  pas encore portés.
+- **Couverture pays** : génériques, États-Unis, Royaume-Uni (NHS), France et
+  Allemagne. Les autres pays que Presidio propose (désactivés par défaut chez
+  lui) ne sont pas encore portés.
 - **Téléphone** : niveaux de tolérance POSSIBLE et VALID seulement (VALID est le
   défaut de Presidio). Chercher dans les 8 régions par défaut coûte cher en
   mémoire ; `generic.WithPhoneRegions("FR")` réduit ce coût d'environ 8×.
@@ -131,7 +135,9 @@ le modèle :
   l'entité, recherche par sous-chaîne), mais sur les mots tels qu'écrits alors
   que Presidio cherche dans les lemmes de spaCy. La sous-chaîne couvre les
   pluriels réguliers (« cartes » contient « carte ») ; une forme irrégulière peut
-  ne pas déclencher le boost.
+  ne pas déclencher le boost. Presidio ne compte pas non plus les mots vides
+  (« und », « le »…) dans ses 5 mots et garde certains mots à tiret entiers
+  (`USt-IdNr`) : en allemand, 27 textes sur 31 reçoivent le même boost.
 - **NER** : modèle BERT via ONNX au lieu de spaCy ; les entités ont les mêmes
   noms mais ne sont pas comparées span par span.
 
@@ -160,11 +166,13 @@ fait pas :
 - **France** : NIR, SIREN, SIRET, plaques et téléphones français, absents de
   Presidio. L'usage du NIR est strictement encadré en France : le détecter aide
   à le repérer là où il ne devrait pas être (logs, tickets, exports).
+- **Allemagne** : les 13 recognizers de Presidio (Steuer-ID, Personalausweis,
+  Rentenversicherungsnummer, KVNR, plaques, USt-IdNr…), avec leurs checksums.
 - **Reste de l'Europe** : couvert seulement pour l'IBAN (tous pays) et les
   téléphones (régions DE et FR par défaut, et tout numéro au format
-  international `+CC`). Presidio propose l'Allemagne, l'Espagne, l'Italie, la
-  Pologne, la Finlande et la Suède (désactivés par défaut chez lui) : ce sont
-  les prochains candidats au portage.
+  international `+CC`). Presidio propose l'Espagne, l'Italie, la Pologne, la
+  Finlande et la Suède (désactivés par défaut chez lui) : ce sont les prochains
+  candidats au portage.
 
 Cette section décrit le fonctionnement de l'outil ; ce n'est pas un avis
 juridique.
@@ -249,8 +257,8 @@ go run ./internal/oracleharness -report docs/compatibility.md   # E2E span par s
 go run ./internal/benchharness > docs/benchmark.md               # benchmark côte à côte
 ```
 
-Statut : v0.3 (preview) — pipeline complet (analyzer, anonymizer,
-25 recognizers génériques/US/UK/FR, NER ONNX optionnel, harness E2E et
+Statut : v0.4 (preview) — pipeline complet (analyzer, anonymizer,
+38 recognizers génériques/US/UK/FR/DE, NER ONNX optionnel, harness E2E et
 benchmark contre Presidio). Feuille de route : `docs/PLAN.md`, fiches par
 feature : `docs/index/`.
 

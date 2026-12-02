@@ -68,6 +68,9 @@ func TestDefault_PreRempliParLangue(t *testing.T) {
 	if got := reg.Get("de"); len(got) != 0 {
 		t.Errorf("Get(de) = %d, attendu 0 (langue non demandée)", len(got))
 	}
+	if got := len(registry.Default("de").Get("de")); got != 23 { // 10 génériques + 13 DE
+		t.Errorf("Default(de).Get(de) = %d recognizers, attendu 23", got)
+	}
 }
 
 func TestRegistry_SupportedEntities(t *testing.T) {

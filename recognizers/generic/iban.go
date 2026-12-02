@@ -17,6 +17,8 @@ const (
 	ibanScore   = 0.5
 )
 
+var ibanSeparators = strings.NewReplacer("-", "", " ", "")
+
 var ibanContext = []string{"iban", "bank", "transaction"}
 
 // IbanRecognizer detects IBANs (IBAN_CODE) like Presidio's IbanRecognizer:
@@ -151,7 +153,7 @@ func ibanTailEnds(t []rune, p int) []int {
 // country format matches as written, and keeps the pattern score when it
 // only matches in uppercase.
 func ibanScoreFor(candidate string) (float64, bool) {
-	iban := strings.NewReplacer("-", "", " ", "").Replace(candidate)
+	iban := ibanSeparators.Replace(candidate)
 	if len(iban) < 4 || ibanCheckDigits(iban) != iban[2:4] {
 		return 0, false
 	}

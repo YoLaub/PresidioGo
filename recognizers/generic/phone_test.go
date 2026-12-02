@@ -2,6 +2,7 @@ package generic_test
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -140,5 +141,58 @@ func TestPhone_Metadata(t *testing.T) {
 	}
 	if got := strings.Join(generic.DefaultPhoneRegions, ","); got != "US,GB,DE,FR,IL,IN,CA,BR" {
 		t.Errorf("default regions = %s", got)
+	}
+}
+
+func BenchmarkPhoneRegions(b *testing.B) {
+	repeated := strings.Repeat("Renée 🙂 06 01 02 03 04, +1 415 555 0132. Réf. 12345. ", 100)
+	var varied strings.Builder
+	for i := range 100 {
+		fmt.Fprintf(&varied, "Dossier %04d, lot %d. ", i, (i+1)*731)
+		switch i % 4 {
+		case 0:
+			fmt.Fprintf(&varied, "Tél. +1 202 555 01%02d. ", i)
+		case 1:
+			varied.WriteString("🙂 Aucun contact communiqué. ")
+		case 2:
+			varied.WriteString("Postes 123/456, rappel au 020 7946 0958. ")
+		case 3:
+			fmt.Fprintf(&varied, "Visite le %02d/12/2026. ", i%28+1)
+		}
+	}
+	rec := generic.NewPhone("en")
+	for _, tc := range []struct{ name, text string }{
+		{"court", "Tél. +1 202 555 0100."},
+		{"repete", repeated},
+		{"varie", varied.String()},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			for b.Loop() {
+				results, err := rec.Analyze(context.Background(), tc.text, nil)
+				if err != nil || len(results) == 0 {
+					b.Fatalf("results = %d, err = %v", len(results), err)
+				}
+			}
+		})
+	}
+}
+
+func TestPhone_RegionOrderBreaksTies(t *testing.T) {
+	const text = "Call 650-234-2345/332-445-1234 now"
+	for _, regions := range [][]string{{"US", "CA"}, {"CA", "US"}, {"US"}} {
+		rec := generic.NewPhone("en", generic.WithPhoneRegions(regions...))
+		results, err := rec.Analyze(context.Background(), text, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := spans(t, results); !slices.Equal(got, [][2]int{{5, 17}, {18, 30}}) {
+			t.Fatalf("regions %v: got spans %v", regions, got)
+		}
+		for _, r := range results {
+			want := "Recognized as " + regions[0] + " region phone number, using PhoneRecognizer"
+			if r.Explanation.Pattern != want {
+				t.Errorf("regions %v: got %q, want %q", regions, r.Explanation.Pattern, want)
+			}
+		}
 	}
 }
