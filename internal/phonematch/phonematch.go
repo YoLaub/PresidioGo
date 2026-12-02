@@ -17,6 +17,7 @@ package phonematch
 
 import (
 	"regexp"
+	"sync"
 	"unicode"
 	"unicode/utf8"
 
@@ -98,7 +99,30 @@ var (
 // Find returns the phone numbers of text, assuming region for numbers not
 // written in international format.
 func Find(text, region string, leniency Leniency) []Match {
-	m := &matcher{text: text, region: region, leniency: leniency, tries: maxTries}
+	return findRegion(text, region, leniency, nil)
+}
+
+// FindRegions searches the same text concurrently and returns matches in
+// region order. Validation, search positions and retry budgets are regional.
+func FindRegions(text string, regions []string, leniency Leniency) [][]Match {
+	if len(regions) == 0 {
+		return nil
+	}
+	if len(regions) == 1 {
+		return [][]Match{Find(text, regions[0], leniency)}
+	}
+	results := make([][]Match, len(regions))
+	candidates := scanCandidates(text)
+	var wg sync.WaitGroup
+	for i, region := range regions {
+		wg.Go(func() { results[i] = findRegion(text, region, leniency, candidates) })
+	}
+	wg.Wait()
+	return results
+}
+
+func findRegion(text, region string, leniency Leniency, candidates []candidate) []Match {
+	m := &matcher{text: text, region: region, leniency: leniency, tries: maxTries, candidates: candidates}
 	var out []Match
 	for index := 0; ; {
 		b0, b1, num, ok := m.find(index)
@@ -112,26 +136,68 @@ func Find(text, region string, leniency Leniency) []Match {
 }
 
 type matcher struct {
-	text     string
-	region   string
-	leniency Leniency
-	tries    int
+	text       string
+	region     string
+	leniency   Leniency
+	tries      int
+	candidates []candidate
+}
+
+type candidate struct{ start, end int }
+
+// The regions share an immutable list of byte spans. Limit read-ahead on
+// very dense inputs; a region that passes the list continues its own scan.
+func scanCandidates(text string) []candidate {
+	var spans []candidate
+	for from := 0; len(spans) < maxTries; {
+		start, end := scanCandidate(text, from)
+		spans = append(spans, candidate{start, end})
+		if start < 0 {
+			break
+		}
+		from = end
+	}
+	return spans
+}
+
+func scanCandidate(text string, from int) (start, end int) {
+	loc := candidatePattern.FindStringIndex(text[from:])
+	if loc == nil {
+		return -1, -1
+	}
+	start = from + loc[0]
+	candidate := trimAfterFirstMatch(secondNumberStart, text[start:from+loc[1]])
+	return start, start + len(candidate)
+}
+
+func (m *matcher) nextCandidate(index int) (int, int) {
+	for len(m.candidates) > 0 {
+		c := m.candidates[0]
+		if c.start < 0 || index <= c.start {
+			return c.start, c.end
+		}
+		if index < c.end {
+			// A regional inner match ended inside this candidate. Search
+			// from its exact end, then rejoin the shared scan when possible.
+			break
+		}
+		m.candidates = m.candidates[1:]
+	}
+	return scanCandidate(m.text, index)
 }
 
 // find returns the byte span of the next number at or after index.
 func (m *matcher) find(index int) (int, int, *phonenumbers.PhoneNumber, bool) {
 	for m.tries > 0 && index <= len(m.text) {
-		loc := candidatePattern.FindStringIndex(m.text[index:])
-		if loc == nil {
+		start, end := m.nextCandidate(index)
+		if start < 0 {
 			return 0, 0, nil, false
 		}
-		start := index + loc[0]
-		candidate := trimAfterFirstMatch(secondNumberStart, m.text[start:index+loc[1]])
-		if b0, b1, num, ok := m.extractMatch(candidate, start); ok {
+		if b0, b1, num, ok := m.extractMatch(m.text[start:end], start); ok {
 			return b0, b1, num, true
 		}
 		m.tries--
-		index = start + len(candidate)
+		index = end
 	}
 	return 0, 0, nil, false
 }

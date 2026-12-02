@@ -36,7 +36,14 @@ func TestFind_AgreesWithPythonPhonenumbers(t *testing.T) {
 		}
 		name := fmt.Sprintf("%s/L%d/%q", tc.Region, tc.Leniency, tc.Text)
 		t.Run(name, func(t *testing.T) {
-			ms := phonematch.Find(tc.Text, tc.Region, phonematch.Leniency(tc.Leniency))
+			leniency := phonematch.Leniency(tc.Leniency)
+			ms := phonematch.FindRegions(tc.Text, []string{"US", tc.Region, "FR"}, leniency)[1]
+			single := phonematch.Find(tc.Text, tc.Region, leniency)
+			if !slices.EqualFunc(ms, single, func(a, b phonematch.Match) bool {
+				return a.Start == b.Start && a.End == b.End && a.Raw == b.Raw
+			}) {
+				t.Fatal("shared and single-region searches differ")
+			}
 			got := make([][2]int, 0, len(ms))
 			for _, m := range ms {
 				got = append(got, [2]int{m.Start, m.End})
