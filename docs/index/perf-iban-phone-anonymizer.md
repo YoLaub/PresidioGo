@@ -1,30 +1,25 @@
 ---
 id: okf-023
 feature: perf-iban-phone-anonymizer
-branch: codex/perf-pii-pipeline
+branch: codex/perf-pii-pipeline, perf/integrate-codex
 status: done
 files:
-  - recognizers/generic/iban.go
-  - internal/phonematch/phonematch.go
-  - recognizers/generic/phone.go
-  - anonymizer/engine.go
+  - recognizers/generic/iban.go (separator replacer built once)
+  - internal/phonematch/phonematch.go (FindRegions, shared candidate scan)
+  - recognizers/generic/phone.go (single-pass containment dedup)
+  - anonymizer/engine.go (fast path for sorted, disjoint spans)
 tests:
-  - "Corpus de référence : 368 cas de téléphones et 342 cas IBAN"
-  - "Comparaison avant/après sur 819 entrées des corpus oracle, Unicode, téléphones et IBAN, explications et texte anonymisé inclus"
+  - "Truth corpora unchanged: 368 phone cases, 342 IBAN cases, 46 German cases"
+  - "Before/after on 819 inputs (oracle, Unicode, phone, IBAN), explanations and anonymized text included"
+  - "E2E vs presidio-analyzer 2.2.366: oracle 81/81, Unicode corpus 39/39"
 decisions:
-  - "Téléphones : partager les positions des candidats, conserver le budget et le curseur de chaque région et produire les explications après dédoublonnage"
-  - "Anonymisation : conserver une copie des spans avant tout appel à un opérateur personnalisé"
+  - "Phone: regions share candidate positions but keep their own retry budget and cursor; explanations built after dedup"
+  - "Anonymizer: snapshot the spans before any custom operator runs"
+  - "2026-12-02: integrated on top of dev (Germany) before tagging v0.4.0"
 ---
 
-Mesures locales sur Apple M5, médianes de trois passages alternés par version, par rapport à `32a25ab`.
-
-| Parcours | GOMAXPROCS | Avant | Après |
-|---|---:|---:|---:|
-| Registre complet, document de 26,5 ko | 1 | 127,1 ms | 101,1 ms |
-| Registre complet, même document | 10 | 30,5 ms | 28,3 ms |
-| Téléphones, document varié, huit régions | 1 | 23,9 ms | 15,4 ms |
-| Téléphones, même document | 10 | 6,53 ms | 5,84 ms |
-| Validation IBAN compact | 1 | 1,55 µs et 6 688 o | 0,36 µs et 0 o |
-| Anonymisation de 1 000 spans disjoints et triés | 1 | 344 µs | 48 µs |
-
-Pour reproduire les parcours, lancer `go test -p 1 ./analyzer ./recognizers/generic ./anonymizer -run '^$' -bench 'RegistryComplet|PhoneRegions|IbanScore|AnonymizeDisjoint' -benchmem` avec `GOMAXPROCS=1` puis `GOMAXPROCS=10`.
+benchharness, full registry, 26 KB text, median of 20 runs (dev 3f02911 -> after):
+1 core 126.6 -> 98.0 ms, 2 cores 68.7 -> 56.4 ms, 10 cores 30.2 -> 28.1 ms.
+Micro-benchmarks: phone 8 regions 23.9 -> 15.4 ms; IBAN check 1.55 µs -> 0.36 µs,
+0 alloc; anonymizing 1,000 disjoint spans 344 -> 48 µs. Reproduce with
+`go test -p 1 ./analyzer ./recognizers/generic ./anonymizer -run '^$' -bench 'RegistryComplet|PhoneRegions|IbanScore|AnonymizeDisjoint' -benchmem`.
