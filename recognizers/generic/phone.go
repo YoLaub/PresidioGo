@@ -3,7 +3,6 @@ package generic
 import (
 	"context"
 	"slices"
-	"sync"
 
 	"github.com/nyaruka/phonenumbers"
 
@@ -84,24 +83,40 @@ func (r *PhoneRecognizer) Language() string { return r.language }
 // ContextWords returns Presidio's phone context words.
 func (r *PhoneRecognizer) ContextWords() []string { return slices.Clone(phoneContext) }
 
-// Analyze searches text once per region and merges the matches: duplicates
-// and spans contained in another one are dropped (Presidio's remove_duplicates).
-// Regions are searched concurrently (parsing dominates the cost); results are
-// merged in region order, so the output is deterministic.
+// Analyze validates phone candidates for each region and merges the matches
+// in region order so ties have deterministic explanations.
 func (r *PhoneRecognizer) Analyze(_ context.Context, text string, _ *nlp.Artifacts) ([]pii.Result, error) {
-	perRegion := make([][]pii.Result, len(r.regions))
-	var wg sync.WaitGroup
-	for i, region := range r.regions {
-		wg.Go(func() { perRegion[i] = r.analyzeRegion(text, region) })
+	perRegion := phonematch.FindRegions(text, r.regions, phonematch.Leniency(r.leniency))
+	type regionalMatch struct {
+		phonematch.Match
+		region string
 	}
-	wg.Wait()
-	return removeContained(slices.Concat(perRegion...)), nil
-}
+	total := 0
+	for _, ms := range perRegion {
+		total += len(ms)
+	}
+	matches := make([]regionalMatch, 0, total)
+	for i, ms := range perRegion {
+		for _, m := range ms {
+			matches = append(matches, regionalMatch{m, r.regions[i]})
+		}
+	}
+	slices.SortStableFunc(matches, func(a, b regionalMatch) int {
+		if a.Start != b.Start {
+			return a.Start - b.Start
+		}
+		return b.End - a.End
+	})
 
-func (r *PhoneRecognizer) analyzeRegion(text, region string) []pii.Result {
-	matches := phonematch.Find(text, region, phonematch.Leniency(r.leniency))
-	results := make([]pii.Result, 0, len(matches))
+	// Scores are equal. In start order (longest first on ties), a match
+	// is contained exactly when its end has already been reached.
+	var results []pii.Result
+	lastEnd := 0
 	for _, m := range matches {
+		if m.End <= lastEnd {
+			continue
+		}
+		lastEnd = m.End
 		results = append(results, pii.Result{
 			EntityType: phoneEntity,
 			Start:      m.Start,
@@ -109,12 +124,12 @@ func (r *PhoneRecognizer) analyzeRegion(text, region string) []pii.Result {
 			Score:      phoneScore,
 			Explanation: &pii.Explanation{
 				Recognizer:    phoneName,
-				Pattern:       "Recognized as " + numberRegion(m.Raw, region) + " region phone number, using PhoneRecognizer",
+				Pattern:       "Recognized as " + numberRegion(m.Raw, m.region) + " region phone number, using PhoneRecognizer",
 				OriginalScore: phoneScore,
 			},
 		})
 	}
-	return results
+	return results, nil
 }
 
 // numberRegion returns the region of a number written in international
@@ -128,25 +143,4 @@ func numberRegion(raw, fallback string) string {
 		return region
 	}
 	return fallback
-}
-
-// removeContained sorts results by position and drops those equal to or
-// contained in an earlier one with a score at least as high. For equal spans
-// the first found (earliest region) is kept.
-func removeContained(results []pii.Result) []pii.Result {
-	slices.SortStableFunc(results, func(a, b pii.Result) int {
-		if a.Start != b.Start {
-			return a.Start - b.Start
-		}
-		return (b.End - b.Start) - (a.End - a.Start)
-	})
-	out := results[:0]
-	for _, res := range results {
-		if !slices.ContainsFunc(out, func(k pii.Result) bool {
-			return k.Start <= res.Start && res.End <= k.End && res.Score <= k.Score
-		}) {
-			out = append(out, res)
-		}
-	}
-	return out
 }

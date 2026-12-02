@@ -104,8 +104,8 @@ le modèle :
   statique unique (CLI, Lambda, sidecar…).
 - **Rapide.** Regex RE2 en temps linéaire garanti, recognizers exécutés en
   parallèle (goroutines). Sur le même texte de 26 Ko, comparé à l'image
-  officielle `presidio-analyzer` 2.2.366 : **125 ms sur un seul cœur contre
-  ~655 ms pour Presidio** (~5×, Python n'utilisant qu'un cœur), et 29 ms sur
+  officielle `presidio-analyzer` 2.2.366 : **98 ms sur un seul cœur contre
+  ~655 ms pour Presidio** (~6,5×, Python n'utilisant qu'un cœur), et 28 ms sur
   10 cœurs. Méthode et chiffres complets : [`docs/benchmark.md`](docs/benchmark.md).
 - **Fidèle à l'original.** Les patterns et règles de validation sont extraits du
   code Python (par AST, pas retranscrits à la main) et un corpus oracle
