@@ -74,6 +74,9 @@ func TestDefault_PreRempliParLangue(t *testing.T) {
 	if got := len(registry.Default("es").Get("es")); got != 12 { // 10 generic + NIF + NIE
 		t.Errorf("Default(es).Get(es) = %d recognizers, want 12", got)
 	}
+	if got := len(registry.Default("it").Get("it")); got != 15 { // 10 generic + 5 IT
+		t.Errorf("Default(it).Get(it) = %d recognizers, want 15", got)
+	}
 }
 
 func TestRegistry_SupportedEntities(t *testing.T) {
