@@ -97,12 +97,9 @@ recognizers/fr func NewNIR
 recognizers/fr func NewPhone
 recognizers/fr func NewSIREN
 recognizers/fr func NewSIRET
-recognizers/fr func NirKey
 recognizers/generic const PhonePossible
 recognizers/generic const PhoneValid
 recognizers/generic func All
-recognizers/generic func IbanMod97
-recognizers/generic func Luhn
 recognizers/generic func NewCreditCard
 recognizers/generic func NewCrypto
 recognizers/generic func NewDate
@@ -146,10 +143,7 @@ recognizers/ner type Recognizer
 recognizers/ner var DefaultMapping
 recognizers/uk func All
 recognizers/uk func NewNHS
-recognizers/uk func NhsChecksum
-recognizers/us func AbaChecksum
 recognizers/us func All
-recognizers/us func DeaChecksum
 recognizers/us func NewAbaRouting
 recognizers/us func NewBankNumber
 recognizers/us func NewDriverLicense
@@ -159,7 +153,6 @@ recognizers/us func NewMedicalLicense
 recognizers/us func NewNPI
 recognizers/us func NewPassport
 recognizers/us func NewSSN
-recognizers/us func NpiChecksum
 registry func Default
 registry func New
 registry method Registry.Add
