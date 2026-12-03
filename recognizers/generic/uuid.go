@@ -18,16 +18,15 @@ var uuidPattern = pii.Pattern{
 // uuidValidate ports Presidio's invalidate_result: the nil UUID, a version
 // nibble outside 1-8 (RFC 4122/9562) or a non-RFC variant reject the match;
 // otherwise the pattern score is kept.
-func uuidValidate(match string) *bool {
+func uuidValidate(match string) recognizer.Verdict {
 	lower := strings.ToLower(match)
 	groups := strings.Split(lower, "-")
 	if lower == "00000000-0000-0000-0000-000000000000" || len(groups) != 5 ||
 		!strings.ContainsRune("12345678", rune(groups[2][0])) ||
 		!strings.ContainsRune("89ab", rune(groups[3][0])) {
-		reject := false
-		return &reject
+		return recognizer.Invalid
 	}
-	return nil
+	return recognizer.Neutral
 }
 
 // NewUUID detects RFC 4122/9562 UUIDs (UUID).

@@ -23,7 +23,7 @@ func NewCrypto(language string) *recognizer.PatternRecognizer {
 	return mustPattern("CryptoRecognizer", "CRYPTO", language,
 		[]pii.Pattern{cryptoPattern},
 		recognizer.WithContextWords("wallet", "btc", "bitcoin", "crypto"),
-		recognizer.WithValidate(func(match string) *bool {
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
 			var ok bool
 			switch {
 			case strings.HasPrefix(match, "bc1"):
@@ -31,7 +31,7 @@ func NewCrypto(language string) *recognizer.PatternRecognizer {
 			case match[0] == '1' || match[0] == '3':
 				ok = base58CheckVerify(match)
 			}
-			return &ok
+			return recognizer.ValidIf(ok)
 		}))
 }
 

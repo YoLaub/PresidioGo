@@ -40,9 +40,9 @@ func nhsChecksum(number string) bool {
 // checksum raises the score to the maximum; an invalid one rejects the match.
 func NewNHS(language string) *recognizer.PatternRecognizer {
 	r, err := recognizer.NewPattern("NhsRecognizer", "UK_NHS", language, []pii.Pattern{nhsPattern},
-		recognizer.WithValidate(func(match string) *bool {
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
 			ok := nhsChecksum(match)
-			return &ok
+			return recognizer.ValidIf(ok)
 		}),
 		recognizer.WithContextWords("national health service", "nhs", "health services authority", "health authority"))
 	if err != nil {
