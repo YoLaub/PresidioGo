@@ -56,7 +56,7 @@ func TestCrypto_Bech32Valide(t *testing.T) {
 // when its country format matches, which is case-sensitive: a valid IBAN
 // written in lowercase keeps the pattern score.
 func TestIban_LowercaseKeepsPatternScore(t *testing.T) {
-	rec := generic.NewIban("en")
+	rec := generic.NewIBAN("en")
 	for _, tc := range []struct {
 		text  string
 		score float64
