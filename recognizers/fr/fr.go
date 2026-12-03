@@ -45,9 +45,9 @@ func NewNIR(language string) *recognizer.PatternRecognizer {
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("sécurité sociale", "sécu", "nir", "insee", "assuré"),
-		recognizer.WithValidate(func(match string) *bool {
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
 			ok := nirKey(stripSpaces(match))
-			return &ok
+			return recognizer.ValidIf(ok)
 		}))
 }
 
@@ -80,9 +80,9 @@ func NewSIREN(language string) *recognizer.PatternRecognizer {
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("siren", "entreprise", "société", "rcs"),
-		recognizer.WithValidate(func(match string) *bool {
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
 			ok := checksum.Luhn(stripSpaces(match))
-			return &ok
+			return recognizer.ValidIf(ok)
 		}))
 }
 
@@ -94,9 +94,9 @@ func NewSIRET(language string) *recognizer.PatternRecognizer {
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("siret", "établissement", "facture"),
-		recognizer.WithValidate(func(match string) *bool {
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
 			ok := checksum.Luhn(stripSpaces(match))
-			return &ok
+			return recognizer.ValidIf(ok)
 		}))
 }
 

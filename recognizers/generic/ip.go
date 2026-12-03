@@ -30,11 +30,10 @@ var ipPatterns = []pii.Pattern{
 func NewIP(language string) *recognizer.PatternRecognizer {
 	return mustPattern("IpRecognizer", "IP_ADDRESS", language, ipPatterns,
 		recognizer.WithContextWords("ip", "ipv4", "ipv6"),
-		recognizer.WithValidate(func(match string) *bool {
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
 			if _, err := netip.ParseAddr(match); err != nil {
-				invalid := false
-				return &invalid
+				return recognizer.Invalid
 			}
-			return nil // valide : score du pattern conservé
+			return recognizer.Neutral // valide : score du pattern conservé
 		}))
 }

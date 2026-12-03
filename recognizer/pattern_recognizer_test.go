@@ -64,7 +64,7 @@ func TestPatternRecognizer_TexteVide(t *testing.T) {
 
 func TestPatternRecognizer_ValidationRejette(t *testing.T) {
 	// Validate → false : le match est rejeté (ex. checksum Luhn KO).
-	reject := func(_ string) *bool { v := false; return &v }
+	reject := func(_ string) recognizer.Verdict { return recognizer.Invalid }
 	r := emailRecognizer(t, recognizer.WithValidate(reject))
 
 	results, err := r.Analyze(context.Background(), "mail: info@presidio.site", nil)
@@ -78,7 +78,7 @@ func TestPatternRecognizer_ValidationRejette(t *testing.T) {
 
 func TestPatternRecognizer_ValidationConfirme(t *testing.T) {
 	// Validate → true : le score monte au maximum.
-	confirm := func(_ string) *bool { v := true; return &v }
+	confirm := func(_ string) recognizer.Verdict { return recognizer.Valid }
 	r := emailRecognizer(t, recognizer.WithValidate(confirm))
 
 	results, err := r.Analyze(context.Background(), "mail: info@presidio.site", nil)
@@ -95,7 +95,7 @@ func TestPatternRecognizer_ValidationConfirme(t *testing.T) {
 
 func TestPatternRecognizer_ValidationNeutre(t *testing.T) {
 	// Validate → nil : le score du pattern est conservé.
-	neutral := func(_ string) *bool { return nil }
+	neutral := func(_ string) recognizer.Verdict { return recognizer.Neutral }
 	r := emailRecognizer(t, recognizer.WithValidate(neutral))
 
 	results, err := r.Analyze(context.Background(), "mail: info@presidio.site", nil)
@@ -136,5 +136,21 @@ func TestNewPattern_ErreurSansPattern(t *testing.T) {
 	_, err := recognizer.NewPattern("X", "Y", "en", nil)
 	if err == nil {
 		t.Fatal("attendu une erreur quand aucun pattern n'est fourni")
+	}
+}
+
+func TestVerdict_ZeroIsNeutral(t *testing.T) {
+	var v recognizer.Verdict
+	if v != recognizer.Neutral {
+		t.Errorf("zero Verdict = %v, want Neutral", v)
+	}
+}
+
+func TestValidIf(t *testing.T) {
+	if recognizer.ValidIf(true) != recognizer.Valid {
+		t.Error("ValidIf(true) must be Valid")
+	}
+	if recognizer.ValidIf(false) != recognizer.Invalid {
+		t.Error("ValidIf(false) must be Invalid")
 	}
 }

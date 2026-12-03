@@ -59,7 +59,7 @@ func NewSSN(language string) *recognizer.PatternRecognizer {
 // ssnValidate porte l'invalidate_result du fork : rejet des délimiteurs
 // mélangés, chiffres tous identiques, groupes à zéros, zones 000/666 et
 // SSN canoniques publiés. Sinon neutre (score du pattern conservé).
-func ssnValidate(match string) *bool {
+func ssnValidate(match string) recognizer.Verdict {
 	reject := false
 	delims := map[rune]bool{}
 	var digits []byte
@@ -85,10 +85,9 @@ func ssnValidate(match string) *bool {
 		reject = true
 	}
 	if reject {
-		invalid := false
-		return &invalid
+		return recognizer.Invalid
 	}
-	return nil
+	return recognizer.Neutral
 }
 
 // NewITIN détecte les Individual Taxpayer Identification Numbers (US_ITIN).
@@ -133,9 +132,9 @@ func NewAbaRouting(language string) *recognizer.PatternRecognizer {
 		{Name: "ABA routing number", Regex: regexp.MustCompile(`(?i)\b[0123678]\d{3}-\d{4}-\d\b`), Score: 0.3},
 	},
 		recognizer.WithContextWords("aba", "routing", "abarouting", "association", "bankrouting"),
-		recognizer.WithValidate(func(match string) *bool {
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
 			ok := abaChecksum(sanitize(match))
-			return &ok
+			return recognizer.ValidIf(ok)
 		}))
 }
 
@@ -164,9 +163,9 @@ func NewNPI(language string) *recognizer.PatternRecognizer {
 		{Name: "NPI (medium)", Regex: regexp.MustCompile(`(?i)\b[12]\d{3}[ -]\d{3}[ -]\d{3}\b`), Score: 0.4},
 	},
 		recognizer.WithContextWords("npi", "national provider", "provider", "npi number", "provider id", "provider identifier", "taxonomy"),
-		recognizer.WithValidate(func(match string) *bool {
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
 			ok := npiChecksum(sanitize(match))
-			return &ok
+			return recognizer.ValidIf(ok)
 		}))
 }
 
@@ -204,9 +203,9 @@ func NewMedicalLicense(language string) *recognizer.PatternRecognizer {
 		{Name: "USA DEA Certificate Number (weak)", Regex: regexp.MustCompile(`(?i)[abcdefghjklmprstuxABCDEFGHJKLMPRSTUX]{1}[a-zA-Z]{1}\d{7}|[abcdefghjklmprstuxABCDEFGHJKLMPRSTUX]{1}9\d{7}`), Score: 0.4},
 	},
 		recognizer.WithContextWords("medical", "certificate", "DEA"),
-		recognizer.WithValidate(func(match string) *bool {
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
 			ok := deaChecksum(sanitize(match))
-			return &ok
+			return recognizer.ValidIf(ok)
 		}))
 }
 

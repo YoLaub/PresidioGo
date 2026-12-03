@@ -17,6 +17,26 @@ type Recognizer interface {
 	Analyze(ctx context.Context, text string, artifacts *nlp.Artifacts) ([]pii.Result, error)
 }
 
-// ValidateFunc valide un match : nil = neutre (score du pattern conservé),
-// true = confirmé (score porté à pii.MaxScore), false = rejeté.
-type ValidateFunc func(match string) *bool
+// Verdict is what a ValidateFunc says about a match.
+type Verdict int8
+
+const (
+	// Neutral keeps the match at its pattern score. It is the zero value.
+	Neutral Verdict = iota
+	// Valid raises the match to pii.MaxScore (a checksum passed, say).
+	Valid
+	// Invalid drops the match.
+	Invalid
+)
+
+// ValidIf returns Valid when ok is true and Invalid otherwise: the usual
+// answer of a checksum.
+func ValidIf(ok bool) Verdict {
+	if ok {
+		return Valid
+	}
+	return Invalid
+}
+
+// ValidateFunc checks the text of a match and returns its Verdict.
+type ValidateFunc func(match string) Verdict

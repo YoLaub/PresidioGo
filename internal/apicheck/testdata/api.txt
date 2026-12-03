@@ -50,7 +50,11 @@ pii const MaxScore
 pii type Explanation
 pii type Pattern
 pii type Result
+recognizer const Invalid
+recognizer const Neutral
+recognizer const Valid
 recognizer func NewPattern
+recognizer func ValidIf
 recognizer func WithContextWords
 recognizer func WithNotPrecededBy
 recognizer func WithValidate
@@ -63,6 +67,7 @@ recognizer type Option
 recognizer type PatternRecognizer
 recognizer type Recognizer
 recognizer type ValidateFunc
+recognizer type Verdict
 recognizers/de func All
 recognizers/de func NewBsnr
 recognizers/de func NewFuehrerschein

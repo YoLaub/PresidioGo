@@ -101,12 +101,10 @@ func (r *PatternRecognizer) Analyze(_ context.Context, text string, _ *nlp.Artif
 		for _, loc := range locs {
 			score := p.Score
 			if r.validate != nil {
-				switch v := r.validate(text[loc[0]:loc[1]]); {
-				case v == nil:
-					// neutre : score du pattern conservé
-				case *v:
+				switch r.validate(text[loc[0]:loc[1]]) {
+				case Valid:
 					score = pii.MaxScore
-				default:
+				case Invalid:
 					continue
 				}
 			}
