@@ -64,8 +64,6 @@ func must(name, entity, language string, patterns []pii.Pattern, opts ...recogni
 	return r
 }
 
-func verdict(ok bool) *bool { return &ok }
-
 // NewDriverLicense detects Italian driver licenses (IT_DRIVER_LICENSE).
 func NewDriverLicense(language string) *recognizer.PatternRecognizer {
 	return must("ItDriverLicenseRecognizer", "IT_DRIVER_LICENSE", language,
@@ -110,7 +108,7 @@ var (
 func NewFiscalCode(language string) *recognizer.PatternRecognizer {
 	return must("ItFiscalCodeRecognizer", "IT_FISCAL_CODE", language,
 		[]pii.Pattern{pat("Fiscal Code", fiscalCodePattern, 0.3)},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			rs := []rune(m)
 			for i, r := range rs {
 				rs[i] = unicode.ToUpper(r)
@@ -123,14 +121,14 @@ func NewFiscalCode(language string) *recognizer.PatternRecognizer {
 				}
 				v, ok := table[r]
 				if !ok {
-					return verdict(false) // Presidio raises KeyError
+					return recognizer.Invalid // Presidio raises KeyError
 				}
 				sum += v
 			}
 			if rune('A'+sum%26) == rs[len(rs)-1] {
-				return verdict(true)
+				return recognizer.Valid
 			}
-			return nil
+			return recognizer.Neutral
 		}),
 		recognizer.WithContextWords("codice fiscale", "cf"))
 }
@@ -161,10 +159,10 @@ func NewPassport(language string) *recognizer.PatternRecognizer {
 func NewVATCode(language string) *recognizer.PatternRecognizer {
 	return must("ItVatCodeRecognizer", "IT_VAT_CODE", language,
 		[]pii.Pattern{{Name: "IT Vat code (piva)", Regex: regexp.MustCompile(`(?i)\b([0-9][ _]?){11}\b`), Score: 0.1}},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			s := strings.NewReplacer("-", "", " ", "", "_", "").Replace(m)
 			if s == "00000000000" || len(s) != 11 {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			x, y := 0, 0
 			for i := range 5 {
@@ -175,7 +173,7 @@ func NewVATCode(language string) *recognizer.PatternRecognizer {
 				}
 				y += d
 			}
-			return verdict((10-(x+y)%10)%10 == int(s[10]-'0'))
+			return recognizer.ValidIf((10-(x+y)%10)%10 == int(s[10]-'0'))
 		}),
 		recognizer.WithContextWords("piva", "partita iva", "pi"))
 }

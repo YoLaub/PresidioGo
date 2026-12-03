@@ -34,10 +34,10 @@ func All(language string) []recognizer.Recognizer {
 		NewHealthInsurance(language),
 		NewKfz(language),
 		NewHandelsregister(language),
-		NewPlz(language),
-		NewLanr(language),
-		NewBsnr(language),
-		NewVatID(language),
+		NewPLZ(language),
+		NewLANR(language),
+		NewBSNR(language),
+		NewVATID(language),
 		NewFuehrerschein(language),
 	}
 }
@@ -66,8 +66,6 @@ func must(name, entity, language string, patterns []pii.Pattern, opts ...recogni
 	}
 	return r
 }
-
-func verdict(ok bool) *bool { return &ok }
 
 // digitValue returns the value of a Unicode decimal digit (category Nd), as
 // Python's int() does: Nd digits come in contiguous runs from 0 to 9.
@@ -121,18 +119,18 @@ func mod11x10(ds []int) int {
 func NewTaxID(language string) *recognizer.PatternRecognizer {
 	return must("DeTaxIdRecognizer", "DE_TAX_ID", language,
 		[]pii.Pattern{pat("Steueridentifikationsnummer (High)", `\b[1-9]\d{10}\b`, 0.5)},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			ds, ok := digits(m)
 			if !ok || len(ds) != 11 || ds[0] == 0 {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			var count [10]int
 			for _, d := range ds[:10] {
 				if count[d]++; count[d] > 3 {
-					return verdict(false)
+					return recognizer.Invalid
 				}
 			}
-			return verdict(mod11x10(ds[:10]) == ds[10])
+			return recognizer.ValidIf(mod11x10(ds[:10]) == ds[10])
 		}),
 		recognizer.WithContextWords("steueridentifikationsnummer", "steuer-id", "steuerid",
 			"steuerliche identifikationsnummer", "steuerliche identifikation",
@@ -190,12 +188,12 @@ const icaoPattern = `\b[CFGHJKLMNPRTVWXYZ][CFGHJKLMNPRTVWXYZ0-9]{7}[0-9]\b`
 func NewPassport(language string) *recognizer.PatternRecognizer {
 	return must("DePassportRecognizer", "DE_PASSPORT", language,
 		[]pii.Pattern{pat("Reisepassnummer (Strict ICAO charset)", icaoPattern, 0.4)},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			m = strings.ToUpper(strings.TrimSpace(m))
 			if len([]rune(m)) != 9 || strings.ContainsAny(string([]rune(m)[:8]), "ABDEIOQSU") {
-				return verdict(false)
+				return recognizer.Invalid
 			}
-			return verdict(icaoCheck(m))
+			return recognizer.ValidIf(icaoCheck(m))
 		}),
 		recognizer.WithContextWords("reisepass", "pass", "passnummer", "reisepassnummer", "passport",
 			"passport number", "pass-nr", "dokumentennummer", "bundesrepublik deutschland",
@@ -210,16 +208,16 @@ func NewIDCard(language string) *recognizer.PatternRecognizer {
 			pat("Personalausweisnummer nPA (ICAO charset + check digit)", icaoPattern, 0.4),
 			pat("Personalausweisnummer alt (T + 8 Ziffern)", `\bT\d{8}\b`, 0.5),
 		},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			m = strings.ToUpper(strings.TrimSpace(m))
 			rs := []rune(m)
 			if len(rs) != 9 {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			if _, ok := digits(string(rs[1:])); rs[0] == 'T' && ok {
-				return nil
+				return recognizer.Neutral
 			}
-			return verdict(icaoCheck(m))
+			return recognizer.ValidIf(icaoCheck(m))
 		}),
 		recognizer.WithContextWords("personalausweis", "ausweis", "personalausweisnummer",
 			"ausweisnummer", "ausweisdokument", "dokumentennummer", "seriennummer", "npa",
@@ -260,23 +258,23 @@ func NewSocialSecurity(language string) *recognizer.PatternRecognizer {
 				`\b\d{2}(0[1-9]|[12]\d|3[01]|5[1-9]|[67]\d|8[01])(0[1-9]|1[0-2])\d{2}[A-Z]\d{2}[0-9]\b`, 0.5),
 			pat("Rentenversicherungsnummer (Relaxed)", `\b\d{8}[A-Z]\d{3}\b`, 0.3),
 		},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			rs := []rune(strings.ToUpper(strings.TrimSpace(m)))
 			if len(rs) != 12 {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			head, ok1 := digits(string(rs[:8]))
 			tail, ok2 := digits(string(rs[9:]))
 			if !ok1 || !ok2 || rs[8] < 'A' || rs[8] > 'Z' {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			day, month := head[2]*10+head[3], head[4]*10+head[5]
 			validDay := day >= 1 && day <= 31 || day >= 51 && day <= 81
 			if !validDay || month < 1 || month > 12 {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			eff := string(rs[:8]) + letterOrdinal(rs[8]) + string(rs[9:11])
-			return verdict(crossSumCheck(eff, []int{2, 1, 2, 5, 7, 1, 2, 1, 2, 1, 2, 1}, tail[2]))
+			return recognizer.ValidIf(crossSumCheck(eff, []int{2, 1, 2, 5, 7, 1, 2, 1, 2, 1, 2, 1}, tail[2]))
 		}),
 		recognizer.WithContextWords("rentenversicherungsnummer", "sozialversicherungsnummer",
 			"versicherungsnummer", "rvnr", "svnr", "sv-nummer", "rente", "rentenversicherung",
@@ -289,17 +287,17 @@ func NewSocialSecurity(language string) *recognizer.PatternRecognizer {
 func NewHealthInsurance(language string) *recognizer.PatternRecognizer {
 	return must("DeHealthInsuranceRecognizer", "DE_HEALTH_INSURANCE", language,
 		[]pii.Pattern{pat("Krankenversicherungsnummer KVNR (letter + 9 digits)", `\b[A-Z]\d{9}\b`, 0.3)},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			rs := []rune(strings.ToUpper(strings.TrimSpace(m)))
 			if len(rs) != 10 || rs[0] < 'A' || rs[0] > 'Z' {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			ds, ok := digits(string(rs[1:]))
 			if !ok {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			eff := letterOrdinal(rs[0]) + string(rs[1:9])
-			return verdict(crossSumCheck(eff, []int{1, 2, 1, 2, 1, 2, 1, 2, 1, 2}, ds[8]))
+			return recognizer.ValidIf(crossSumCheck(eff, []int{1, 2, 1, 2, 1, 2, 1, 2, 1, 2}, ds[8]))
 		}),
 		recognizer.WithContextWords("krankenversicherungsnummer", "krankenversichertennummer",
 			"versichertennummer", "kvnr", "krankenkasse", "krankenversicherung", "gesundheitskarte",
@@ -335,38 +333,38 @@ func NewHandelsregister(language string) *recognizer.PatternRecognizer {
 			"einzelkauffrau", "handelsregisterblattnummer"))
 }
 
-// NewPlz detects postal codes (DE_PLZ) at a very low base score (0.05):
+// NewPLZ detects postal codes (DE_PLZ) at a very low base score (0.05):
 // context words are what make them actionable.
-func NewPlz(language string) *recognizer.PatternRecognizer {
+func NewPLZ(language string) *recognizer.PatternRecognizer {
 	return must("DePlzRecognizer", "DE_PLZ", language,
 		[]pii.Pattern{pat("Postleitzahl (5 digits, very low base confidence – context required)",
 			`\b(0[1-9]\d{3}|[1-9]\d{4})\b`, 0.05)},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			if m == "01000" || m == "99999" { // Presidio's (?!01000\b|99999\b)
-				return verdict(false)
+				return recognizer.Invalid
 			}
-			return nil
+			return recognizer.Neutral
 		}),
 		recognizer.WithContextWords("plz", "postleitzahl", "postanschrift", "adresse", "wohnort",
 			"ort", "wohnanschrift", "lieferadresse", "rechnungsadresse", "straße", "strasse",
 			"hausnummer", "postfach", "bundesland", "gemeinde", "stadt", "dorf"))
 }
 
-// NewLanr detects the Lebenslange Arztnummer (DE_LANR), KBV check digit.
-func NewLanr(language string) *recognizer.PatternRecognizer {
+// NewLANR detects the Lebenslange Arztnummer (DE_LANR), KBV check digit.
+func NewLANR(language string) *recognizer.PatternRecognizer {
 	return must("DeLanrRecognizer", "DE_LANR", language,
 		[]pii.Pattern{pat("Lebenslange Arztnummer LANR (9 digits)", `\b\d{9}\b`, 0.3)},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			ds, ok := digits(strings.TrimSpace(m))
 			if !ok || len(ds) != 9 {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			weights := [6]int{4, 9, 4, 9, 4, 9}
 			total := 0
 			for i, w := range weights {
 				total += ds[i] * w
 			}
-			return verdict(ds[6] == (10-total%10)%10)
+			return recognizer.ValidIf(ds[6] == (10-total%10)%10)
 		}),
 		recognizer.WithContextWords("arztnummer", "lanr", "lebenslange arztnummer", "arzt-nr",
 			"arzt nr", "arzt-nummer", "vertragsarzt", "kassenarzt", "niedergelassener arzt", "kbv",
@@ -374,17 +372,17 @@ func NewLanr(language string) *recognizer.PatternRecognizer {
 			"behandelnder arzt", "hausarzt", "facharzt"))
 }
 
-// NewBsnr detects the Betriebsstättennummer (DE_BSNR). It has no public
+// NewBSNR detects the Betriebsstättennummer (DE_BSNR). It has no public
 // checksum: only all-zero input is rejected, the rest keeps the 0.2 score.
-func NewBsnr(language string) *recognizer.PatternRecognizer {
+func NewBSNR(language string) *recognizer.PatternRecognizer {
 	return must("DeBsnrRecognizer", "DE_BSNR", language,
 		[]pii.Pattern{pat("Betriebsstättennummer BSNR (9 digits)", `\b\d{9}\b`, 0.2)},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			m = strings.TrimSpace(m)
 			if ds, ok := digits(m); !ok || len(ds) != 9 || m == "000000000" {
-				return verdict(false)
+				return recognizer.Invalid
 			}
-			return nil
+			return recognizer.Neutral
 		}),
 		recognizer.WithContextWords("betriebsstättennummer", "betriebsstätten-nummer", "bsnr",
 			"betriebsstätte", "praxisnummer", "arztpraxis", "praxis", "kassenärztliche vereinigung",
@@ -395,29 +393,29 @@ func NewBsnr(language string) *recognizer.PatternRecognizer {
 // vatStrip removes what Presidio's _NORMALIZATION_STRIP ([\s.\-]) removes.
 var vatStrip = regexp.MustCompile(`[` + pySpace + `.\-]`)
 
-// NewVatID detects the Umsatzsteuer-Identifikationsnummer (DE_VAT_ID). A
+// NewVATID detects the Umsatzsteuer-Identifikationsnummer (DE_VAT_ID). A
 // passing MOD 11,10 raises it to the maximum score; a failing one keeps the
 // pattern score (Presidio's default, non-strict mode).
-func NewVatID(language string) *recognizer.PatternRecognizer {
+func NewVATID(language string) *recognizer.PatternRecognizer {
 	return must("DeVatIdRecognizer", "DE_VAT_ID", language,
 		[]pii.Pattern{
 			pat("Umsatzsteuer-Identifikationsnummer USt-IdNr. (DE + 9 digits)", `\bDE\d{9}\b`, 0.5),
 			pat("Umsatzsteuer-Identifikationsnummer USt-IdNr. (with separators)",
 				`\bDE[\s.\-]?\d{3}[\s.\-]?\d{3}[\s.\-]?\d{3}\b`, 0.4),
 		},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			n := vatStrip.ReplaceAllString(strings.ToUpper(m), "")
 			if !strings.HasPrefix(n, "DE") {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			ds, ok := digits(n[2:])
 			if !ok || len(ds) != 9 {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			if mod11x10(ds[:8]) == ds[8] {
-				return verdict(true)
+				return recognizer.Valid
 			}
-			return nil
+			return recognizer.Neutral
 		}),
 		recognizer.WithContextWords("umsatzsteuer-identifikationsnummer",
 			"umsatzsteueridentifikationsnummer", "ust-idnr", "ust-id", "ustidnr", "umsatzsteuer-id",

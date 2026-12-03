@@ -1,10 +1,10 @@
 //go:build onnx
 
-// Package onnx implémente nlp.Engine avec un modèle BERT-NER au format ONNX
-// via onnxruntime (cgo). Compilé uniquement avec `go build -tags onnx`.
+// Package onnx implements nlp.Engine with a BERT NER model in ONNX format,
+// through onnxruntime (cgo). Built only with `go build -tags onnx`.
 //
-// Fichiers attendus dans le dossier modèle : model_quantized.onnx (ou
-// model.onnx), vocab.txt, config.json (id2label). Voir scripts/download-model.*
+// Files expected in the model folder: model_quantized.onnx (or
+// model.onnx), vocab.txt, config.json (id2label). See scripts/download-model.*
 package onnx
 
 import (
@@ -20,25 +20,25 @@ import (
 
 	ort "github.com/yalue/onnxruntime_go"
 
+	"github.com/YoLaub/PresidioGo/internal/nlp/bertner"
 	"github.com/YoLaub/PresidioGo/nlp"
-	"github.com/YoLaub/PresidioGo/nlp/bertner"
 )
 
-// windowSize est la taille de fenêtre d'inférence (tokens, hors [CLS]/[SEP]).
-// 256 plutôt que le maximum BERT (512) : les positions hautes sont moins
-// bien entraînées (labels dégradés en fin de séquence) et l'attention étant
-// en O(n²), deux fenêtres de 256 coûtent moins qu'une de 512.
+// windowSize is the inference window size (tokens, without [CLS]/[SEP]).
+// 256 rather than BERT's maximum (512): high positions are less well
+// trained (labels degrade at the end of the sequence), and since attention
+// is O(n²), two windows of 256 cost less than one of 512.
 const windowSize = 254
 
-// windowOverlap est le chevauchement (en tokens) entre fenêtres sur les
-// textes longs : une entité coupée en bord de fenêtre est entière dans la
-// suivante tant qu'elle fait moins de windowOverlap tokens.
+// windowOverlap is the overlap (in tokens) between windows on long texts:
+// an entity cut at a window edge is whole in the next one as long as it is
+// shorter than windowOverlap tokens.
 const windowOverlap = 64
 
-// Engine exécute un modèle BERT-NER ONNX. Sûr pour un usage concurrent :
-// les sessions onnxruntime sont thread-safe pour Run, le RWMutex ne protège
-// que le cycle de vie (Load/Destroy) — les inférences s'exécutent en
-// parallèle sous verrou de lecture.
+// Engine runs a BERT NER ONNX model. Safe for concurrent use: onnxruntime
+// sessions are safe for concurrent Run calls, and the RWMutex only guards
+// the life cycle (Load/Destroy); inferences run in parallel under the read
+// lock.
 type Engine struct {
 	modelDir string
 	libPath  string
@@ -50,17 +50,17 @@ type Engine struct {
 	labels  []string
 }
 
-// Option configure le moteur.
+// Option configures the engine.
 type Option func(*Engine)
 
-// WithLibrary fixe le chemin de la bibliothèque onnxruntime
-// (onnxruntime.dll / libonnxruntime.so). Défaut : variable d'environnement
-// ONNXRUNTIME_LIB, sinon le nom nu résolu par l'OS.
+// WithLibrary sets the path of the onnxruntime library (onnxruntime.dll /
+// libonnxruntime.so). Default: the ONNXRUNTIME_LIB environment variable,
+// else the bare name, resolved by the OS.
 func WithLibrary(path string) Option {
 	return func(e *Engine) { e.libPath = path }
 }
 
-// New crée le moteur pour un dossier modèle. Load() charge réellement.
+// New creates the engine for a model folder. Load does the actual loading.
 func New(modelDir string, opts ...Option) *Engine {
 	e := &Engine{modelDir: modelDir, libPath: os.Getenv("ONNXRUNTIME_LIB")}
 	for _, opt := range opts {
@@ -69,7 +69,7 @@ func New(modelDir string, opts ...Option) *Engine {
 	return e
 }
 
-// Load initialise onnxruntime, le vocab et la session.
+// Load initializes onnxruntime, the vocabulary and the session.
 func (e *Engine) Load() error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -91,8 +91,8 @@ func (e *Engine) Load() error {
 		return fmt.Errorf("onnx: vocab.txt : %w", err)
 	}
 	defer vocab.Close()
-	// bert-base-NER est un modèle CASED : la casse porte le signal des noms
-	// propres. Minuscules uniquement si tokenizer_config.json le demande.
+	// bert-base-NER is a CASED model: case carries the signal of proper
+	// nouns. Lowercase only if tokenizer_config.json asks for it.
 	if e.tok, err = bertner.NewTokenizer(vocab, doLowerCase(e.modelDir)); err != nil {
 		return err
 	}
@@ -115,10 +115,10 @@ func (e *Engine) Load() error {
 	return nil
 }
 
-// Process tokenise le texte, exécute le modèle sur des fenêtres
-// chevauchantes (textes longs) — en parallèle, les sessions onnxruntime
-// étant thread-safe pour Run — puis agrège les labels BIO en entités NER
-// (offsets en runes).
+// Process tokenizes the text and runs the model on overlapping windows
+// (long texts), in parallel since onnxruntime sessions are safe for
+// concurrent Run calls, then aggregates the BIO labels into NER entities
+// (offsets in runes).
 func (e *Engine) Process(_ context.Context, text, _ string) (*nlp.Artifacts, error) {
 	if err := e.Load(); err != nil {
 		return nil, err
@@ -162,7 +162,7 @@ func (e *Engine) Process(_ context.Context, text, _ string) (*nlp.Artifacts, err
 	return artifacts, nil
 }
 
-// processWindow exécute le modèle sur une fenêtre de tokens.
+// processWindow runs the model on one window of tokens.
 func (e *Engine) processWindow(tokens []bertner.Token) ([]bertner.Entity, error) {
 	seq := len(tokens) + 2
 	ids := make([]int64, seq)
@@ -185,7 +185,7 @@ func (e *Engine) processWindow(tokens []bertner.Token) ([]bertner.Entity, error)
 
 	labels := make([]bertner.TokenLabel, len(tokens))
 	for i := range tokens {
-		// +1 : décalage du [CLS] en tête de séquence.
+		// +1: shift of the [CLS] token at the start of the sequence.
 		row := logits[(i+1)*numLabels : (i+2)*numLabels]
 		idx, score := softmaxArgmax(row)
 		if idx < len(e.labels) {
@@ -232,7 +232,7 @@ func (e *Engine) run(ids, mask, types []int64) ([]float32, []int64, error) {
 	return data, out.GetShape(), nil
 }
 
-// Destroy libère la session.
+// Destroy releases the session.
 func (e *Engine) Destroy() {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -257,8 +257,8 @@ func softmaxArgmax(logits []float32) (int, float64) {
 	return maxIdx, 1.0 / sum
 }
 
-// doLowerCase lit do_lower_case du tokenizer_config.json (défaut : false,
-// les modèles NER usuels étant cased).
+// doLowerCase reads do_lower_case from tokenizer_config.json (default
+// false: the usual NER models are cased).
 func doLowerCase(modelDir string) bool {
 	raw, err := os.ReadFile(filepath.Join(modelDir, "tokenizer_config.json"))
 	if err != nil {
@@ -273,7 +273,7 @@ func doLowerCase(modelDir string) bool {
 	return cfg.DoLowerCase
 }
 
-// loadLabels lit id2label du config.json HuggingFace.
+// loadLabels reads id2label from the Hugging Face config.json.
 func loadLabels(path string) ([]string, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {

@@ -21,10 +21,10 @@ var nhsPattern = pii.Pattern{
 	Score: 0.5,
 }
 
-// NhsChecksum reports whether an NHS number (digits, optionally separated by
+// nhsChecksum reports whether an NHS number (digits, optionally separated by
 // "-" or " ") passes the mod-11 check: digits weighted 10 down to 1 sum to a
 // multiple of 11.
-func NhsChecksum(number string) bool {
+func nhsChecksum(number string) bool {
 	digits := strings.NewReplacer("-", "", " ", "").Replace(number)
 	sum := 0
 	for i, c := range digits {
@@ -40,9 +40,9 @@ func NhsChecksum(number string) bool {
 // checksum raises the score to the maximum; an invalid one rejects the match.
 func NewNHS(language string) *recognizer.PatternRecognizer {
 	r, err := recognizer.NewPattern("NhsRecognizer", "UK_NHS", language, []pii.Pattern{nhsPattern},
-		recognizer.WithValidate(func(match string) *bool {
-			ok := NhsChecksum(match)
-			return &ok
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
+			ok := nhsChecksum(match)
+			return recognizer.ValidIf(ok)
 		}),
 		recognizer.WithContextWords("national health service", "nhs", "health services authority", "health authority"))
 	if err != nil {

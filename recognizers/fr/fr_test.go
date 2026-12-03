@@ -8,11 +8,19 @@ import (
 )
 
 func TestOracle(t *testing.T) {
-	recs := fr.All()
+	recs := fr.All("fr")
 	if len(recs) != 5 {
-		t.Fatalf("fr.All doit fournir 5 recognizers, obtenu %d", len(recs))
+		t.Fatalf("fr.All must return 5 recognizers, got %d", len(recs))
 	}
 	oracletest.Run(t, recs)
+}
+
+func TestAll_Language(t *testing.T) {
+	for _, rec := range fr.All("fr-CA") {
+		if rec.Language() != "fr-CA" {
+			t.Errorf("%s language %q, want fr-CA", rec.Name(), rec.Language())
+		}
+	}
 }
 
 func TestNirKey(t *testing.T) {

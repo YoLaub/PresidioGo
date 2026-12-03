@@ -17,10 +17,12 @@ const (
 	phoneScore  = 0.4
 )
 
-// DefaultPhoneRegions are the regions searched by default, as in Presidio's
-// PhoneRecognizer. A number written in international format (+CC…) is found
-// whatever the region list.
-var DefaultPhoneRegions = []string{"US", "GB", "DE", "FR", "IL", "IN", "CA", "BR"}
+// DefaultPhoneRegions returns a copy of the regions searched by default, as
+// in Presidio's PhoneRecognizer. A number written in international format
+// (+CC…) is found whatever the region list.
+func DefaultPhoneRegions() []string { return slices.Clone(defaultPhoneRegions) }
+
+var defaultPhoneRegions = []string{"US", "GB", "DE", "FR", "IL", "IN", "CA", "BR"}
 
 var phoneContext = []string{"phone", "number", "telephone", "cell", "cellphone", "mobile", "call"}
 
@@ -62,7 +64,7 @@ type PhoneRecognizer struct {
 func NewPhone(language string, opts ...PhoneOption) *PhoneRecognizer {
 	r := &PhoneRecognizer{
 		language: language,
-		regions:  slices.Clone(DefaultPhoneRegions),
+		regions:  slices.Clone(defaultPhoneRegions),
 		leniency: PhoneValid,
 	}
 	for _, opt := range opts {

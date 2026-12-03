@@ -8,8 +8,8 @@ import (
 	"github.com/YoLaub/PresidioGo/pii"
 )
 
-// Item décrit une substitution effectuée : offsets (en runes) DANS LE TEXTE
-// DE SORTIE, entité d'origine et opérateur appliqué.
+// Item describes one substitution: offsets (in runes) IN THE OUTPUT TEXT,
+// original entity and operator applied.
 type Item struct {
 	EntityType string
 	Start      int
@@ -17,24 +17,24 @@ type Item struct {
 	Operator   string
 }
 
-// Result est le produit d'une anonymisation.
+// Result is the output of an anonymization.
 type Result struct {
 	Text  string
 	Items []Item
 }
 
-// Engine applique les opérateurs aux entités détectées.
+// Engine applies operators to detected entities.
 type Engine struct{}
 
-// New crée un moteur d'anonymisation.
+// New creates an anonymization engine.
 func New() *Engine {
 	return &Engine{}
 }
 
-// Anonymize remplace chaque entité de results dans text par la sortie de son
-// opérateur. L'opérateur est choisi par type d'entité, sinon "DEFAULT",
-// sinon Replace("<ENTITY_TYPE>"). Les chevauchements sont résolus avant
-// substitution : score le plus haut, puis span le plus long.
+// Anonymize replaces each entity of results in text with the output of its
+// operator. The operator is picked by entity type, else "DEFAULT", else
+// Replace("<ENTITY_TYPE>"). Overlaps are resolved before substitution:
+// highest score first, then longest span.
 func (e *Engine) Anonymize(text string, results []pii.Result, operators map[string]Operator) (*Result, error) {
 	kept := resolveConflicts(results)
 
@@ -69,8 +69,8 @@ func (e *Engine) Anonymize(text string, results []pii.Result, operators map[stri
 	return &Result{Text: string(out), Items: items}, nil
 }
 
-// Deanonymize applique des opérateurs (typiquement Decrypt) aux items issus
-// d'une anonymisation précédente, offsets exprimés dans text.
+// Deanonymize applies operators (typically Decrypt) to the items of a
+// previous anonymization, with offsets in text.
 func (e *Engine) Deanonymize(text string, items []Item, operators map[string]Operator) (*Result, error) {
 	results := make([]pii.Result, len(items))
 	for i, it := range items {
@@ -94,12 +94,12 @@ func pickOperator(operators map[string]Operator, entityType string) Operator {
 	return Replace("<" + entityType + ">")
 }
 
-// resolveConflicts garde, parmi les résultats qui se chevauchent, celui au
-// score le plus haut (puis le plus long, puis le plus à gauche), et retourne
-// les résultats retenus triés par position.
+// resolveConflicts keeps, among overlapping results, the one with the
+// highest score (then the longest, then the leftmost), and returns the kept
+// results sorted by position.
 func resolveConflicts(results []pii.Result) []pii.Result {
-	// Les opérateurs personnalisés peuvent modifier la tranche fournie par
-	// l'appelant pendant une substitution. Conserver un instantané des spans.
+	// Custom operators may modify the caller's slice during a
+	// substitution. Keep a snapshot of the spans.
 	byPriority := slices.Clone(results)
 	if sortedDisjoint(byPriority) {
 		return byPriority
@@ -132,7 +132,7 @@ func resolveConflicts(results []pii.Result) []pii.Result {
 	return kept
 }
 
-// Seuls les spans non vides et disjoints ont un ordre sans ambiguïté.
+// Only non-empty, disjoint spans have an unambiguous order.
 func sortedDisjoint(results []pii.Result) bool {
 	end := 0
 	for _, r := range results {

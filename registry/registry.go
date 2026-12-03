@@ -1,5 +1,5 @@
-// Package registry gère l'ensemble des recognizers actifs et leur filtrage
-// par langue et par entité.
+// Package registry holds the active recognizers and filters them by
+// language and entity.
 package registry
 
 import (
@@ -9,25 +9,25 @@ import (
 	"github.com/YoLaub/PresidioGo/recognizer"
 )
 
-// Registry contient les recognizers enregistrés. Sûr pour un usage concurrent.
+// Registry holds the registered recognizers. Safe for concurrent use.
 type Registry struct {
 	mu          sync.RWMutex
 	recognizers []recognizer.Recognizer
 }
 
-// New crée un registry vide.
+// New creates an empty registry.
 func New() *Registry {
 	return &Registry{}
 }
 
-// Add enregistre un recognizer.
+// Add registers a recognizer.
 func (r *Registry) Add(rec recognizer.Recognizer) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.recognizers = append(r.recognizers, rec)
 }
 
-// Remove retire le recognizer portant ce nom.
+// Remove removes the recognizer with this name.
 func (r *Registry) Remove(name string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -36,8 +36,8 @@ func (r *Registry) Remove(name string) {
 	})
 }
 
-// Get retourne les recognizers de la langue donnée. Si des entités sont
-// précisées, seuls les recognizers en supportant au moins une sont retournés.
+// Get returns the recognizers of the given language. When entities are
+// given, only the recognizers supporting at least one of them are returned.
 func (r *Registry) Get(language string, entities ...string) []recognizer.Recognizer {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
@@ -54,7 +54,7 @@ func (r *Registry) Get(language string, entities ...string) []recognizer.Recogni
 	return out
 }
 
-// SupportedEntities retourne les entités distinctes supportées pour une langue.
+// SupportedEntities returns the distinct entities supported for a language.
 func (r *Registry) SupportedEntities(language string) []string {
 	r.mu.RLock()
 	defer r.mu.RUnlock()

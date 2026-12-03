@@ -18,21 +18,6 @@ func TestOracle(t *testing.T) {
 	oracletest.Run(t, recognizers)
 }
 
-func TestLuhn(t *testing.T) {
-	for _, tc := range []struct {
-		in   string
-		want bool
-	}{
-		{"4012888888881881", true},
-		{"5555555555554444", true},
-		{"4012888888881882", false},
-	} {
-		if got := generic.Luhn(tc.in); got != tc.want {
-			t.Errorf("Luhn(%q) = %v, attendu %v", tc.in, got, tc.want)
-		}
-	}
-}
-
 func TestIbanMod97(t *testing.T) {
 	if !generic.IbanMod97("GB29NWBK60161331926819") {
 		t.Error("GB29NWBK60161331926819 devrait être valide (mod 97)")
@@ -71,7 +56,7 @@ func TestCrypto_Bech32Valide(t *testing.T) {
 // when its country format matches, which is case-sensitive: a valid IBAN
 // written in lowercase keeps the pattern score.
 func TestIban_LowercaseKeepsPatternScore(t *testing.T) {
-	rec := generic.NewIban("en")
+	rec := generic.NewIBAN("en")
 	for _, tc := range []struct {
 		text  string
 		score float64

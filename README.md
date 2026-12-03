@@ -127,7 +127,7 @@ le modèle :
 
 ## Limites (à connaître avant de l'adopter)
 
-- **Version 0.x** : l'API peut encore bouger.
+- **API figée depuis v1.0.0** : un changement cassant passerait par un module v2 (voir `CHANGELOG.md`).
 - **Couverture pays** : génériques, États-Unis, Royaume-Uni (NHS), France,
   Allemagne, Espagne et Italie. Les autres pays que Presidio propose (Pologne,
   Finlande, Suède…) ne sont pas encore portés.
@@ -265,7 +265,7 @@ go run ./internal/oracleharness -report docs/compatibility.md   # E2E span par s
 go run ./internal/benchharness > docs/benchmark.md               # benchmark côte à côte
 ```
 
-Statut : v0.5 (preview) — pipeline complet (analyzer, anonymizer,
+Statut : v1.0 — pipeline complet (analyzer, anonymizer,
 46 recognizers génériques/US/UK/FR/DE/ES/IT, NER ONNX optionnel, harness E2E et
 benchmark contre Presidio). Feuille de route : `docs/PLAN.md`, fiches par
 feature : `docs/index/`.

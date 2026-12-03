@@ -8,11 +8,11 @@ import (
 	"github.com/YoLaub/PresidioGo/recognizer"
 )
 
-// Les patterns IPv6 du fork reposent sur des lookbehind/lookahead (non-RE2).
-// Stratégie Go : regex candidates larges + validation par net/netip, plus
-// fiable qu'une regex exhaustive. La validation est neutre (nil) quand
-// l'adresse parse — le score du pattern est conservé, comme dans le fork
-// qui ne valide pas les IP.
+// Presidio's IPv6 patterns rely on lookbehind/lookahead (not RE2). The Go
+// approach: broad candidate regexes, then validation by net/netip, more
+// reliable than an exhaustive regex. An address that parses gets a Neutral
+// verdict, so the pattern score is kept, as in Presidio, which does not
+// validate IPs.
 var ipPatterns = []pii.Pattern{
 	{
 		Name:  "IPv4",
@@ -26,15 +26,14 @@ var ipPatterns = []pii.Pattern{
 	},
 }
 
-// NewIP détecte les adresses IPv4/IPv6 (IP_ADDRESS), validées par netip.
+// NewIP detects IPv4/IPv6 addresses (IP_ADDRESS), validated by netip.
 func NewIP(language string) *recognizer.PatternRecognizer {
 	return mustPattern("IpRecognizer", "IP_ADDRESS", language, ipPatterns,
 		recognizer.WithContextWords("ip", "ipv4", "ipv6"),
-		recognizer.WithValidate(func(match string) *bool {
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
 			if _, err := netip.ParseAddr(match); err != nil {
-				invalid := false
-				return &invalid
+				return recognizer.Invalid
 			}
-			return nil // valide : score du pattern conservé
+			return recognizer.Neutral // valid: the pattern score is kept
 		}))
 }

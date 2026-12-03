@@ -1,6 +1,6 @@
-// Package fr fournit les recognizers PII français — créés pour presidigo-go,
-// le fork Presidio n'ayant pas de recognizers France :
-// NIR (sécurité sociale, clé 97), SIREN/SIRET (Luhn), plaque SIV, téléphone.
+// Package fr provides French PII recognizers. Presidio has none; these were
+// written for PresidioGo: NIR (social security, key 97), SIREN/SIRET (Luhn),
+// SIV license plate, phone number.
 package fr
 
 import (
@@ -8,24 +8,24 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/YoLaub/PresidioGo/internal/checksum"
 	"github.com/YoLaub/PresidioGo/pii"
 	"github.com/YoLaub/PresidioGo/recognizer"
-	"github.com/YoLaub/PresidioGo/recognizers/generic"
 )
 
-// All retourne les recognizers français (langue "fr").
-func All() []recognizer.Recognizer {
+// All returns the French recognizers for the given language.
+func All(language string) []recognizer.Recognizer {
 	return []recognizer.Recognizer{
-		NewNIR(),
-		NewSIREN(),
-		NewSIRET(),
-		NewLicensePlate(),
-		NewPhone(),
+		NewNIR(language),
+		NewSIREN(language),
+		NewSIRET(language),
+		NewLicensePlate(language),
+		NewPhone(language),
 	}
 }
 
-func must(name, entity string, patterns []pii.Pattern, opts ...recognizer.Option) *recognizer.PatternRecognizer {
-	r, err := recognizer.NewPattern(name, entity, "fr", patterns, opts...)
+func must(name, entity, language string, patterns []pii.Pattern, opts ...recognizer.Option) *recognizer.PatternRecognizer {
+	r, err := recognizer.NewPattern(name, entity, language, patterns, opts...)
 	if err != nil {
 		panic(err)
 	}
@@ -36,24 +36,24 @@ func stripSpaces(s string) string {
 	return strings.NewReplacer(" ", "", ".", "", "-", "").Replace(s)
 }
 
-// NewNIR détecte le numéro de sécurité sociale français (FR_NIR),
-// validé par la clé de contrôle (97 - n mod 97, Corse 2A→19 / 2B→18).
-func NewNIR() *recognizer.PatternRecognizer {
-	return must("FrNirRecognizer", "FR_NIR", []pii.Pattern{{
+// NewNIR detects the French social security number (FR_NIR), validated by
+// its check key (97 - n mod 97, Corsica 2A→19 / 2B→18).
+func NewNIR(language string) *recognizer.PatternRecognizer {
+	return must("FrNirRecognizer", "FR_NIR", language, []pii.Pattern{{
 		Name:  "NIR (weak)",
 		Regex: regexp.MustCompile(`\b[12][ ]?\d{2}[ ]?\d{2}[ ]?(\d{2}|2[AB])[ ]?\d{3}[ ]?\d{3}[ ]?\d{2}\b`),
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("sécurité sociale", "sécu", "nir", "insee", "assuré"),
-		recognizer.WithValidate(func(match string) *bool {
-			ok := NirKey(stripSpaces(match))
-			return &ok
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
+			ok := nirKey(stripSpaces(match))
+			return recognizer.ValidIf(ok)
 		}))
 }
 
-// NirKey vérifie la clé d'un NIR de 15 caractères (sans espaces) :
-// clé = 97 - (13 premiers caractères mod 97), avec 2A→19 et 2B→18.
-func NirKey(nir string) bool {
+// nirKey checks the key of a 15-character NIR (no spaces):
+// key = 97 - (first 13 characters mod 97), with 2A→19 and 2B→18.
+func nirKey(nir string) bool {
 	if len(nir) != 15 {
 		return false
 	}
@@ -71,39 +71,39 @@ func NirKey(nir string) bool {
 	return key == int(97-n%97)
 }
 
-// NewSIREN détecte les numéros SIREN (FR_SIREN), validés par Luhn.
-// Limite connue : les SIREN de La Poste (356000000) ne passent pas Luhn.
-func NewSIREN() *recognizer.PatternRecognizer {
-	return must("FrSirenRecognizer", "FR_SIREN", []pii.Pattern{{
+// NewSIREN detects SIREN numbers (FR_SIREN), validated by Luhn.
+// Known limit: La Poste's SIREN (356000000) does not pass Luhn.
+func NewSIREN(language string) *recognizer.PatternRecognizer {
+	return must("FrSirenRecognizer", "FR_SIREN", language, []pii.Pattern{{
 		Name:  "SIREN (weak)",
 		Regex: regexp.MustCompile(`\b\d{3}[ ]?\d{3}[ ]?\d{3}\b`),
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("siren", "entreprise", "société", "rcs"),
-		recognizer.WithValidate(func(match string) *bool {
-			ok := generic.Luhn(stripSpaces(match))
-			return &ok
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
+			ok := checksum.Luhn(stripSpaces(match))
+			return recognizer.ValidIf(ok)
 		}))
 }
 
-// NewSIRET détecte les numéros SIRET (FR_SIRET), validés par Luhn sur 14 chiffres.
-func NewSIRET() *recognizer.PatternRecognizer {
-	return must("FrSiretRecognizer", "FR_SIRET", []pii.Pattern{{
+// NewSIRET detects SIRET numbers (FR_SIRET), validated by Luhn on 14 digits.
+func NewSIRET(language string) *recognizer.PatternRecognizer {
+	return must("FrSiretRecognizer", "FR_SIRET", language, []pii.Pattern{{
 		Name:  "SIRET (weak)",
 		Regex: regexp.MustCompile(`\b\d{3}[ ]?\d{3}[ ]?\d{3}[ ]?\d{5}\b`),
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("siret", "établissement", "facture"),
-		recognizer.WithValidate(func(match string) *bool {
-			ok := generic.Luhn(stripSpaces(match))
-			return &ok
+		recognizer.WithValidate(func(match string) recognizer.Verdict {
+			ok := checksum.Luhn(stripSpaces(match))
+			return recognizer.ValidIf(ok)
 		}))
 }
 
-// NewLicensePlate détecte les plaques d'immatriculation SIV (FR_LICENSE_PLATE),
-// format AA-123-AA, lettres I, O et U exclues.
-func NewLicensePlate() *recognizer.PatternRecognizer {
-	return must("FrLicensePlateRecognizer", "FR_LICENSE_PLATE", []pii.Pattern{{
+// NewLicensePlate detects SIV license plates (FR_LICENSE_PLATE), format
+// AA-123-AA, letters I, O and U excluded.
+func NewLicensePlate(language string) *recognizer.PatternRecognizer {
+	return must("FrLicensePlateRecognizer", "FR_LICENSE_PLATE", language, []pii.Pattern{{
 		Name:  "Plaque SIV",
 		Regex: regexp.MustCompile(`\b[A-HJ-NP-TV-Z]{2}-\d{3}-[A-HJ-NP-TV-Z]{2}\b`),
 		Score: 0.4,
@@ -111,10 +111,10 @@ func NewLicensePlate() *recognizer.PatternRecognizer {
 		recognizer.WithContextWords("immatriculation", "plaque", "véhicule", "voiture"))
 }
 
-// NewPhone détecte les numéros de téléphone français (FR_PHONE_NUMBER),
-// formats nationaux (06 01 02 03 04) et internationaux (+33 6 …).
-func NewPhone() *recognizer.PatternRecognizer {
-	return must("FrPhoneRecognizer", "FR_PHONE_NUMBER", []pii.Pattern{
+// NewPhone detects French phone numbers (FR_PHONE_NUMBER), national
+// (06 01 02 03 04) and international (+33 6 ...) formats.
+func NewPhone(language string) *recognizer.PatternRecognizer {
+	return must("FrPhoneRecognizer", "FR_PHONE_NUMBER", language, []pii.Pattern{
 		{
 			Name:  "Téléphone national",
 			Regex: regexp.MustCompile(`\b0[1-9](?:[ .-]?\d{2}){4}\b`),

@@ -38,8 +38,6 @@ func must(name, entity, language string, patterns []pii.Pattern, opts ...recogni
 	return r
 }
 
-func verdict(ok bool) *bool { return &ok }
-
 // controlLetters maps a number modulo 23 to its control letter.
 const controlLetters = "TRWAGMYFPDXBNJZSQVHLCKE"
 
@@ -77,7 +75,7 @@ func isASCIIDigits(rs []rune) bool {
 func NewNIF(language string) *recognizer.PatternRecognizer {
 	return must("EsNifRecognizer", "ES_NIF", language,
 		[]pii.Pattern{{Name: "NIF", Regex: re(`\b[0-9]?[0-9]{7}[-]?[A-Z]\b`), Score: 0.5}},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			s := sanitize(m)
 			var ds []rune
 			for _, r := range s {
@@ -85,7 +83,7 @@ func NewNIF(language string) *recognizer.PatternRecognizer {
 					ds = append(ds, r)
 				}
 			}
-			return verdict(rune(controlLetters[mod23(ds)]) == s[len(s)-1])
+			return recognizer.ValidIf(rune(controlLetters[mod23(ds)]) == s[len(s)-1])
 		}),
 		recognizer.WithContextWords("documento nacional de identidad", "DNI", "NIF", "identificación"))
 }
@@ -95,17 +93,17 @@ func NewNIF(language string) *recognizer.PatternRecognizer {
 func NewNIE(language string) *recognizer.PatternRecognizer {
 	return must("EsNieRecognizer", "ES_NIE", language,
 		[]pii.Pattern{{Name: "NIE", Regex: re(`\b[X-Z]?[0-9]?[0-9]{7}[-]?[A-Z]\b`), Score: 0.5}},
-		recognizer.WithValidate(func(m string) *bool {
+		recognizer.WithValidate(func(m string) recognizer.Verdict {
 			s := sanitize(m)
 			if len(s) < 8 || len(s) > 9 || !isASCIIDigits(s[1:len(s)-1]) {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			prefix := strings.IndexRune("XYZ", s[0])
 			if prefix < 0 {
-				return verdict(false)
+				return recognizer.Invalid
 			}
 			number := append([]rune{rune('0' + prefix)}, s[1:len(s)-1]...)
-			return verdict(rune(controlLetters[mod23(number)]) == s[len(s)-1])
+			return recognizer.ValidIf(rune(controlLetters[mod23(number)]) == s[len(s)-1])
 		}),
 		recognizer.WithContextWords("número de identificación de extranjero", "NIE"))
 }
