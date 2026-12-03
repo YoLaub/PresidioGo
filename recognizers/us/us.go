@@ -11,9 +11,9 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/YoLaub/PresidioGo/internal/checksum"
 	"github.com/YoLaub/PresidioGo/pii"
 	"github.com/YoLaub/PresidioGo/recognizer"
-	"github.com/YoLaub/PresidioGo/recognizers/generic"
 )
 
 // All retourne les recognizers US pour la langue donnée.
@@ -134,13 +134,13 @@ func NewAbaRouting(language string) *recognizer.PatternRecognizer {
 	},
 		recognizer.WithContextWords("aba", "routing", "abarouting", "association", "bankrouting"),
 		recognizer.WithValidate(func(match string) *bool {
-			ok := AbaChecksum(sanitize(match))
+			ok := abaChecksum(sanitize(match))
 			return &ok
 		}))
 }
 
-// AbaChecksum vérifie la somme pondérée (3,7,1) d'un routing number à 9 chiffres.
-func AbaChecksum(value string) bool {
+// abaChecksum vérifie la somme pondérée (3,7,1) d'un routing number à 9 chiffres.
+func abaChecksum(value string) bool {
 	if len(value) != 9 {
 		return false
 	}
@@ -165,14 +165,14 @@ func NewNPI(language string) *recognizer.PatternRecognizer {
 	},
 		recognizer.WithContextWords("npi", "national provider", "provider", "npi number", "provider id", "provider identifier", "taxonomy"),
 		recognizer.WithValidate(func(match string) *bool {
-			ok := NpiChecksum(sanitize(match))
+			ok := npiChecksum(sanitize(match))
 			return &ok
 		}))
 }
 
-// NpiChecksum valide un NPI : rejet des corps dégénérés (chiffres tous
+// npiChecksum valide un NPI : rejet des corps dégénérés (chiffres tous
 // identiques, invalidate du fork) puis Luhn sur « 80840 » + NPI.
-func NpiChecksum(value string) bool {
+func npiChecksum(value string) bool {
 	if len(value) < 2 {
 		return false
 	}
@@ -180,7 +180,7 @@ func NpiChecksum(value string) bool {
 	if strings.Count(body, body[:1]) == len(body) {
 		return false
 	}
-	return generic.Luhn("80840" + value)
+	return checksum.Luhn("80840" + value)
 }
 
 // mbi : lettres valides CMS (sans S, L, O, I, B, Z).
@@ -205,14 +205,14 @@ func NewMedicalLicense(language string) *recognizer.PatternRecognizer {
 	},
 		recognizer.WithContextWords("medical", "certificate", "DEA"),
 		recognizer.WithValidate(func(match string) *bool {
-			ok := DeaChecksum(sanitize(match))
+			ok := deaChecksum(sanitize(match))
 			return &ok
 		}))
 }
 
-// DeaChecksum vérifie la somme de contrôle DEA : sur les 7 chiffres qui
+// deaChecksum vérifie la somme de contrôle DEA : sur les 7 chiffres qui
 // suivent les 2 lettres, (d1+d3+d5) + 2*(d2+d4+d6) doit se terminer par d7.
-func DeaChecksum(value string) bool {
+func deaChecksum(value string) bool {
 	if len(value) < 9 {
 		return false
 	}

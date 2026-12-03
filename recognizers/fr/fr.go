@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/YoLaub/PresidioGo/internal/checksum"
 	"github.com/YoLaub/PresidioGo/pii"
 	"github.com/YoLaub/PresidioGo/recognizer"
-	"github.com/YoLaub/PresidioGo/recognizers/generic"
 )
 
 // All retourne les recognizers français (langue "fr").
@@ -46,14 +46,14 @@ func NewNIR(language string) *recognizer.PatternRecognizer {
 	}},
 		recognizer.WithContextWords("sécurité sociale", "sécu", "nir", "insee", "assuré"),
 		recognizer.WithValidate(func(match string) *bool {
-			ok := NirKey(stripSpaces(match))
+			ok := nirKey(stripSpaces(match))
 			return &ok
 		}))
 }
 
-// NirKey vérifie la clé d'un NIR de 15 caractères (sans espaces) :
+// nirKey vérifie la clé d'un NIR de 15 caractères (sans espaces) :
 // clé = 97 - (13 premiers caractères mod 97), avec 2A→19 et 2B→18.
-func NirKey(nir string) bool {
+func nirKey(nir string) bool {
 	if len(nir) != 15 {
 		return false
 	}
@@ -81,7 +81,7 @@ func NewSIREN(language string) *recognizer.PatternRecognizer {
 	}},
 		recognizer.WithContextWords("siren", "entreprise", "société", "rcs"),
 		recognizer.WithValidate(func(match string) *bool {
-			ok := generic.Luhn(stripSpaces(match))
+			ok := checksum.Luhn(stripSpaces(match))
 			return &ok
 		}))
 }
@@ -95,7 +95,7 @@ func NewSIRET(language string) *recognizer.PatternRecognizer {
 	}},
 		recognizer.WithContextWords("siret", "établissement", "facture"),
 		recognizer.WithValidate(func(match string) *bool {
-			ok := generic.Luhn(stripSpaces(match))
+			ok := checksum.Luhn(stripSpaces(match))
 			return &ok
 		}))
 }
