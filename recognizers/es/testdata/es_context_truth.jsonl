@@ -1,0 +1,16 @@
+{"text": "Mi pasaporte es AAA123456.", "results": [["ES_PASSPORT", 16, 25, 0.4]]}
+{"text": "Pasaporte AAA123456", "results": [["ES_PASSPORT", 10, 19, 0.4]]}
+{"text": "AAA123456 es mi pasaporte", "results": [["ES_PASSPORT", 0, 9, 0.05]]}
+{"text": "El pasaporte que me dieron en la oficina de la policía es AAA123456.", "results": [["ES_PASSPORT", 58, 67, 0.4]]}
+{"text": "Pasaporte uno dos tres cuatro cinco seis AAA123456", "results": [["ES_PASSPORT", 41, 50, 0.4]]}
+{"text": "Pasaporte alfa beta gamma delta épsilon AAA123456", "results": [["ES_PASSPORT", 40, 49, 0.05]]}
+{"text": "Pasaporte alfa beta gamma delta épsilon zeta AAA123456", "results": [["ES_PASSPORT", 45, 54, 0.05]]}
+{"text": "Número de pasaporte: PAS482917", "results": [["ES_PASSPORT", 21, 30, 0.4]]}
+{"text": "pasaporte:AAA123456", "results": [["ES_PASSPORT", 10, 19, 0.4]]}
+{"text": "Su passport number es XYZ654321", "results": [["ES_PASSPORT", 22, 31, 0.4]]}
+{"text": "Pasaporte-nuevo AAA123456 y pasaportes viejos BBB654321", "results": [["ES_PASSPORT", 16, 25, 0.4], ["ES_PASSPORT", 46, 55, 0.4]]}
+{"text": "Pasaporte 12-34-56 78/90/12 AAA123456", "results": [["ES_PASSPORT", 28, 37, 0.4]]}
+{"text": "¿Pasaporte? ¡Sí! AAA123456", "results": [["ES_PASSPORT", 17, 26, 0.4]]}
+{"text": "Pasaportes: AAA123456, BBB654321 y CCC111222.", "results": [["ES_PASSPORT", 12, 21, 0.4], ["ES_PASSPORT", 23, 32, 0.4], ["ES_PASSPORT", 35, 44, 0.4]]}
+{"text": "El DNI 48291736Q, el NIE X4829173R y el pasaporte AAA123456.", "results": [["ES_NIE", 25, 34, 1.0], ["ES_NIF", 7, 16, 1.0], ["ES_PASSPORT", 50, 59, 0.4]]}
+{"text": "Estimado cliente: su DNI 48291736Q y el NIE de su cónyuge X4829173R constan en el expediente, junto al pasaporte PAS482917.", "results": [["ES_NIE", 58, 67, 1.0], ["ES_NIF", 25, 34, 1.0], ["ES_PASSPORT", 113, 122, 0.4]]}
