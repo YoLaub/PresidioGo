@@ -6,14 +6,19 @@ package ner
 
 import (
 	"context"
+	"maps"
+	"slices"
 
 	"github.com/YoLaub/PresidioGo/nlp"
 	"github.com/YoLaub/PresidioGo/pii"
 )
 
-// DefaultMapping mappe les labels CoNLL du modèle vers les entités Presidio
-// (même correspondance que la configuration transformers du fork).
-var DefaultMapping = map[string]string{
+// DefaultMapping returns a copy of the default mapping from the model's
+// CoNLL labels to Presidio entities (the one of Presidio's transformers
+// configuration).
+func DefaultMapping() map[string]string { return maps.Clone(defaultMapping) }
+
+var defaultMapping = map[string]string{
 	"PER":  "PERSON",
 	"LOC":  "LOCATION",
 	"ORG":  "ORGANIZATION",
@@ -29,20 +34,14 @@ type Recognizer struct {
 
 // New crée le recognizer NER pour une langue, avec le mapping par défaut.
 func New(language string) *Recognizer {
-	return NewWithMapping(language, DefaultMapping)
+	return NewWithMapping(language, defaultMapping)
 }
 
-// NewWithMapping crée le recognizer avec un mapping label→entité personnalisé.
+// NewWithMapping creates the recognizer with a custom label to entity
+// mapping. The mapping is copied: changing it afterwards has no effect.
 func NewWithMapping(language string, mapping map[string]string) *Recognizer {
-	entities := make([]string, 0, len(mapping))
-	seen := map[string]bool{}
-	for _, e := range mapping {
-		if !seen[e] {
-			entities = append(entities, e)
-			seen[e] = true
-		}
-	}
-	return &Recognizer{language: language, mapping: mapping, entities: entities}
+	entities := slices.Sorted(maps.Values(mapping))
+	return &Recognizer{language: language, mapping: maps.Clone(mapping), entities: slices.Compact(entities)}
 }
 
 // Name retourne le nom du recognizer.
