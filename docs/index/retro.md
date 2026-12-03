@@ -1,5 +1,13 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-03 — api-freeze
+- macOS sed has no \b: a rename with `sed 's/\bOld\b/New/'` silently changed
+  nothing. Use `perl -pi -e` for word-bounded renames, and check with grep.
+- `git mv nlp/bertner internal/nlp/bertner` plus a sed on import paths leaves
+  imports out of order: gofmt -l flagged nlp/onnx only after the merge. Run
+  gofmt -l (and `go build -tags onnx`) before committing a move.
+- A golden list of exported names gives API refactors a real red test.
+
 ## 2026-12-03 — perf-phone-validation
 - The phone "memory" cost was allocation churn, not resident memory: 90 % in
   nyaruka (string concatenation to look up cached regexes, Builders in Parse).
