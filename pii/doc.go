@@ -1,4 +1,4 @@
-// Package pii définit les types partagés par toute la bibliothèque :
-// résultats de détection (Result), patterns de reconnaissance et explications.
-// Toutes les positions (Start/End) sont exprimées en runes, pas en bytes.
+// Package pii defines the types shared by the whole library: detection
+// results (Result), recognition patterns and explanations. All positions
+// (Start/End) are in runes, not bytes.
 package pii

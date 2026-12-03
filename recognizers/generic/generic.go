@@ -1,10 +1,10 @@
-// Package generic fournit les recognizers PII indépendants du pays,
-// portés des predefined_recognizers/generic du fork Presidio :
-// carte bancaire, email, IBAN, IP, URL, MAC, crypto, téléphone, date, UUID.
+// Package generic provides the country-independent PII recognizers, ported
+// from Presidio's predefined_recognizers/generic: credit card, email, IBAN,
+// IP, URL, MAC, crypto, phone, date, UUID.
 //
-// Les regex Python utilisant lookahead/lookbehind/backreferences (non
-// supportés par RE2) sont réécrites : la contrainte est déplacée dans la
-// fonction de validation Go (voir chaque fichier).
+// Python regexes that use lookahead, lookbehind or backreferences (which
+// RE2 does not support) are rewritten: the constraint moves into the Go
+// validation function (see each file).
 package generic
 
 import (
@@ -12,7 +12,7 @@ import (
 	"github.com/YoLaub/PresidioGo/recognizer"
 )
 
-// All retourne les recognizers génériques pour la langue donnée.
+// All returns the generic recognizers for the given language.
 func All(language string) []recognizer.Recognizer {
 	return []recognizer.Recognizer{
 		NewCreditCard(language),
@@ -28,8 +28,8 @@ func All(language string) []recognizer.Recognizer {
 	}
 }
 
-// mustPattern construit un PatternRecognizer dont les patterns sont connus
-// à la compilation : une erreur est un bug de programmation.
+// mustPattern builds a PatternRecognizer whose patterns are known at
+// compile time: an error is a programming bug.
 func mustPattern(name, entity, language string, patterns []pii.Pattern, opts ...recognizer.Option) *recognizer.PatternRecognizer {
 	r, err := recognizer.NewPattern(name, entity, language, patterns, opts...)
 	if err != nil {

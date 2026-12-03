@@ -1,6 +1,6 @@
-// Package analyzer orchestre le pipeline de détection : moteur NLP →
-// recognizers du registry → boost contextuel → dédoublonnage → seuil de score.
-// Équivalent Go de l'AnalyzerEngine du fork.
+// Package analyzer runs the detection pipeline: NLP engine, then the
+// registry's recognizers, then the context boost, duplicate removal and the
+// score threshold. It is the Go counterpart of Presidio's AnalyzerEngine.
 package analyzer
 
 import (
@@ -18,7 +18,7 @@ import (
 	"github.com/YoLaub/PresidioGo/registry"
 )
 
-// Engine est le moteur d'analyse.
+// Engine is the analysis engine.
 type Engine struct {
 	registry        *registry.Registry
 	nlpEngine       nlp.Engine
@@ -26,31 +26,31 @@ type Engine struct {
 	defaultLanguage string
 }
 
-// Option configure le moteur à la construction.
+// Option configures the engine when it is built.
 type Option func(*Engine)
 
-// WithRegistry fournit le registry de recognizers (obligatoire).
+// WithRegistry sets the recognizer registry (required).
 func WithRegistry(r *registry.Registry) Option {
 	return func(e *Engine) { e.registry = r }
 }
 
-// WithNlpEngine branche un moteur NLP (nlp.NoOp{} ou l'ONNX derrière le tag).
+// WithNlpEngine plugs in an NLP engine (nlp.NoOp{}, or ONNX behind its tag).
 func WithNlpEngine(n nlp.Engine) Option {
 	return func(e *Engine) { e.nlpEngine = n }
 }
 
-// WithEnhancer remplace l'enhancer contextuel (nil pour le désactiver).
+// WithEnhancer replaces the context enhancer (nil disables it).
 func WithEnhancer(en *contextaware.Enhancer) Option {
 	return func(e *Engine) { e.enhancer = en }
 }
 
-// WithDefaultLanguage change la langue par défaut ("en").
+// WithDefaultLanguage changes the default language ("en").
 func WithDefaultLanguage(lang string) Option {
 	return func(e *Engine) { e.defaultLanguage = lang }
 }
 
-// New construit le moteur. Un registry est requis ; l'enhancer contextuel
-// est activé par défaut avec les paramètres du fork.
+// New builds the engine. A registry is required; the context enhancer is
+// on by default, with Presidio's settings.
 func New(opts ...Option) (*Engine, error) {
 	e := &Engine{
 		enhancer:        contextaware.New(),
@@ -76,26 +76,26 @@ type callConfig struct {
 	minScore float64
 }
 
-// CallOption configure un appel à Analyze.
+// CallOption configures one call to Analyze.
 type CallOption func(*callConfig)
 
-// Language fixe la langue de l'analyse (défaut : langue par défaut du moteur).
+// Language sets the language of the analysis (default: the engine's).
 func Language(lang string) CallOption {
 	return func(c *callConfig) { c.language = lang }
 }
 
-// Entities restreint l'analyse à ces types d'entités.
+// Entities limits the analysis to these entity types.
 func Entities(entities ...string) CallOption {
 	return func(c *callConfig) { c.entities = entities }
 }
 
-// MinScore écarte les résultats sous ce seuil.
+// MinScore drops the results below this score.
 func MinScore(score float64) CallOption {
 	return func(c *callConfig) { c.minScore = score }
 }
 
-// Analyze détecte les entités PII du texte et retourne les résultats triés
-// par position (offsets en runes).
+// Analyze detects the PII entities in text and returns the results sorted by
+// position (offsets in runes).
 func (e *Engine) Analyze(ctx context.Context, text string, opts ...CallOption) ([]pii.Result, error) {
 	cfg := callConfig{language: e.defaultLanguage}
 	for _, opt := range opts {
@@ -110,9 +110,9 @@ func (e *Engine) Analyze(ctx context.Context, text string, opts ...CallOption) (
 		}
 	}
 
-	// Les recognizers sont indépendants et thread-safe : fan-out en
-	// goroutines, résultats réassemblés dans l'ordre du registry
-	// (déterminisme conservé).
+	// Recognizers are independent and safe for concurrent use: they run in
+	// goroutines, and their results are put back in registry order (the
+	// output stays deterministic).
 	recognizers := e.registry.Get(cfg.language, cfg.entities...)
 	perRec := make([][]pii.Result, len(recognizers))
 	errs := make([]error, len(recognizers))
@@ -160,10 +160,10 @@ func (e *Engine) Analyze(ctx context.Context, text string, opts ...CallOption) (
 	return results, nil
 }
 
-// removeContainedDuplicates écarte tout résultat contenu dans un résultat du
-// MÊME type d'entité de score supérieur ou égal (sémantique du fork : les
-// chevauchements entre entités différentes sont conservés — c'est
-// l'anonymizer qui les tranche).
+// removeContainedDuplicates drops any result contained in a result of the
+// SAME entity type with a score at least as high (Presidio's semantics:
+// overlaps between different entities are kept, the anonymizer settles
+// them).
 func removeContainedDuplicates(results []pii.Result) []pii.Result {
 	byPriority := make([]pii.Result, len(results))
 	copy(byPriority, results)

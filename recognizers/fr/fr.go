@@ -1,6 +1,6 @@
-// Package fr fournit les recognizers PII français — créés pour presidigo-go,
-// le fork Presidio n'ayant pas de recognizers France :
-// NIR (sécurité sociale, clé 97), SIREN/SIRET (Luhn), plaque SIV, téléphone.
+// Package fr provides French PII recognizers. Presidio has none; these were
+// written for PresidioGo: NIR (social security, key 97), SIREN/SIRET (Luhn),
+// SIV license plate, phone number.
 package fr
 
 import (
@@ -13,7 +13,7 @@ import (
 	"github.com/YoLaub/PresidioGo/recognizer"
 )
 
-// All retourne les recognizers français (langue "fr").
+// All returns the French recognizers for the given language.
 func All(language string) []recognizer.Recognizer {
 	return []recognizer.Recognizer{
 		NewNIR(language),
@@ -36,8 +36,8 @@ func stripSpaces(s string) string {
 	return strings.NewReplacer(" ", "", ".", "", "-", "").Replace(s)
 }
 
-// NewNIR détecte le numéro de sécurité sociale français (FR_NIR),
-// validé par la clé de contrôle (97 - n mod 97, Corse 2A→19 / 2B→18).
+// NewNIR detects the French social security number (FR_NIR), validated by
+// its check key (97 - n mod 97, Corsica 2A→19 / 2B→18).
 func NewNIR(language string) *recognizer.PatternRecognizer {
 	return must("FrNirRecognizer", "FR_NIR", language, []pii.Pattern{{
 		Name:  "NIR (weak)",
@@ -51,8 +51,8 @@ func NewNIR(language string) *recognizer.PatternRecognizer {
 		}))
 }
 
-// nirKey vérifie la clé d'un NIR de 15 caractères (sans espaces) :
-// clé = 97 - (13 premiers caractères mod 97), avec 2A→19 et 2B→18.
+// nirKey checks the key of a 15-character NIR (no spaces):
+// key = 97 - (first 13 characters mod 97), with 2A→19 and 2B→18.
 func nirKey(nir string) bool {
 	if len(nir) != 15 {
 		return false
@@ -71,8 +71,8 @@ func nirKey(nir string) bool {
 	return key == int(97-n%97)
 }
 
-// NewSIREN détecte les numéros SIREN (FR_SIREN), validés par Luhn.
-// Limite connue : les SIREN de La Poste (356000000) ne passent pas Luhn.
+// NewSIREN detects SIREN numbers (FR_SIREN), validated by Luhn.
+// Known limit: La Poste's SIREN (356000000) does not pass Luhn.
 func NewSIREN(language string) *recognizer.PatternRecognizer {
 	return must("FrSirenRecognizer", "FR_SIREN", language, []pii.Pattern{{
 		Name:  "SIREN (weak)",
@@ -86,7 +86,7 @@ func NewSIREN(language string) *recognizer.PatternRecognizer {
 		}))
 }
 
-// NewSIRET détecte les numéros SIRET (FR_SIRET), validés par Luhn sur 14 chiffres.
+// NewSIRET detects SIRET numbers (FR_SIRET), validated by Luhn on 14 digits.
 func NewSIRET(language string) *recognizer.PatternRecognizer {
 	return must("FrSiretRecognizer", "FR_SIRET", language, []pii.Pattern{{
 		Name:  "SIRET (weak)",
@@ -100,8 +100,8 @@ func NewSIRET(language string) *recognizer.PatternRecognizer {
 		}))
 }
 
-// NewLicensePlate détecte les plaques d'immatriculation SIV (FR_LICENSE_PLATE),
-// format AA-123-AA, lettres I, O et U exclues.
+// NewLicensePlate detects SIV license plates (FR_LICENSE_PLATE), format
+// AA-123-AA, letters I, O and U excluded.
 func NewLicensePlate(language string) *recognizer.PatternRecognizer {
 	return must("FrLicensePlateRecognizer", "FR_LICENSE_PLATE", language, []pii.Pattern{{
 		Name:  "Plaque SIV",
@@ -111,8 +111,8 @@ func NewLicensePlate(language string) *recognizer.PatternRecognizer {
 		recognizer.WithContextWords("immatriculation", "plaque", "véhicule", "voiture"))
 }
 
-// NewPhone détecte les numéros de téléphone français (FR_PHONE_NUMBER),
-// formats nationaux (06 01 02 03 04) et internationaux (+33 6 …).
+// NewPhone detects French phone numbers (FR_PHONE_NUMBER), national
+// (06 01 02 03 04) and international (+33 6 ...) formats.
 func NewPhone(language string) *recognizer.PatternRecognizer {
 	return must("FrPhoneRecognizer", "FR_PHONE_NUMBER", language, []pii.Pattern{
 		{

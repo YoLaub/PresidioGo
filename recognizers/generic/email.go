@@ -25,7 +25,7 @@ var emailPattern = pii.Pattern{
 	Score: 0.5,
 }
 
-// NewEmail détecte les adresses email (EMAIL_ADDRESS).
+// NewEmail detects email addresses (EMAIL_ADDRESS).
 func NewEmail(language string) *recognizer.PatternRecognizer {
 	return mustPattern("EmailRecognizer", "EMAIL_ADDRESS", language,
 		[]pii.Pattern{emailPattern},
