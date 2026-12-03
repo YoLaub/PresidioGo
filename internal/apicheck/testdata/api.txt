@@ -39,16 +39,6 @@ nlp type Artifacts
 nlp type Engine
 nlp type NerEntity
 nlp type NoOp
-nlp/bertner func Aggregate
-nlp/bertner func MergeEntities
-nlp/bertner func NewTokenizer
-nlp/bertner func Windows
-nlp/bertner method Tokenizer.ID
-nlp/bertner method Tokenizer.Tokenize
-nlp/bertner type Entity
-nlp/bertner type Token
-nlp/bertner type TokenLabel
-nlp/bertner type Tokenizer
 nlp/onnx func New
 nlp/onnx func WithLibrary
 nlp/onnx method Engine.Destroy
