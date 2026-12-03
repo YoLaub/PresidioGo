@@ -1,5 +1,14 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-03 — context-window
+- spaCy tokenizes differently per language: English splits "credit-card" but
+  keeps "133/8150/8159"; German does the opposite. Probe the real models in the
+  image before writing a rule.
+- spaCy lists number words ("one".."six", "un".."six") and French "tel" as stop
+  words: unit tests that used them as filler or context words changed meaning.
+- Multi-word context words ("national health service") never match in Presidio
+  (one token at a time); the old joined-window match was looser than Presidio.
+
 ## 2026-12-01 — de-recognizers
 - The residual edge I had called "theoretical" (trailing \b after a non-ASCII
   char) was the only failing German case: a value ending in an Arabic-Indic
