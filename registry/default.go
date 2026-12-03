@@ -31,7 +31,7 @@ func Default(languages ...string) *Registry {
 				reg.Add(rec)
 			}
 		case "fr":
-			for _, rec := range fr.All() {
+			for _, rec := range fr.All(lang) {
 				reg.Add(rec)
 			}
 		case "de":
