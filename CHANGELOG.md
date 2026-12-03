@@ -4,9 +4,10 @@ All notable changes to PresidioGo. Versions follow [Semantic Versioning](https:/
 from 1.0.0 on, a breaking change to the public API needs a new major version.
 `internal/apicheck` lists every exported name and fails when that list changes.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-03
 
-API clean-up before the 1.0 freeze. Every item below is a breaking change.
+First stable release: the public API is frozen. Coming from 0.5, every item
+below is a breaking change.
 
 ### Changed
 
@@ -100,7 +101,7 @@ First tagged preview.
 
 - Case-insensitive pattern matching like Presidio's.
 
-[Unreleased]: https://github.com/YoLaub/PresidioGo/compare/v0.5.0...HEAD
+[1.0.0]: https://github.com/YoLaub/PresidioGo/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/YoLaub/PresidioGo/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/YoLaub/PresidioGo/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/YoLaub/PresidioGo/compare/v0.3.2...v0.4.0

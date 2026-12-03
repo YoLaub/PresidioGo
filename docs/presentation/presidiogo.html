@@ -99,7 +99,7 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
     "CREDIT_CARD": anonymizer.Mask('*', 15, false),
     "DEFAULT":     anonymizer.Replace("&lt;PII&gt;"),
 })</pre>
-  <p class="note"><code>go get github.com/YoLaub/PresidioGo</code> — Go 1.26+. Status: v0.5 preview.</p>
+  <p class="note"><code>go get github.com/YoLaub/PresidioGo</code> — Go 1.26+. Status: v1.0, stable API.</p>
 </section>
 
 <section class="page">
@@ -209,7 +209,7 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
   <div class="box">
     <h3 style="margin-top:0">Known limits</h3>
     <ul>
-      <li>v0.x: the API may still change.</li>
+      <li>v1: the public API is frozen; a breaking change would need a v2 module.</li>
       <li>Countries: generic, US, UK (NHS), France, Germany, Spain and Italy. Other Presidio countries are not ported yet.</li>
       <li>Phone: POSSIBLE and VALID leniencies only. Searching 8 regions costs memory; restrict regions to cut it ~8×.</li>
       <li>Context boost: Presidio's window and stop words, on words as written instead of spaCy lemmas.</li>
