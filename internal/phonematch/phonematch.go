@@ -290,7 +290,7 @@ func verify(leniency Leniency, num *phonenumbers.PhoneNumber, candidate string) 
 	if leniency == Possible {
 		return phonenumbers.IsPossibleNumber(num)
 	}
-	return phonenumbers.IsValidNumber(num) &&
+	return isValidNumber(num) &&
 		phonenumbers.ContainsOnlyValidXChars(num, candidate) &&
 		phonenumbers.IsNationalPrefixPresentIfRequired(num)
 }
