@@ -64,17 +64,38 @@ func TestEnhance_PasDeBoostSansMot(t *testing.T) {
 func TestEnhance_MotTropLoinHorsFenetre(t *testing.T) {
 	// « téléphone » est à plus de 5 mots de l'entité : hors fenêtre (préfixe 5).
 	rec := recWithContext(t, 0.5, "téléphone")
-	text := "téléphone un deux trois quatre cinq six 0601020304"
+	text := "téléphone alpha bravo charlie delta echo 0601020304"
 	out := contextaware.New().Enhance(text, analyze(t, rec, text), []recognizer.Recognizer{rec})
 	if len(out) != 1 || !almost(out[0].Score, 0.5) {
 		t.Fatalf("mot hors fenêtre : aucun boost attendu, obtenu %+v", out)
 	}
 }
 
+func TestEnhance_StopWordsNotCounted(t *testing.T) {
+	// Like Presidio, spaCy's French stop words ("un" ... "six") are skipped:
+	// "téléphone" is the first word of the window.
+	rec := recWithContext(t, 0.5, "téléphone")
+	text := "téléphone un deux trois quatre cinq six 0601020304"
+	out := contextaware.New().Enhance(text, analyze(t, rec, text), []recognizer.Recognizer{rec})
+	if len(out) != 1 || !almost(out[0].Score, 0.85) {
+		t.Fatalf("stop words must not fill the window, got %+v", out)
+	}
+}
+
+func TestEnhance_MultiWordContextNeverMatches(t *testing.T) {
+	// Presidio compares context words one token at a time.
+	rec := recWithContext(t, 0.5, "numéro portable")
+	text := "numéro portable 0601020304"
+	out := contextaware.New().Enhance(text, analyze(t, rec, text), []recognizer.Recognizer{rec})
+	if len(out) != 1 || !almost(out[0].Score, 0.5) {
+		t.Fatalf("multi-word context word must not match, got %+v", out)
+	}
+}
+
 func TestEnhance_ScoreMinimumAvecContexte(t *testing.T) {
 	// 0.01 + 0.35 = 0.36 < 0.4 : remonté au minimum (fork : min_score_with_context_similarity).
-	rec := recWithContext(t, 0.01, "tel")
-	text := "tel 0601020304"
+	rec := recWithContext(t, 0.01, "mobile")
+	text := "mobile 0601020304"
 	out := contextaware.New().Enhance(text, analyze(t, rec, text), []recognizer.Recognizer{rec})
 	if len(out) != 1 || !almost(out[0].Score, 0.4) {
 		t.Fatalf("attendu 0.4, obtenu %+v", out)
@@ -82,8 +103,8 @@ func TestEnhance_ScoreMinimumAvecContexte(t *testing.T) {
 }
 
 func TestEnhance_PlafonneAMaxScore(t *testing.T) {
-	rec := recWithContext(t, 0.9, "tel")
-	text := "tel 0601020304"
+	rec := recWithContext(t, 0.9, "mobile")
+	text := "mobile 0601020304"
 	out := contextaware.New().Enhance(text, analyze(t, rec, text), []recognizer.Recognizer{rec})
 	if len(out) != 1 || !almost(out[0].Score, pii.MaxScore) {
 		t.Fatalf("attendu plafond %v, obtenu %+v", pii.MaxScore, out)

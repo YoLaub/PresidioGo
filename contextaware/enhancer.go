@@ -6,7 +6,6 @@ package contextaware
 
 import (
 	"strings"
-	"unicode"
 
 	"github.com/YoLaub/PresidioGo/pii"
 	"github.com/YoLaub/PresidioGo/recognizer"
@@ -20,7 +19,8 @@ type ContextAware interface {
 
 // Enhancer applique le boost contextuel. Valeurs par défaut du fork :
 // facteur 0.35, score minimum avec contexte 0.4, fenêtre de 5 mots avant
-// l'entité et 0 après.
+// l'entité et 0 après. Les mots vides de spaCy (langue du recognizer) ne
+// comptent pas dans la fenêtre, comme dans Presidio.
 type Enhancer struct {
 	similarityFactor    float64
 	minScoreWithContext float64
@@ -59,26 +59,36 @@ func New(opts ...Option) *Enhancer {
 // recognizer d'origine est retrouvé via Explanation.Recognizer ; sans mots
 // de contexte déclarés, le résultat est inchangé.
 func (e *Enhancer) Enhance(text string, results []pii.Result, recognizers []recognizer.Recognizer) []pii.Result {
-	words := make(map[string][]string, len(recognizers))
+	type ctxInfo struct {
+		words    []string
+		language string
+	}
+	infos := make(map[string]ctxInfo, len(recognizers))
 	for _, rec := range recognizers {
 		if ca, ok := rec.(ContextAware); ok {
-			words[rec.Name()] = ca.ContextWords()
+			infos[rec.Name()] = ctxInfo{ca.ContextWords(), rec.Language()}
 		}
 	}
 
 	runes := []rune(text)
+	tokens := map[string][]token{} // per language, built on first use
 	out := make([]pii.Result, len(results))
 	for i, r := range results {
 		out[i] = r
 		if r.Explanation == nil {
 			continue
 		}
-		ctxWords := words[r.Explanation.Recognizer]
-		if len(ctxWords) == 0 {
+		info := infos[r.Explanation.Recognizer]
+		if len(info.words) == 0 {
 			continue
 		}
-		window := e.window(runes, r.Start, r.End)
-		if !containsAny(window, ctxWords) {
+		toks, ok := tokens[info.language]
+		if !ok {
+			toks = tokenize(runes, info.language)
+			tokens[info.language] = toks
+		}
+		window := e.window(runes, toks, info.language, r.Start)
+		if !containsAny(window, info.words) {
 			continue
 		}
 		boosted := r.Score + e.similarityFactor
@@ -92,72 +102,49 @@ func (e *Enhancer) Enhance(text string, results []pii.Result, recognizers []reco
 	return out
 }
 
-// window retourne, en minuscules, les prefixCount mots avant l'entité et les
-// suffixCount mots après (offsets en runes). Le balayage est borné au
-// voisinage de l'entité — jamais tout le préfixe du texte.
-func (e *Enhancer) window(runes []rune, start, end int) string {
-	before := wordsBackward(runes, min(max(start, 0), len(runes)), e.prefixCount)
-	after := wordsForward(runes, min(max(end, 0), len(runes)), e.suffixCount)
-	return strings.ToLower(strings.Join(append(before, after...), " "))
-}
-
-func isWordRune(r rune) bool {
-	return unicode.IsLetter(r) || unicode.IsDigit(r)
-}
-
-// wordsBackward collecte jusqu'à n mots en remontant depuis from (exclu),
-// dans l'ordre du texte.
-func wordsBackward(runes []rune, from, n int) []string {
-	if n <= 0 {
-		return nil
-	}
-	words := make([]string, 0, n)
-	i := from - 1
-	for i >= 0 && len(words) < n {
-		for i >= 0 && !isWordRune(runes[i]) {
-			i--
-		}
-		if i < 0 {
+// window returns, lowercased, the context words around the entity starting
+// at rune offset start, like Presidio's LemmaContextAwareEnhancer: from the
+// entity's first token, walk back (then forward) and keep prefixCount+1
+// (suffixCount+1) keywords, skipping stop words. The entity's own token is
+// included, for a context word glued to it.
+func (e *Enhancer) window(runes []rune, toks []token, lang string, start int) []string {
+	idx := -1
+	for i, t := range toks {
+		if start < t.end {
+			idx = i
 			break
 		}
-		end := i + 1
-		for i >= 0 && isWordRune(runes[i]) {
-			i--
-		}
-		words = append(words, string(runes[i+1:end]))
 	}
-	for l, r := 0, len(words)-1; l < r; l, r = l+1, r-1 {
-		words[l], words[r] = words[r], words[l]
-	}
-	return words
-}
-
-// wordsForward collecte jusqu'à n mots à partir de from (inclus).
-func wordsForward(runes []rune, from, n int) []string {
-	if n <= 0 {
+	if idx < 0 {
 		return nil
 	}
-	words := make([]string, 0, n)
-	i := from
-	for i < len(runes) && len(words) < n {
-		for i < len(runes) && !isWordRune(runes[i]) {
-			i++
-		}
-		start := i
-		for i < len(runes) && isWordRune(runes[i]) {
-			i++
-		}
-		if i > start {
-			words = append(words, string(runes[start:i]))
+	var words []string
+	collect := func(n, step int) {
+		for i := idx; i >= 0 && i < len(toks) && n > 0; i += step {
+			w := string(runes[toks[i].start:toks[i].end])
+			if isKeyword(w, lang) {
+				words = append(words, strings.ToLower(w))
+				n--
+			}
 		}
 	}
+	collect(e.prefixCount+1, -1)
+	collect(e.suffixCount+1, +1)
 	return words
 }
 
-func containsAny(window string, words []string) bool {
+// containsAny reports whether a context word is a substring of one of the
+// window's words (Presidio's "substring" mode, one word at a time).
+func containsAny(window, words []string) bool {
 	for _, w := range words {
-		if w != "" && strings.Contains(window, strings.ToLower(w)) {
-			return true
+		if w == "" {
+			continue
+		}
+		lw := strings.ToLower(w)
+		for _, k := range window {
+			if strings.Contains(k, lw) {
+				return true
+			}
 		}
 	}
 	return false

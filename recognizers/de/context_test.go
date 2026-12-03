@@ -21,10 +21,7 @@ import (
 // recognizers): the test fails if one starts to agree, so the list stays true.
 func TestGermany_ContextAgreesWithPresidio(t *testing.T) {
 	known := map[string]string{
-		"Die Steuernummern sind 133/8150/8159 und 21/815/08150.":                                            "stop words are not counted in Presidio's 5-word window",
-		"Ein langer Satz mit vielen Wörtern vor der Zahl Postleitzahl eins zwei drei vier fünf sechs 10115": "stop words are not counted in Presidio's 5-word window",
-		"USt-IdNr. DE136912011 und falsch DE136912012":                                                      "spaCy keeps USt-IdNr as one token; Go splits on the hyphen",
-		"Lieferadresse: Gartenweg 3, 22085 Hamburg":                                                         "spaCy lemmatizes Lieferadresse to lieferadres, so Presidio misses 'adresse'",
+		"Lieferadresse: Gartenweg 3, 22085 Hamburg": "spaCy lemmatizes Lieferadresse to lieferadres, so Presidio misses 'adresse'",
 	}
 	f, err := os.Open("testdata/de_context_truth.jsonl")
 	if err != nil {
