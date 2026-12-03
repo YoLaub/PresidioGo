@@ -1,6 +1,6 @@
-// Package anonymizer remplace les entités PII détectées par le résultat
-// d'opérateurs (replace, mask, hash, encrypt…), avec résolution des
-// chevauchements entre entités.
+// Package anonymizer replaces detected PII entities with the output of
+// operators (replace, mask, hash, encrypt...), resolving overlaps between
+// entities.
 package anonymizer
 
 import (
@@ -14,7 +14,7 @@ import (
 	"fmt"
 )
 
-// Operator transforme la valeur d'une entité détectée.
+// Operator transforms the value of a detected entity.
 type Operator interface {
 	Name() string
 	Operate(value string) (string, error)
@@ -28,28 +28,28 @@ type funcOperator struct {
 func (o funcOperator) Name() string                         { return o.name }
 func (o funcOperator) Operate(value string) (string, error) { return o.fn(value) }
 
-// Replace remplace l'entité par une valeur fixe.
+// Replace replaces the entity with a fixed value.
 func Replace(newValue string) Operator {
 	return funcOperator{"replace", func(string) (string, error) { return newValue, nil }}
 }
 
-// Redact supprime l'entité du texte.
+// Redact removes the entity from the text.
 func Redact() Operator {
 	return funcOperator{"redact", func(string) (string, error) { return "", nil }}
 }
 
-// Keep laisse l'entité intacte (mais la trace dans les items).
+// Keep leaves the entity as it is (but records it in the items).
 func Keep() Operator {
 	return funcOperator{"keep", func(v string) (string, error) { return v, nil }}
 }
 
-// Custom applique une fonction fournie par l'appelant.
+// Custom applies a function provided by the caller.
 func Custom(name string, fn func(string) (string, error)) Operator {
 	return funcOperator{name, fn}
 }
 
-// Mask masque charsToMask caractères (runes) avec maskChar, depuis le début
-// ou depuis la fin. Si charsToMask dépasse la longueur, tout est masqué.
+// Mask hides charsToMask characters (runes) with maskChar, from the start
+// or from the end. If charsToMask exceeds the length, everything is masked.
 func Mask(maskChar rune, charsToMask int, fromEnd bool) Operator {
 	return funcOperator{"mask", func(v string) (string, error) {
 		runes := []rune(v)
@@ -113,8 +113,8 @@ func newGCM(key []byte) (cipher.AEAD, error) {
 	return cipher.NewGCM(block)
 }
 
-// Encrypt chiffre l'entité en AES-GCM ; sortie base64(nonce||ciphertext).
-// Réversible via Decrypt avec la même clé.
+// Encrypt encrypts the entity with AES-GCM; output base64(nonce||ciphertext).
+// Reversible with Decrypt and the same key.
 func Encrypt(key []byte) (Operator, error) {
 	gcm, err := newGCM(key)
 	if err != nil {

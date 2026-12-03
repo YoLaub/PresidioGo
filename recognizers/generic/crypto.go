@@ -17,8 +17,8 @@ var cryptoPattern = pii.Pattern{
 	Score: 0.5,
 }
 
-// NewCrypto détecte les adresses Bitcoin (CRYPTO) : P2PKH/P2SH validées par
-// base58check (double SHA-256), bech32/bech32m validées par polymod.
+// NewCrypto detects Bitcoin addresses (CRYPTO): P2PKH/P2SH validated by
+// base58check (double SHA-256), bech32/bech32m validated by polymod.
 func NewCrypto(language string) *recognizer.PatternRecognizer {
 	return mustPattern("CryptoRecognizer", "CRYPTO", language,
 		[]pii.Pattern{cryptoPattern},
@@ -37,8 +37,8 @@ func NewCrypto(language string) *recognizer.PatternRecognizer {
 
 const base58Alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
-// base58CheckVerify décode l'adresse en base58 et vérifie que les 4 derniers
-// octets égalent le double SHA-256 du reste.
+// base58CheckVerify decodes the address from base58 and checks that the
+// last 4 bytes equal the double SHA-256 of the rest.
 func base58CheckVerify(addr string) bool {
 	n := new(big.Int)
 	radix := big.NewInt(58)
@@ -51,7 +51,7 @@ func base58CheckVerify(addr string) bool {
 		n.Add(n, big.NewInt(int64(idx)))
 	}
 	decoded := n.Bytes()
-	// Chaque '1' de tête encode un octet nul.
+	// Each leading '1' encodes a zero byte.
 	for i := 0; i < len(addr) && addr[i] == '1'; i++ {
 		decoded = append([]byte{0}, decoded...)
 	}
@@ -66,11 +66,11 @@ func base58CheckVerify(addr string) bool {
 
 const bech32Charset = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 
-// bech32Verify vérifie la somme de contrôle bech32 (BIP-173) ou bech32m
-// (BIP-350) d'une adresse.
+// bech32Verify checks the bech32 (BIP-173) or bech32m (BIP-350) checksum
+// of an address.
 func bech32Verify(addr string) bool {
 	if strings.ToLower(addr) != addr && strings.ToUpper(addr) != addr {
-		return false // casse mélangée interdite
+		return false // mixed case is not allowed
 	}
 	addr = strings.ToLower(addr)
 	sep := strings.LastIndexByte(addr, '1')

@@ -1,7 +1,7 @@
-// Package us fournit les recognizers PII des États-Unis, portés de
-// predefined_recognizers/country_specific/us du fork Presidio :
-// SSN, ITIN, passeport, permis de conduire, compte bancaire, routing ABA,
-// NPI, MBI Medicare, licence médicale DEA.
+// Package us provides the United States PII recognizers, ported from
+// Presidio's predefined_recognizers/country_specific/us: SSN, ITIN,
+// passport, driver license, bank account, ABA routing, NPI, Medicare MBI,
+// DEA medical license.
 //
 // Every pattern carries (?i): Presidio's AnalyzerEngine passes IGNORECASE to
 // all pattern recognizers, so [A-Z] also matches lowercase letters.
@@ -16,7 +16,7 @@ import (
 	"github.com/YoLaub/PresidioGo/recognizer"
 )
 
-// All retourne les recognizers US pour la langue donnée.
+// All returns the US recognizers for the given language.
 func All(language string) []recognizer.Recognizer {
 	return []recognizer.Recognizer{
 		NewSSN(language),
@@ -43,7 +43,7 @@ func sanitize(s string) string {
 	return strings.NewReplacer("-", "", " ", "").Replace(s)
 }
 
-// NewSSN détecte les numéros de sécurité sociale US (US_SSN).
+// NewSSN detects US social security numbers (US_SSN).
 func NewSSN(language string) *recognizer.PatternRecognizer {
 	return must("UsSsnRecognizer", "US_SSN", language, []pii.Pattern{
 		{Name: "SSN1 (very weak)", Regex: regexp.MustCompile(`(?i)\b([0-9]{5})-([0-9]{4})\b`), Score: 0.05},
@@ -56,9 +56,9 @@ func NewSSN(language string) *recognizer.PatternRecognizer {
 		recognizer.WithValidate(ssnValidate))
 }
 
-// ssnValidate porte l'invalidate_result du fork : rejet des délimiteurs
-// mélangés, chiffres tous identiques, groupes à zéros, zones 000/666 et
-// SSN canoniques publiés. Sinon neutre (score du pattern conservé).
+// ssnValidate ports Presidio's invalidate_result: mixed delimiters, all
+// identical digits, zero groups, areas 000/666 and published canonical SSNs
+// are rejected. Otherwise Neutral (the pattern score is kept).
 func ssnValidate(match string) recognizer.Verdict {
 	reject := false
 	delims := map[rune]bool{}
@@ -73,15 +73,15 @@ func ssnValidate(match string) recognizer.Verdict {
 	}
 	d := string(digits)
 	switch {
-	case len(delims) > 1: // délimiteurs mélangés
+	case len(delims) > 1: // mixed delimiters
 		reject = true
 	case len(d) > 0 && strings.Count(d, d[:1]) == len(d): // tous identiques
 		reject = true
-	case len(d) == 9 && (d[3:5] == "00" || d[5:] == "0000"): // groupes à zéros
+	case len(d) == 9 && (d[3:5] == "00" || d[5:] == "0000"): // zero groups
 		reject = true
-	case len(d) >= 3 && (d[:3] == "000" || d[:3] == "666"): // zone jamais émise
+	case len(d) >= 3 && (d[:3] == "000" || d[:3] == "666"): // area never issued
 		reject = true
-	case d == "123456789" || d == "987654320" || d == "078051120": // exemples publiés
+	case d == "123456789" || d == "987654320" || d == "078051120": // published examples
 		reject = true
 	}
 	if reject {
@@ -90,7 +90,7 @@ func ssnValidate(match string) recognizer.Verdict {
 	return recognizer.Neutral
 }
 
-// NewITIN détecte les Individual Taxpayer Identification Numbers (US_ITIN).
+// NewITIN detects Individual Taxpayer Identification Numbers (US_ITIN).
 func NewITIN(language string) *recognizer.PatternRecognizer {
 	return must("UsItinRecognizer", "US_ITIN", language, []pii.Pattern{
 		{Name: "Itin (very weak)", Regex: regexp.MustCompile(`(?i)\b9\d{2}[- ](5\d|6[0-5]|7\d|8[0-8]|9([0-2]|[4-9]))\d{4}\b|\b9\d{2}(5\d|6[0-5]|7\d|8[0-8]|9([0-2]|[4-9]))[- ]\d{4}\b`), Score: 0.05},
@@ -99,7 +99,7 @@ func NewITIN(language string) *recognizer.PatternRecognizer {
 	}, recognizer.WithContextWords("individual", "taxpayer", "itin", "tax", "payer", "taxid", "tin"))
 }
 
-// NewPassport détecte les numéros de passeport US (US_PASSPORT).
+// NewPassport detects US passport numbers (US_PASSPORT).
 func NewPassport(language string) *recognizer.PatternRecognizer {
 	return must("UsPassportRecognizer", "US_PASSPORT", language, []pii.Pattern{
 		{Name: "Passport (very weak)", Regex: regexp.MustCompile(`(?i)(\b[0-9]{9}\b)`), Score: 0.05},
@@ -107,9 +107,9 @@ func NewPassport(language string) *recognizer.PatternRecognizer {
 	}, recognizer.WithContextWords("us", "united", "states", "passport", "passport#", "travel", "document"))
 }
 
-// NewDriverLicense détecte les permis de conduire US (US_DRIVER_LICENSE).
-// La première alternative contient « A-Z] » sans crochet ouvrant : bug
-// présent dans le fork, conservé tel quel pour l'iso-comportement.
+// NewDriverLicense detects US driver licenses (US_DRIVER_LICENSE). The
+// first alternative holds "A-Z]" with no opening bracket: a bug in
+// Presidio, kept as is to behave the same.
 func NewDriverLicense(language string) *recognizer.PatternRecognizer {
 	return must("UsLicenseRecognizer", "US_DRIVER_LICENSE", language, []pii.Pattern{
 		{Name: "Driver License - Alphanumeric (weak)", Regex: regexp.MustCompile(`(?i)\b([A-Z][0-9]{3,6}|[A-Z][0-9]{5,9}|[A-Z][0-9]{6,8}|[A-Z][0-9]{4,8}|[A-Z][0-9]{9,11}|[A-Z]{1,2}[0-9]{5,6}|H[0-9]{8}|V[0-9]{6}|X[0-9]{8}|A-Z]{2}[0-9]{2,5}|[A-Z]{2}[0-9]{3,7}|[0-9]{2}[A-Z]{3}[0-9]{5,6}|[A-Z][0-9]{13,14}|[A-Z][0-9]{18}|[A-Z][0-9]{6}R|[A-Z][0-9]{9}|[A-Z][0-9]{1,12}|[0-9]{9}[A-Z]|[A-Z]{2}[0-9]{6}[A-Z]|[0-9]{8}[A-Z]{2}|[0-9]{3}[A-Z]{2}[0-9]{4}|[A-Z][0-9][A-Z][0-9][A-Z]|[0-9]{7,8}[A-Z])\b`), Score: 0.3},
@@ -117,15 +117,15 @@ func NewDriverLicense(language string) *recognizer.PatternRecognizer {
 	}, recognizer.WithContextWords("driver", "license", "permit", "lic", "identification", "dls", "cdls", "lic#", "driving"))
 }
 
-// NewBankNumber détecte les numéros de compte bancaire US (US_BANK_NUMBER).
+// NewBankNumber detects US bank account numbers (US_BANK_NUMBER).
 func NewBankNumber(language string) *recognizer.PatternRecognizer {
 	return must("UsBankRecognizer", "US_BANK_NUMBER", language, []pii.Pattern{
 		{Name: "Bank Account (weak)", Regex: regexp.MustCompile(`(?i)\b[0-9]{8,17}\b`), Score: 0.05},
 	}, recognizer.WithContextWords("check", "account", "account#", "acct", "bank", "save", "debit"))
 }
 
-// NewABARouting détecte les ABA routing numbers (ABA_ROUTING_NUMBER),
-// validés par la somme pondérée 3-7-1.
+// NewABARouting detects ABA routing numbers (ABA_ROUTING_NUMBER), validated
+// by the 3-7-1 weighted sum.
 func NewABARouting(language string) *recognizer.PatternRecognizer {
 	return must("AbaRoutingRecognizer", "ABA_ROUTING_NUMBER", language, []pii.Pattern{
 		{Name: "ABA routing number (weak)", Regex: regexp.MustCompile(`(?i)\b[0123678]\d{8}\b`), Score: 0.05},
@@ -138,7 +138,7 @@ func NewABARouting(language string) *recognizer.PatternRecognizer {
 		}))
 }
 
-// abaChecksum vérifie la somme pondérée (3,7,1) d'un routing number à 9 chiffres.
+// abaChecksum checks the (3,7,1) weighted sum of a 9-digit routing number.
 func abaChecksum(value string) bool {
 	if len(value) != 9 {
 		return false
@@ -155,8 +155,8 @@ func abaChecksum(value string) bool {
 	return sum%10 == 0
 }
 
-// NewNPI détecte les National Provider Identifiers (US_NPI), validés par
-// Luhn avec le préfixe CMS « 80840 ».
+// NewNPI detects National Provider Identifiers (US_NPI), validated by Luhn
+// with the CMS prefix "80840".
 func NewNPI(language string) *recognizer.PatternRecognizer {
 	return must("UsNpiRecognizer", "US_NPI", language, []pii.Pattern{
 		{Name: "NPI (weak)", Regex: regexp.MustCompile(`(?i)\b[12]\d{9}\b`), Score: 0.1},
@@ -169,8 +169,8 @@ func NewNPI(language string) *recognizer.PatternRecognizer {
 		}))
 }
 
-// npiChecksum valide un NPI : rejet des corps dégénérés (chiffres tous
-// identiques, invalidate du fork) puis Luhn sur « 80840 » + NPI.
+// npiChecksum validates an NPI: degenerate bodies (all identical digits,
+// Presidio's invalidate) are rejected, then Luhn on "80840" + NPI.
 func npiChecksum(value string) bool {
 	if len(value) < 2 {
 		return false
@@ -182,10 +182,10 @@ func npiChecksum(value string) bool {
 	return checksum.Luhn("80840" + value)
 }
 
-// mbi : lettres valides CMS (sans S, L, O, I, B, Z).
+// mbi: the letters CMS allows (no S, L, O, I, B, Z).
 const mbiAlpha = "ACDEFGHJKMNPQRTUVWXY"
 
-// NewMBI détecte les Medicare Beneficiary Identifiers (US_MBI).
+// NewMBI detects Medicare Beneficiary Identifiers (US_MBI).
 func NewMBI(language string) *recognizer.PatternRecognizer {
 	num, alpha, alnum := `[0-9]`, `[`+mbiAlpha+`]`, `[0-9`+mbiAlpha+`]`
 	noDash := num + alpha + alnum + num + alpha + alnum + num + alpha + alpha + num + num
@@ -196,8 +196,8 @@ func NewMBI(language string) *recognizer.PatternRecognizer {
 	}, recognizer.WithContextWords("medicare", "mbi", "beneficiary", "cms", "medicaid", "hic", "hicn"))
 }
 
-// NewMedicalLicense détecte les numéros de certificat DEA (MEDICAL_LICENSE),
-// validés par la somme de contrôle DEA.
+// NewMedicalLicense detects DEA certificate numbers (MEDICAL_LICENSE),
+// validated by the DEA checksum.
 func NewMedicalLicense(language string) *recognizer.PatternRecognizer {
 	return must("MedicalLicenseRecognizer", "MEDICAL_LICENSE", language, []pii.Pattern{
 		{Name: "USA DEA Certificate Number (weak)", Regex: regexp.MustCompile(`(?i)[abcdefghjklmprstuxABCDEFGHJKLMPRSTUX]{1}[a-zA-Z]{1}\d{7}|[abcdefghjklmprstuxABCDEFGHJKLMPRSTUX]{1}9\d{7}`), Score: 0.4},
@@ -209,8 +209,8 @@ func NewMedicalLicense(language string) *recognizer.PatternRecognizer {
 		}))
 }
 
-// deaChecksum vérifie la somme de contrôle DEA : sur les 7 chiffres qui
-// suivent les 2 lettres, (d1+d3+d5) + 2*(d2+d4+d6) doit se terminer par d7.
+// deaChecksum checks the DEA checksum: over the 7 digits after the 2
+// letters, (d1+d3+d5) + 2*(d2+d4+d6) must end with d7.
 func deaChecksum(value string) bool {
 	if len(value) < 9 {
 		return false

@@ -1,5 +1,5 @@
-// Package recognizer définit l'interface Recognizer et l'implémentation
-// générique PatternRecognizer (regex + validation par checksum).
+// Package recognizer defines the Recognizer interface and its generic
+// implementation, PatternRecognizer (regex + checksum validation).
 package recognizer
 
 import (
@@ -9,7 +9,7 @@ import (
 	"github.com/YoLaub/PresidioGo/pii"
 )
 
-// Recognizer détecte des entités PII dans un texte.
+// Recognizer detects PII entities in a text.
 type Recognizer interface {
 	Name() string
 	SupportedEntities() []string

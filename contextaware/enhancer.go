@@ -1,7 +1,7 @@
-// Package contextaware augmente le score des entités détectées quand des
-// mots de contexte du recognizer apparaissent près de l'entité — portage du
-// LemmaContextAwareEnhancer du fork (mode « substring », sans lemmatisation
-// tant que le moteur NLP n'est pas branché).
+// Package contextaware raises the score of detected entities when context
+// words of their recognizer appear near them. It ports Presidio's
+// LemmaContextAwareEnhancer, matching words as written rather than their
+// lemmas.
 package contextaware
 
 import (
@@ -11,16 +11,16 @@ import (
 	"github.com/YoLaub/PresidioGo/recognizer"
 )
 
-// ContextAware est implémenté par les recognizers qui déclarent des mots de
-// contexte (PatternRecognizer via WithContextWords).
+// ContextAware is implemented by the recognizers that declare context
+// words (PatternRecognizer through WithContextWords).
 type ContextAware interface {
 	ContextWords() []string
 }
 
-// Enhancer applique le boost contextuel. Valeurs par défaut du fork :
-// facteur 0.35, score minimum avec contexte 0.4, fenêtre de 5 mots avant
-// l'entité et 0 après. Les mots vides de spaCy (langue du recognizer) ne
-// comptent pas dans la fenêtre, comme dans Presidio.
+// Enhancer applies the context boost. Presidio's defaults: factor 0.35,
+// minimum score with context 0.4, window of 5 words before the entity and
+// 0 after. spaCy's stop words (in the recognizer's language) do not count
+// in the window, as in Presidio.
 type Enhancer struct {
 	similarityFactor    float64
 	minScoreWithContext float64
@@ -31,17 +31,17 @@ type Enhancer struct {
 // Option configure l'Enhancer.
 type Option func(*Enhancer)
 
-// WithSimilarityFactor change le boost appliqué (défaut 0.35).
+// WithSimilarityFactor changes the boost applied (default 0.35).
 func WithSimilarityFactor(f float64) Option {
 	return func(e *Enhancer) { e.similarityFactor = f }
 }
 
-// WithWindow change la fenêtre de recherche en mots (défaut 5 avant, 0 après).
+// WithWindow changes the search window, in words (default 5 before, 0 after).
 func WithWindow(before, after int) Option {
 	return func(e *Enhancer) { e.prefixCount = before; e.suffixCount = after }
 }
 
-// New crée un Enhancer avec les valeurs par défaut du fork.
+// New creates an Enhancer with Presidio's defaults.
 func New(opts ...Option) *Enhancer {
 	e := &Enhancer{
 		similarityFactor:    0.35,
@@ -55,9 +55,9 @@ func New(opts ...Option) *Enhancer {
 	return e
 }
 
-// Enhance retourne les résultats avec score éventuellement augmenté. Le
-// recognizer d'origine est retrouvé via Explanation.Recognizer ; sans mots
-// de contexte déclarés, le résultat est inchangé.
+// Enhance returns the results, with their score raised where context is
+// found. The source recognizer is found through Explanation.Recognizer; a
+// result whose recognizer declares no context words is left unchanged.
 func (e *Enhancer) Enhance(text string, results []pii.Result, recognizers []recognizer.Recognizer) []pii.Result {
 	type ctxInfo struct {
 		words    []string

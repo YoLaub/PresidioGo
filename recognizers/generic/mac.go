@@ -7,9 +7,9 @@ import (
 	"github.com/YoLaub/PresidioGo/recognizer"
 )
 
-// Le pattern Python utilise une backreference \1 pour interdire les
-// séparateurs mélangés (non supporté par RE2) : scindé en deux patterns,
-// un par séparateur, qui préservent la même sémantique.
+// Presidio's pattern uses a backreference \1 to forbid mixed separators
+// (not supported by RE2): it is split into two patterns, one per
+// separator, which keep the same meaning.
 var macPatterns = []pii.Pattern{
 	{
 		Name:  "MAC_COLON",
@@ -28,7 +28,7 @@ var macPatterns = []pii.Pattern{
 	},
 }
 
-// NewMAC détecte les adresses MAC (MAC_ADDRESS).
+// NewMAC detects MAC addresses (MAC_ADDRESS).
 func NewMAC(language string) *recognizer.PatternRecognizer {
 	return mustPattern("MacRecognizer", "MAC_ADDRESS", language, macPatterns,
 		recognizer.WithContextWords("mac", "mac address", "hardware address", "physical address", "ethernet"))

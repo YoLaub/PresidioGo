@@ -1,7 +1,7 @@
-// Package ner expose les entités nommées du moteur NLP (nlp.Artifacts)
-// comme résultats PII — équivalent des ner recognizers du fork. Il ne fait
-// aucune inférence lui-même : il lit ce que le moteur (ONNX ou autre) a
-// produit, et mappe les labels CoNLL vers les entités Presidio.
+// Package ner turns the named entities of the NLP engine (nlp.Artifacts)
+// into PII results, like Presidio's NER recognizers. It runs no inference
+// itself: it reads what the engine (ONNX or other) produced, and maps the
+// CoNLL labels to Presidio entities.
 package ner
 
 import (
@@ -25,14 +25,14 @@ var defaultMapping = map[string]string{
 	"MISC": "NRP",
 }
 
-// Recognizer lit les NerEntities des artifacts NLP.
+// Recognizer reads the NerEntities of the NLP artifacts.
 type Recognizer struct {
 	language string
 	mapping  map[string]string
 	entities []string
 }
 
-// New crée le recognizer NER pour une langue, avec le mapping par défaut.
+// New creates the NER recognizer for a language, with the default mapping.
 func New(language string) *Recognizer {
 	return NewWithMapping(language, defaultMapping)
 }
@@ -44,17 +44,17 @@ func NewWithMapping(language string, mapping map[string]string) *Recognizer {
 	return &Recognizer{language: language, mapping: maps.Clone(mapping), entities: slices.Compact(entities)}
 }
 
-// Name retourne le nom du recognizer.
+// Name returns the recognizer's name.
 func (r *Recognizer) Name() string { return "NerRecognizer" }
 
-// SupportedEntities retourne les entités du mapping.
+// SupportedEntities returns the entities of the mapping.
 func (r *Recognizer) SupportedEntities() []string { return r.entities }
 
-// Language retourne la langue supportée.
+// Language returns the supported language.
 func (r *Recognizer) Language() string { return r.language }
 
-// Analyze convertit les entités NER des artifacts en résultats PII.
-// Les labels absents du mapping sont ignorés.
+// Analyze turns the NER entities of the artifacts into PII results.
+// Labels missing from the mapping are ignored.
 func (r *Recognizer) Analyze(_ context.Context, _ string, artifacts *nlp.Artifacts) ([]pii.Result, error) {
 	if artifacts == nil {
 		return nil, nil

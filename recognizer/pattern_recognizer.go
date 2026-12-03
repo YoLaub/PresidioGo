@@ -9,8 +9,8 @@ import (
 	"github.com/YoLaub/PresidioGo/pii"
 )
 
-// PatternRecognizer détecte une entité via une liste de patterns regex,
-// avec validation optionnelle du match (checksum).
+// PatternRecognizer detects one entity with a list of regex patterns and an
+// optional validation of each match (a checksum).
 type PatternRecognizer struct {
 	name         string
 	entity       string
@@ -22,16 +22,16 @@ type PatternRecognizer struct {
 	notAfter     string
 }
 
-// Option configure un PatternRecognizer.
+// Option configures a PatternRecognizer.
 type Option func(*PatternRecognizer)
 
-// WithValidate installe la fonction de validation des matches.
+// WithValidate sets the function that validates each match.
 func WithValidate(f ValidateFunc) Option {
 	return func(r *PatternRecognizer) { r.validate = f }
 }
 
-// WithContextWords déclare les mots de contexte qui augmentent la confiance
-// quand ils apparaissent près de l'entité (exploités par contextaware).
+// WithContextWords declares the context words that raise the confidence
+// when they appear near the entity (used by contextaware).
 func WithContextWords(words ...string) Option {
 	return func(r *PatternRecognizer) { r.contextWords = words }
 }
@@ -43,7 +43,7 @@ func WithNotPrecededBy(chars string) Option {
 	return func(r *PatternRecognizer) { r.notAfter = chars }
 }
 
-// NewPattern construit un PatternRecognizer. Au moins un pattern est requis.
+// NewPattern builds a PatternRecognizer. At least one pattern is required.
 func NewPattern(name, entity, language string, patterns []pii.Pattern, opts ...Option) (*PatternRecognizer, error) {
 	if len(patterns) == 0 {
 		return nil, errors.New("recognizer: au moins un pattern est requis")
@@ -64,21 +64,21 @@ func NewPattern(name, entity, language string, patterns []pii.Pattern, opts ...O
 	return r, nil
 }
 
-// Name retourne le nom du recognizer.
+// Name returns the recognizer's name.
 func (r *PatternRecognizer) Name() string { return r.name }
 
-// SupportedEntities retourne l'entité détectée par ce recognizer.
+// SupportedEntities returns the entity this recognizer detects.
 func (r *PatternRecognizer) SupportedEntities() []string { return []string{r.entity} }
 
-// Language retourne la langue supportée.
+// Language returns the supported language.
 func (r *PatternRecognizer) Language() string { return r.language }
 
-// ContextWords retourne les mots de contexte déclarés (vide si aucun).
+// ContextWords returns the declared context words (empty if none).
 func (r *PatternRecognizer) ContextWords() []string { return r.contextWords }
 
-// Analyze applique chaque pattern au texte et retourne les entités détectées,
-// avec des offsets exprimés en runes. La conversion bytes→runes se fait en
-// une seule passe sur le texte, quel que soit le nombre de matches.
+// Analyze runs each pattern on the text and returns the detected entities,
+// with offsets in runes. Bytes are converted to runes in a single pass over
+// the text, whatever the number of matches.
 func (r *PatternRecognizer) Analyze(_ context.Context, text string, _ *nlp.Artifacts) ([]pii.Result, error) {
 	if text == "" {
 		return nil, nil
@@ -134,8 +134,8 @@ func (r *PatternRecognizer) Analyze(_ context.Context, text string, _ *nlp.Artif
 	return results, nil
 }
 
-// runeOffsets convertit des offsets en bytes (frontières de runes, ce que
-// garantit le moteur regex) en offsets en runes, en une passe sur le texte.
+// runeOffsets converts byte offsets (on rune boundaries, as the regex engine
+// guarantees) into rune offsets, in one pass over the text.
 func runeOffsets(text string, offsets []int) map[int]int {
 	sorted := make([]int, len(offsets))
 	copy(sorted, offsets)
@@ -153,7 +153,7 @@ func runeOffsets(text string, offsets []int) map[int]int {
 		}
 		runeCount++
 	}
-	for j < len(sorted) { // offsets en fin de texte (== len(text))
+	for j < len(sorted) { // offsets at the end of the text (== len(text))
 		out[sorted[j]] = runeCount
 		j++
 	}

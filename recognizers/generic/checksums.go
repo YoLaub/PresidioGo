@@ -1,8 +1,8 @@
 package generic
 
-// ibanMod97 vérifie la somme de contrôle ISO 7064 mod 97-10 d'un IBAN
-// (sans espaces) : les 4 premiers caractères passent à la fin, les lettres
-// valent 10..35, et le reste modulo 97 doit être 1.
+// ibanMod97 checks the ISO 7064 mod 97-10 checksum of an IBAN (no spaces):
+// the first 4 characters move to the end, letters count as 10..35, and the
+// remainder modulo 97 must be 1.
 func ibanMod97(iban string) bool {
 	if len(iban) < 5 {
 		return false
