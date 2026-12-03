@@ -16,8 +16,8 @@ func tokenTexts(text, lang string) []string {
 }
 
 // Expected tokens were printed by spaCy (en_core_web_lg, de_core_news_sm,
-// fr_core_news_sm) in presidio-analyzer 2.2.366; punctuation-only tokens are
-// left out because they never count as context words.
+// fr_core_news_sm, es_core_news_sm, it_core_news_sm) in presidio-analyzer
+// 2.2.366; punctuation-only tokens are left out because they never count as context words.
 func TestTokenize_LikeSpacy(t *testing.T) {
 	cases := []struct {
 		lang, text string
@@ -41,6 +41,10 @@ func TestTokenize_LikeSpacy(t *testing.T) {
 			[]string{"c'", "est", "l'", "identifiant", "ok", "ko", "12/31/2020"}},
 		{"en", "ssn's it's U.S. SSN 078-05-1120",
 			[]string{"ssn", "'s", "it", "'s", "U.S.", "SSN", "078", "05", "1120"}},
+		{"it", "abc/def 12-34 ab-12 12-ab IdNr.DE136 a.b@example.org tel:0612 IBAN:FR76",
+			[]string{"abc", "def", "12", "34", "ab-12", "12-ab", "IdNr", "DE136", "a.b@example.org", "tel:0612", "IBAN", "FR76"}},
+		{"it", "Mio credit-card, ok-Ko dell'Artagnan l'85 all'1 c’è 12/31/2020 Partita-IVA P.IVA ab12-cd",
+			[]string{"Mio", "credit", "card", "ok-Ko", "dell'", "Artagnan", "l'", "85", "all'", "1", "c’", "è", "12/31/2020", "Partita-IVA", "P.IVA", "ab12-cd"}},
 		{"de", "ssn's Rufnummer +49 30 1234567",
 			[]string{"ssn's", "Rufnummer", "49", "30", "1234567"}},
 	}
@@ -69,6 +73,8 @@ func TestIsKeyword(t *testing.T) {
 		{"fr", "numéro", true},
 		{"es", "del", false},
 		{"es", "dni", true},
+		{"it", "dell'", false},
+		{"it", "passaporto", true},
 		{"xx", "the", true}, // no list: nothing is a stop word
 	}
 	for _, tc := range cases {
