@@ -209,7 +209,7 @@ out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operat
       <li>v0.x: the API may still change.</li>
       <li>Countries: generic, US, UK (NHS), France and Germany. Other Presidio countries are not ported yet.</li>
       <li>Phone: POSSIBLE and VALID leniencies only. Searching 8 regions costs memory; restrict regions to cut it ~8×.</li>
-      <li>Context boost: Presidio's settings, on words as written instead of spaCy lemmas.</li>
+      <li>Context boost: Presidio's window and stop words, on words as written instead of spaCy lemmas.</li>
     </ul>
   </div>
 

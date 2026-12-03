@@ -10,7 +10,7 @@ files:
   - scripts/gen_de_truth.py, scripts/gen_de_context_truth.py
 tests:
   - recognizers/de/de_test.go: 46/46 texts vs Presidio's recognizers (types, spans, scores)
-  - recognizers/de/context_test.go: 27/31 vs AnalyzerEngine + de_core_news_sm, 4 pinned divergences
+  - recognizers/de/context_test.go: 27/31 vs AnalyzerEngine + de_core_news_sm, 4 pinned divergences (30/31 since context-enhancer 2026-12-03)
   - E2E unchanged: oracle 81/81, Unicode corpus 39/39; bench 125.8 ms (no cost)
 decisions:
   - "2026-12-01: truth from the recognizers themselves: the service does not serve \"de\""
