@@ -24,7 +24,7 @@ func All(language string) []recognizer.Recognizer {
 		NewPassport(language),
 		NewDriverLicense(language),
 		NewBankNumber(language),
-		NewAbaRouting(language),
+		NewABARouting(language),
 		NewNPI(language),
 		NewMBI(language),
 		NewMedicalLicense(language),
@@ -124,9 +124,9 @@ func NewBankNumber(language string) *recognizer.PatternRecognizer {
 	}, recognizer.WithContextWords("check", "account", "account#", "acct", "bank", "save", "debit"))
 }
 
-// NewAbaRouting détecte les ABA routing numbers (ABA_ROUTING_NUMBER),
+// NewABARouting détecte les ABA routing numbers (ABA_ROUTING_NUMBER),
 // validés par la somme pondérée 3-7-1.
-func NewAbaRouting(language string) *recognizer.PatternRecognizer {
+func NewABARouting(language string) *recognizer.PatternRecognizer {
 	return must("AbaRoutingRecognizer", "ABA_ROUTING_NUMBER", language, []pii.Pattern{
 		{Name: "ABA routing number (weak)", Regex: regexp.MustCompile(`(?i)\b[0123678]\d{8}\b`), Score: 0.05},
 		{Name: "ABA routing number", Regex: regexp.MustCompile(`(?i)\b[0123678]\d{3}-\d{4}-\d\b`), Score: 0.3},

@@ -21,26 +21,26 @@ var ibanSeparators = strings.NewReplacer("-", "", " ", "")
 
 var ibanContext = []string{"iban", "bank", "transaction"}
 
-// IbanRecognizer detects IBANs (IBAN_CODE) like Presidio's IbanRecognizer:
+// IBANRecognizer detects IBANs (IBAN_CODE) like Presidio's IbanRecognizer:
 // groups of four may be separated by spaces or dashes, the check digits must
 // pass ISO 7064 mod 97-10 and the country format must match. When a match
 // ends with extra characters ("DE89… 2 days"), shorter variants are tried.
-type IbanRecognizer struct{ language string }
+type IBANRecognizer struct{ language string }
 
-// NewIban returns an IBAN_CODE recognizer for the given language.
-func NewIban(language string) *IbanRecognizer { return &IbanRecognizer{language: language} }
+// NewIBAN returns an IBAN_CODE recognizer for the given language.
+func NewIBAN(language string) *IBANRecognizer { return &IBANRecognizer{language: language} }
 
 // Name returns the recognizer name.
-func (r *IbanRecognizer) Name() string { return ibanName }
+func (r *IBANRecognizer) Name() string { return ibanName }
 
 // SupportedEntities returns IBAN_CODE.
-func (r *IbanRecognizer) SupportedEntities() []string { return []string{ibanEntity} }
+func (r *IBANRecognizer) SupportedEntities() []string { return []string{ibanEntity} }
 
 // Language returns the supported language.
-func (r *IbanRecognizer) Language() string { return r.language }
+func (r *IBANRecognizer) Language() string { return r.language }
 
 // ContextWords returns Presidio's IBAN context words.
-func (r *IbanRecognizer) ContextWords() []string { return slices.Clone(ibanContext) }
+func (r *IBANRecognizer) ContextWords() []string { return slices.Clone(ibanContext) }
 
 // Analyze ports Presidio's IbanRecognizer.__analyze_patterns. Presidio's
 // pattern is
@@ -52,7 +52,7 @@ func (r *IbanRecognizer) ContextWords() []string { return slices.Clone(ibanConte
 // lookaround, so ibanMatchAt reproduces Python's backtracking order by hand.
 // For each match, the ends of groups 3, 2 then 1 are validated in turn and
 // the first one that is not rejected is kept. Offsets are in runes.
-func (r *IbanRecognizer) Analyze(_ context.Context, text string, _ *nlp.Artifacts) ([]pii.Result, error) {
+func (r *IBANRecognizer) Analyze(_ context.Context, text string, _ *nlp.Artifacts) ([]pii.Result, error) {
 	runes := []rune(text)
 	var results []pii.Result
 	for i := 0; i < len(runes); {

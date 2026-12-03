@@ -34,10 +34,10 @@ func All(language string) []recognizer.Recognizer {
 		NewHealthInsurance(language),
 		NewKfz(language),
 		NewHandelsregister(language),
-		NewPlz(language),
-		NewLanr(language),
-		NewBsnr(language),
-		NewVatID(language),
+		NewPLZ(language),
+		NewLANR(language),
+		NewBSNR(language),
+		NewVATID(language),
 		NewFuehrerschein(language),
 	}
 }
@@ -333,9 +333,9 @@ func NewHandelsregister(language string) *recognizer.PatternRecognizer {
 			"einzelkauffrau", "handelsregisterblattnummer"))
 }
 
-// NewPlz detects postal codes (DE_PLZ) at a very low base score (0.05):
+// NewPLZ detects postal codes (DE_PLZ) at a very low base score (0.05):
 // context words are what make them actionable.
-func NewPlz(language string) *recognizer.PatternRecognizer {
+func NewPLZ(language string) *recognizer.PatternRecognizer {
 	return must("DePlzRecognizer", "DE_PLZ", language,
 		[]pii.Pattern{pat("Postleitzahl (5 digits, very low base confidence – context required)",
 			`\b(0[1-9]\d{3}|[1-9]\d{4})\b`, 0.05)},
@@ -350,8 +350,8 @@ func NewPlz(language string) *recognizer.PatternRecognizer {
 			"hausnummer", "postfach", "bundesland", "gemeinde", "stadt", "dorf"))
 }
 
-// NewLanr detects the Lebenslange Arztnummer (DE_LANR), KBV check digit.
-func NewLanr(language string) *recognizer.PatternRecognizer {
+// NewLANR detects the Lebenslange Arztnummer (DE_LANR), KBV check digit.
+func NewLANR(language string) *recognizer.PatternRecognizer {
 	return must("DeLanrRecognizer", "DE_LANR", language,
 		[]pii.Pattern{pat("Lebenslange Arztnummer LANR (9 digits)", `\b\d{9}\b`, 0.3)},
 		recognizer.WithValidate(func(m string) recognizer.Verdict {
@@ -372,9 +372,9 @@ func NewLanr(language string) *recognizer.PatternRecognizer {
 			"behandelnder arzt", "hausarzt", "facharzt"))
 }
 
-// NewBsnr detects the Betriebsstättennummer (DE_BSNR). It has no public
+// NewBSNR detects the Betriebsstättennummer (DE_BSNR). It has no public
 // checksum: only all-zero input is rejected, the rest keeps the 0.2 score.
-func NewBsnr(language string) *recognizer.PatternRecognizer {
+func NewBSNR(language string) *recognizer.PatternRecognizer {
 	return must("DeBsnrRecognizer", "DE_BSNR", language,
 		[]pii.Pattern{pat("Betriebsstättennummer BSNR (9 digits)", `\b\d{9}\b`, 0.2)},
 		recognizer.WithValidate(func(m string) recognizer.Verdict {
@@ -393,10 +393,10 @@ func NewBsnr(language string) *recognizer.PatternRecognizer {
 // vatStrip removes what Presidio's _NORMALIZATION_STRIP ([\s.\-]) removes.
 var vatStrip = regexp.MustCompile(`[` + pySpace + `.\-]`)
 
-// NewVatID detects the Umsatzsteuer-Identifikationsnummer (DE_VAT_ID). A
+// NewVATID detects the Umsatzsteuer-Identifikationsnummer (DE_VAT_ID). A
 // passing MOD 11,10 raises it to the maximum score; a failing one keeps the
 // pattern score (Presidio's default, non-strict mode).
-func NewVatID(language string) *recognizer.PatternRecognizer {
+func NewVATID(language string) *recognizer.PatternRecognizer {
 	return must("DeVatIdRecognizer", "DE_VAT_ID", language,
 		[]pii.Pattern{
 			pat("Umsatzsteuer-Identifikationsnummer USt-IdNr. (DE + 9 digits)", `\bDE\d{9}\b`, 0.5),

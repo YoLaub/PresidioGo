@@ -21,7 +21,7 @@ func TestIban_AgreesWithPresidioService(t *testing.T) {
 	}
 	defer func() { _ = f.Close() }()
 
-	rec := generic.NewIban("en")
+	rec := generic.NewIBAN("en")
 	sc := bufio.NewScanner(f)
 	n := 0
 	for sc.Scan() {

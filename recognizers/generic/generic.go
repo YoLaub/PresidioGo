@@ -17,7 +17,7 @@ func All(language string) []recognizer.Recognizer {
 	return []recognizer.Recognizer{
 		NewCreditCard(language),
 		NewEmail(language),
-		NewIban(language),
+		NewIBAN(language),
 		NewIP(language),
 		NewURL(language),
 		NewMAC(language),
