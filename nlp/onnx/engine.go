@@ -21,7 +21,7 @@ import (
 	ort "github.com/yalue/onnxruntime_go"
 
 	"github.com/YoLaub/PresidioGo/nlp"
-	"github.com/YoLaub/PresidioGo/nlp/bertner"
+	"github.com/YoLaub/PresidioGo/internal/nlp/bertner"
 )
 
 // windowSize est la taille de fenêtre d'inférence (tokens, hors [CLS]/[SEP]).

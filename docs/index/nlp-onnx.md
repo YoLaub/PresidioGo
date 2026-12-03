@@ -4,14 +4,14 @@ feature: nlp-onnx
 branch: feature/nlp-onnx
 status: done
 files:
-  - nlp/bertner/tokenizer.go (WordPiece pur Go, offsets runes + Aggregate BIO)
+  - internal/nlp/bertner/tokenizer.go (WordPiece pur Go, offsets runes + Aggregate BIO)
   - nlp/onnx/engine.go (nlp.Engine via onnxruntime, build tag onnx)
   - recognizers/ner/ner.go (artifacts → PII : PER→PERSON, LOC→LOCATION, ORG→ORGANIZATION, MISC→NRP)
   - nlp/nlp.go (NerEntity, Artifacts.NerEntities)
   - scripts/download-model.{ps1,sh} (Xenova/bert-base-NER quantisé + onnxruntime 1.26.0)
   - examples/ner/main.go (E2E tag onnx)
 tests:
-  - nlp/bertner/tokenizer_test.go (90.9 % — vocab embarqué, runes, BIO)
+  - internal/nlp/bertner/tokenizer_test.go (90.9 % — vocab embarqué, runes, BIO)
   - recognizers/ner/ner_test.go (95 % — mapping, artifacts nil, label inconnu)
 decisions:
   - "2026-07-17 : modèle = Xenova/bert-base-NER quantisé int8 (~110 Mo) — qualité bert-base, taille contenue"

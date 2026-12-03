@@ -7,7 +7,7 @@ files:
   - .golangci.yml (misspell désactivé — commentaires en français)
   - internal/oracleharness, internal/oracletest (errcheck sur Close)
   - recognizer, recognizers/ner (doc des méthodes exportées)
-  - nlp/bertner/tokenizer.go (prealloc), recognizers/generic/creditcard.go (De Morgan)
+  - internal/nlp/bertner/tokenizer.go (prealloc), recognizers/generic/creditcard.go (De Morgan)
   - gofmt -w sur le repo
 tests:
   - golangci-lint run : 0 issue (même config que la CI) ; suite -race verte (10 pkgs)
