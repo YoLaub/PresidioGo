@@ -139,6 +139,16 @@ func writeReport(path, url string, stats entityStats, agree, total int) error {
 	fmt.Fprintf(&b, "  spans and scores;\n")
 	fmt.Fprintf(&b, "- with context, against AnalyzerEngine + `es_core_news_sm`\n")
 	fmt.Fprintf(&b, "  (`scripts/gen_es_context_truth.py`): 16/16 agree.\n")
+	fmt.Fprintf(&b, "\n## Italy\n\n")
+	fmt.Fprintf(&b, "Presidio enables its 5 Italian recognizers for \"it\" (fiscal code, VAT code, driver\n")
+	fmt.Fprintf(&b, "license, identity card, passport); the service does not serve \"it\", so they are\n")
+	fmt.Fprintf(&b, "checked in `recognizers/it`:\n\n")
+	fmt.Fprintf(&b, "- recognizers alone (`scripts/gen_it_truth.py`): 20/20 texts give the same types,\n")
+	fmt.Fprintf(&b, "  spans and scores. Presidio's fiscal code validator raises KeyError on a Kelvin sign\n")
+	fmt.Fprintf(&b, "  or a non-ASCII digit, which aborts its analysis; PresidioGo drops that match.\n")
+	fmt.Fprintf(&b, "- with context, against AnalyzerEngine + `it_core_news_sm`\n")
+	fmt.Fprintf(&b, "  (`scripts/gen_it_context_truth.py`): 17/19 agree; the other two are plurals spaCy\n")
+	fmt.Fprintf(&b, "  lemmatizes (patenti -> patente, passaporti -> passaporto), pinned in the test.\n")
 
 	return os.WriteFile(path, []byte(b.String()), 0o644)
 }

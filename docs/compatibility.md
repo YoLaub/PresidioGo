@@ -113,3 +113,16 @@ service does not serve "es", so they are checked in `recognizers/es`:
   spans and scores;
 - with context, against AnalyzerEngine + `es_core_news_sm`
   (`scripts/gen_es_context_truth.py`): 16/16 agree.
+
+## Italy
+
+Presidio enables its 5 Italian recognizers for "it" (fiscal code, VAT code, driver
+license, identity card, passport); the service does not serve "it", so they are
+checked in `recognizers/it`:
+
+- recognizers alone (`scripts/gen_it_truth.py`): 20/20 texts give the same types,
+  spans and scores. Presidio's fiscal code validator raises KeyError on a Kelvin sign
+  or a non-ASCII digit, which aborts its analysis; PresidioGo drops that match.
+- with context, against AnalyzerEngine + `it_core_news_sm`
+  (`scripts/gen_it_context_truth.py`): 17/19 agree; the other two are plurals spaCy
+  lemmatizes (patenti -> patente, passaporti -> passaporto), pinned in the test.
