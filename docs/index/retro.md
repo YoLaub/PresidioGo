@@ -1,5 +1,14 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-03 — perf-phone-validation
+- The phone "memory" cost was allocation churn, not resident memory: 90 % in
+  nyaruka (string concatenation to look up cached regexes, Builders in Parse).
+  Profile with -memprofile before guessing; "8 regions" was only a multiplier.
+- A differential test against the library being replaced (example numbers of
+  every region + random parses) plus one deliberate mutation proved the copy.
+- benchharness timing moves ±5 % run to run with the Presidio container up:
+  use benchstat on the micro-benchmark to claim a speedup.
+
 ## 2026-12-03 — it-recognizers
 - Italian plurals change the last vowel (patente -> patenti): the substring
   match that covered Spanish and French plurals misses them, spaCy's lemma
