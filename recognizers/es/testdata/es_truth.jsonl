@@ -1,0 +1,16 @@
+{"text": "Mi DNI es 48291736Q.", "results": [["ES_NIF", 10, 19, 1.0]]}
+{"text": "NIF 4829173R y 48291736-Q", "results": [["ES_NIF", 4, 12, 1.0], ["ES_NIF", 15, 25, 1.0]]}
+{"text": "minúsculas 48291736q y letra mala 48291736A", "results": [["ES_NIF", 11, 20, 1.0]]}
+{"text": "con espacio 48291736 Q no vale", "results": []}
+{"text": "048291736Q tiene nueve cifras y 123456Z tiene seis", "results": []}
+{"text": "NIE X4829173R, Y0738261K y Z5519034M", "results": [["ES_NIE", 4, 13, 1.0], ["ES_NIE", 15, 24, 1.0], ["ES_NIE", 27, 36, 1.0]]}
+{"text": "x4829173r y Y0738261-K y mala Z5519034A", "results": [["ES_NIE", 0, 9, 1.0], ["ES_NIE", 12, 22, 1.0]]}
+{"text": "X48291736Q tiene ocho cifras", "results": []}
+{"text": "W4829173R no es un NIE", "results": []}
+{"text": "Pasaporte AAA123456 y xyz654321", "results": [["ES_PASSPORT", 10, 19, 0.05], ["ES_PASSPORT", 22, 31, 0.05]]}
+{"text": "ABC12345 es corto y ABCD123456 es largo", "results": []}
+{"text": "é48291736Q y 48291736Q€ y 48291736Qñ", "results": [["ES_NIF", 13, 22, 1.0]]}
+{"text": "Arábigos: ١٢٣٤٥٦٧٨Z y ancho completo １２３４５６７８Z", "results": []}
+{"text": "s larga: 10000001ſ y signo Kelvin: 10000007K y ı: 48291736ı", "results": [["ES_NIF", 9, 18, 1.0]]}
+{"text": "Pasaporte ſAA123456 y KAA123456 y ıAA123456", "results": [["ES_PASSPORT", 10, 19, 0.05], ["ES_PASSPORT", 22, 31, 0.05], ["ES_PASSPORT", 34, 43, 0.05]]}
+{"text": "Estimado cliente: su DNI 48291736Q y el NIE de su cónyuge X4829173R constan en el expediente, junto al pasaporte PAS482917.", "results": [["ES_NIE", 58, 67, 1.0], ["ES_NIF", 25, 34, 1.0], ["ES_PASSPORT", 113, 122, 0.05]]}

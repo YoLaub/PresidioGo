@@ -9,6 +9,7 @@ licensed. Run inside the presidio-analyzer image:
 """
 from spacy.lang.de.stop_words import STOP_WORDS as DE
 from spacy.lang.en.stop_words import STOP_WORDS as EN
+from spacy.lang.es.stop_words import STOP_WORDS as ES
 from spacy.lang.fr.stop_words import STOP_WORDS as FR
 import spacy
 
@@ -18,7 +19,7 @@ print("package contextaware")
 print()
 print("// stopWords are spaCy's stop words per language, lowercased.")
 print("var stopWords = map[string]map[string]struct{}{")
-for lang, words in (("de", DE), ("en", EN), ("fr", FR)):
+for lang, words in (("de", DE), ("en", EN), ("es", ES), ("fr", FR)):
     print('\t"%s": {' % lang)
     for w in sorted({w.lower() for w in words}):
         print("\t\t%s: {}," % ('"' + w.replace("\\", "\\\\").replace('"', '\\"') + '"'))

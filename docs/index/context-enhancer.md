@@ -5,7 +5,7 @@ branch: feature/context-enhancer
 status: done
 files:
   - contextaware/enhancer.go (Enhancer, défauts du fork 0.35/0.4/5-avant/0-après)
-  - contextaware/tokenize.go, stopwords.go (spaCy-like tokens, spaCy stop words en/de/fr)
+  - contextaware/tokenize.go, stopwords.go (spaCy-like tokens, spaCy stop words en/de/es/fr)
   - recognizer/pattern_recognizer.go (WithContextWords, ContextWords())
   - recognizers/generic/*.go (mots de contexte CONTEXT du fork ajoutés aux 7)
 tests:

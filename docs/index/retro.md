@@ -1,5 +1,11 @@
 # Rétro continue — presidigo-go
 
+## 2026-12-03 — es-recognizers
+- Spanish spaCy keeps every hyphen ("12-34", "credit-card") and digit slashes:
+  each new language needs its own tokenizer probe before its context truth.
+- Adding a row to the PDF's evidence table pushed the footer to a 5th page:
+  merged the German and Spanish rows.
+
 ## 2026-12-03 — context-window
 - spaCy tokenizes differently per language: English splits "credit-card" but
   keeps "133/8150/8159"; German does the opposite. Probe the real models in the

@@ -132,6 +132,13 @@ func writeReport(path, url string, stats entityStats, agree, total int) error {
 	fmt.Fprintf(&b, "  lemma (Lieferadresse -> lieferadres) and is pinned in the test.\n")
 	fmt.Fprintf(&b, "- NER uses a BERT model through ONNX instead of spaCy: entities match by name,\n")
 	fmt.Fprintf(&b, "  not span by span, and are not compared here.\n")
+	fmt.Fprintf(&b, "\n## Spain\n\n")
+	fmt.Fprintf(&b, "Presidio enables ES_NIF and ES_NIE for \"es\" and ships ES_PASSPORT disabled; the\n")
+	fmt.Fprintf(&b, "service does not serve \"es\", so they are checked in `recognizers/es`:\n\n")
+	fmt.Fprintf(&b, "- recognizers alone (`scripts/gen_es_truth.py`): 16/16 texts give the same types,\n")
+	fmt.Fprintf(&b, "  spans and scores;\n")
+	fmt.Fprintf(&b, "- with context, against AnalyzerEngine + `es_core_news_sm`\n")
+	fmt.Fprintf(&b, "  (`scripts/gen_es_context_truth.py`): 16/16 agree.\n")
 
 	return os.WriteFile(path, []byte(b.String()), 0o644)
 }

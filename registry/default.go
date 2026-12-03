@@ -2,6 +2,7 @@ package registry
 
 import (
 	"github.com/YoLaub/PresidioGo/recognizers/de"
+	"github.com/YoLaub/PresidioGo/recognizers/es"
 	"github.com/YoLaub/PresidioGo/recognizers/fr"
 	"github.com/YoLaub/PresidioGo/recognizers/generic"
 	"github.com/YoLaub/PresidioGo/recognizers/uk"
@@ -10,8 +11,9 @@ import (
 
 // Default retourne un registry pré-rempli pour les langues demandées :
 // les recognizers génériques pour chaque langue, plus les locales
-// disponibles ("en" → US + UK, "fr" → France, "de" → Allemagne ; Presidio
-// livre ses recognizers allemands désactivés, ici demander "de" suffit).
+// disponibles ("en" → US + UK, "fr" → France, "de" → Allemagne, "es" →
+// Espagne ; Presidio livre ses recognizers allemands désactivés, ici demander
+// "de" suffit ; pour "es", NIF et NIE comme chez Presidio, sans le passeport).
 func Default(languages ...string) *Registry {
 	reg := New()
 	for _, lang := range languages {
@@ -32,6 +34,10 @@ func Default(languages ...string) *Registry {
 			}
 		case "de":
 			for _, rec := range de.All(lang) {
+				reg.Add(rec)
+			}
+		case "es":
+			for _, rec := range es.All(lang) {
 				reg.Add(rec)
 			}
 		}

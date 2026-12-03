@@ -103,3 +103,13 @@ checked outside this harness, in `recognizers/de`:
   lemma (Lieferadresse -> lieferadres) and is pinned in the test.
 - NER uses a BERT model through ONNX instead of spaCy: entities match by name,
   not span by span, and are not compared here.
+
+## Spain
+
+Presidio enables ES_NIF and ES_NIE for "es" and ships ES_PASSPORT disabled; the
+service does not serve "es", so they are checked in `recognizers/es`:
+
+- recognizers alone (`scripts/gen_es_truth.py`): 16/16 texts give the same types,
+  spans and scores;
+- with context, against AnalyzerEngine + `es_core_news_sm`
+  (`scripts/gen_es_context_truth.py`): 16/16 agree.
