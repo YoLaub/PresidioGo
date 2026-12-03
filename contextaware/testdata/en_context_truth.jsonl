@@ -1,0 +1,39 @@
+{"supported": ["CREDIT_CARD", "CRYPTO", "DATE_TIME", "EMAIL_ADDRESS", "IBAN_CODE", "IP_ADDRESS", "MAC_ADDRESS", "MEDICAL_LICENSE", "PHONE_NUMBER", "UK_NHS", "URL", "US_BANK_NUMBER", "US_DRIVER_LICENSE", "US_ITIN", "US_PASSPORT", "US_SSN", "UUID"]}
+{"text": "My social security number, which I gave to you and to them, is 536-90-4399.", "results": [["US_SSN", 63, 74, 0.85]]}
+{"text": "Security: it is the one that was given to me by them, 536-90-4399", "results": [["US_SSN", 54, 65, 0.85]]}
+{"text": "Security alpha beta gamma delta epsilon 536-90-4399", "results": [["US_SSN", 40, 51, 0.5]]}
+{"text": "Security alpha beta gamma delta 536-90-4399", "results": [["US_SSN", 32, 43, 0.85]]}
+{"text": "Security alpha beta gamma delta epsilon zeta 536-90-4399", "results": [["US_SSN", 45, 56, 0.5]]}
+{"text": "The account that we had all been using for years is 912345678901.", "results": [["PHONE_NUMBER", 52, 64, 0.4], ["US_BANK_NUMBER", 52, 64, 0.4], ["US_DRIVER_LICENSE", 52, 64, 0.01]]}
+{"text": "Account alpha beta gamma delta epsilon 912345678901", "results": [["PHONE_NUMBER", 39, 51, 0.4], ["US_BANK_NUMBER", 39, 51, 0.05], ["US_DRIVER_LICENSE", 39, 51, 0.01]]}
+{"text": "Account alpha beta gamma delta epsilon zeta 912345678901", "results": [["PHONE_NUMBER", 44, 56, 0.4], ["US_BANK_NUMBER", 44, 56, 0.05], ["US_DRIVER_LICENSE", 44, 56, 0.01]]}
+{"text": "He said that his passport was in the car and it is A12345678.", "results": [["US_DRIVER_LICENSE", 51, 60, 0.3], ["US_PASSPORT", 51, 60, 0.45]]}
+{"text": "Passport one two three four five A12345678", "results": [["US_DRIVER_LICENSE", 33, 42, 0.3], ["US_PASSPORT", 33, 42, 0.45]]}
+{"text": "Passport one two three four five six A12345678", "results": [["US_DRIVER_LICENSE", 37, 46, 0.3], ["US_PASSPORT", 37, 46, 0.45]]}
+{"text": "536-90-4399 is my social security number", "results": [["US_SSN", 0, 11, 0.5]]}
+{"text": "A12345678 passport", "results": [["US_DRIVER_LICENSE", 0, 9, 0.3], ["US_PASSPORT", 0, 9, 0.1]]}
+{"text": "ssn:536-90-4399", "results": [["US_SSN", 4, 15, 0.5]]}
+{"text": "SSN 536-90-4399", "results": [["US_SSN", 4, 15, 0.85]]}
+{"text": "passport#A12345678", "results": [["US_DRIVER_LICENSE", 9, 18, 0.3], ["US_PASSPORT", 9, 18, 0.45]]}
+{"text": "The patient's national health service number is 401 023 2137.", "results": [["UK_NHS", 48, 60, 1.0]]}
+{"text": "Ask the health authority about 401 023 2137", "results": [["UK_NHS", 31, 43, 1.0]]}
+{"text": "Their national provider number is 1234567893.", "results": [["PHONE_NUMBER", 34, 44, 0.75], ["US_BANK_NUMBER", 34, 44, 0.05], ["US_DRIVER_LICENSE", 34, 44, 0.01]]}
+{"text": "npi 1234567893", "results": [["PHONE_NUMBER", 4, 14, 0.4], ["US_BANK_NUMBER", 4, 14, 0.05], ["US_DRIVER_LICENSE", 4, 14, 0.01]]}
+{"text": "My driver-license is D1234567 now", "results": [["US_DRIVER_LICENSE", 21, 29, 0.65]]}
+{"text": "Long-standing, well-known, never-ending, self-evident license-free D1234567", "results": [["US_DRIVER_LICENSE", 67, 75, 0.65]]}
+{"text": "Check the bank-account details: 912345678901", "results": [["PHONE_NUMBER", 32, 44, 0.4], ["US_BANK_NUMBER", 32, 44, 0.4], ["US_DRIVER_LICENSE", 32, 44, 0.01]]}
+{"text": "Account up-to-date as of today, state-of-the-art 912345678901", "results": [["PHONE_NUMBER", 49, 61, 0.4], ["US_BANK_NUMBER", 49, 61, 0.4], ["US_DRIVER_LICENSE", 49, 61, 0.01]]}
+{"text": "Account 1111 2222 3333 4444 5555 912345678901", "results": [["CREDIT_CARD", 8, 27, 1.0], ["PHONE_NUMBER", 33, 45, 0.4], ["US_BANK_NUMBER", 33, 45, 0.05], ["US_DRIVER_LICENSE", 33, 45, 0.01]]}
+{"text": "Account 1111-2222-3333 912345678901", "results": [["PHONE_NUMBER", 23, 35, 0.4], ["US_BANK_NUMBER", 23, 35, 0.4], ["US_DRIVER_LICENSE", 23, 35, 0.01]]}
+{"text": "Account 1/2/3/4/5/6 912345678901", "results": [["PHONE_NUMBER", 20, 32, 0.4], ["US_BANK_NUMBER", 20, 32, 0.4], ["US_DRIVER_LICENSE", 20, 32, 0.01]]}
+{"text": "Account (see: below), [ref] 912345678901", "results": [["PHONE_NUMBER", 28, 40, 0.4], ["US_BANK_NUMBER", 28, 40, 0.4], ["US_DRIVER_LICENSE", 28, 40, 0.01]]}
+{"text": "Account, a, b, c, d, e 912345678901", "results": [["PHONE_NUMBER", 23, 35, 0.4], ["US_BANK_NUMBER", 23, 35, 0.4], ["US_DRIVER_LICENSE", 23, 35, 0.01]]}
+{"text": "You can call me on the phone at 212-555-0100 tomorrow", "results": [["PHONE_NUMBER", 32, 44, 0.75]]}
+{"text": "Phone alpha beta gamma delta epsilon zeta 212-555-0100", "results": [["PHONE_NUMBER", 42, 54, 0.4]]}
+{"text": "Date of birth: it was on the 01/02/1990", "results": [["DATE_TIME", 29, 39, 0.95]]}
+{"text": "Born alpha beta gamma delta epsilon zeta 01/02/1990", "results": [["DATE_TIME", 41, 51, 0.6]]}
+{"text": "SSN 536-90-4399 and then the other one, 536-90-4401, and passport A12345678.", "results": [["US_DRIVER_LICENSE", 66, 75, 0.3], ["US_PASSPORT", 66, 75, 0.45], ["US_SSN", 4, 15, 0.85], ["US_SSN", 40, 51, 0.85]]}
+{"text": "My ITIN is 912-70-1234 and my tax id is 912-80-1234", "results": [["US_ITIN", 11, 22, 0.85], ["US_ITIN", 40, 51, 0.85], ["US_SSN", 11, 22, 0.5], ["US_SSN", 40, 51, 0.5]]}
+{"text": "Contractions: it's what I've got and what we'd use, ssn's 536-90-4399", "results": [["US_SSN", 58, 69, 0.85]]}
+{"text": "Medicare beneficiary id 1EG4-TE5-MK73 for the patient", "results": []}
+{"text": "The cms said that it was 1EG4-TE5-MK73", "results": []}

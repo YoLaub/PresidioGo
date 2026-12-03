@@ -131,13 +131,14 @@ le modèle :
 - **Téléphone** : niveaux de tolérance POSSIBLE et VALID seulement (VALID est le
   défaut de Presidio). Chercher dans les 8 régions par défaut coûte cher en
   mémoire ; `generic.WithPhoneRegions("FR")` réduit ce coût d'environ 8×.
-- **Contexte** : mêmes réglages que Presidio (boost +0,35, 5 mots avant
-  l'entité, recherche par sous-chaîne), mais sur les mots tels qu'écrits alors
-  que Presidio cherche dans les lemmes de spaCy. La sous-chaîne couvre les
-  pluriels réguliers (« cartes » contient « carte ») ; une forme irrégulière peut
-  ne pas déclencher le boost. Presidio ne compte pas non plus les mots vides
-  (« und », « le »…) dans ses 5 mots et garde certains mots à tiret entiers
-  (`USt-IdNr`) : en allemand, 27 textes sur 31 reçoivent le même boost.
+- **Contexte** : même fenêtre que Presidio (boost +0,35, 5 mots avant
+  l'entité sans compter les mots vides de spaCy, recherche par sous-chaîne mot
+  par mot), mais sur les mots tels qu'écrits alors que Presidio cherche dans
+  les lemmes de spaCy. La sous-chaîne couvre les pluriels réguliers (« cartes »
+  contient « carte ») ; une forme irrégulière peut ne pas déclencher le boost.
+  Le découpage en mots imite celui de spaCy (tirets, `/`, apostrophes selon la
+  langue) sans être identique. Mesuré contre Presidio : 38/38 textes anglais et
+  30/31 allemands reçoivent le même boost.
 - **NER** : modèle BERT via ONNX au lieu de spaCy ; les entités ont les mêmes
   noms mais ne sont pas comparées span par span.
 
