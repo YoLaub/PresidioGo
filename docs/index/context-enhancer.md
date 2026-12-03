@@ -5,13 +5,14 @@ branch: feature/context-enhancer
 status: done
 files:
   - contextaware/enhancer.go (Enhancer, défauts du fork 0.35/0.4/5-avant/0-après)
-  - contextaware/tokenize.go, stopwords.go (spaCy-like tokens, spaCy stop words en/de/fr)
+  - contextaware/tokenize.go, stopwords.go (spaCy-like tokens, spaCy stop words de/en/es/fr/it)
   - recognizer/pattern_recognizer.go (WithContextWords, ContextWords())
   - recognizers/generic/*.go (mots de contexte CONTEXT du fork ajoutés aux 7)
 tests:
   - contextaware/enhancer_test.go (7 tests : boost, fenêtre, min, plafond)
   - contextaware/context_truth_test.go: 38/38 English texts vs Presidio (scripts/gen_en_context_truth.py)
   - recognizers/de/context_test.go: 30/31 German texts (Lieferadresse lemma pinned)
+  - recognizers/es/context_test.go: 16/16; recognizers/it/context_test.go: 17/19 (patenti, passaporti lemmas pinned)
 decisions:
   - "2026-07-16 : matching « substring » sur la fenêtre jointe en minuscules (mode du fork) — sans lemmatisation tant que le NLP n'est pas branché"
   - "2026-07-16 : recognizer d'origine retrouvé via Explanation.Recognizer ; interface ContextAware par assertion de type"

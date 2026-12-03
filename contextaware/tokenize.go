@@ -12,13 +12,15 @@ type token struct{ start, end int }
 // is split on whitespace, leading and trailing punctuation is cut off, and
 // a few infix rules split the rest. The infix rules differ by language, as
 // in spaCy:
-//   - a hyphen between digits always splits; English also splits a hyphen
-//     followed by a letter, French one between two letters, German never;
+//   - a hyphen between digits splits, except in Spanish; English also splits
+//     a hyphen followed by a letter, French one between two letters, Italian
+//     one between a letter and a lowercase letter;
 //   - '/' and ':' followed by a letter split; German also splits '/' between
 //     digits;
 //   - '.' between a lowercase and an uppercase letter splits;
-//   - English cuts a trailing "'s" (and similar) off, French keeps an
-//     elided "l'" or "c'" as its own token.
+//   - English cuts a trailing "'s" (and similar) off, French and Italian
+//     keep an elided "l'" or "dell'" as its own token (Italian also before
+//     a digit: "l'85").
 //
 // Punctuation-only tokens are dropped: they never count as context words.
 func tokenize(runes []rune, lang string) []token {
@@ -62,7 +64,8 @@ func splitChunk(out []token, runes []rune, s, e int, lang string) []token {
 		case isApostrophe(c) && lang == "en" && unicode.IsLetter(n) && isAlnum(p):
 			out = appendToken(out, runes, tokStart, i)
 			tokStart = i // the apostrophe stays with the suffix: "'s"
-		case isApostrophe(c) && lang == "fr" && unicode.IsLetter(n) && unicode.IsLetter(p):
+		case isApostrophe(c) && unicode.IsLetter(p) &&
+			((lang == "fr" && unicode.IsLetter(n)) || (lang == "it" && isAlnum(n))):
 			out = appendToken(out, runes, tokStart, i+1) // "l'" keeps its apostrophe
 			tokStart = i + 1
 		case splitsAt(p, c, n, lang):
@@ -78,12 +81,16 @@ func splitsAt(p, c, n rune, lang string) bool {
 	switch {
 	case isHyphen(c):
 		switch {
+		case lang == "es":
+			return false
 		case unicode.IsDigit(p) && unicode.IsDigit(n):
 			return true
 		case lang == "en":
 			return isAlnum(p) && unicode.IsLetter(n)
 		case lang == "fr":
 			return unicode.IsLetter(p) && unicode.IsLetter(n)
+		case lang == "it":
+			return unicode.IsLetter(p) && unicode.IsLower(n)
 		}
 	case c == '/':
 		return (isAlnum(p) && unicode.IsLetter(n)) ||

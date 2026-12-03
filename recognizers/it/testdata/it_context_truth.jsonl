@@ -1,0 +1,19 @@
+{"text": "Il mio passaporto è YA1234567.", "results": [["IT_IDENTITY_CARD", 20, 29, 0.01], ["IT_PASSPORT", 20, 29, 0.4]]}
+{"text": "Patente AB1234567C", "results": [["IT_DRIVER_LICENSE", 8, 18, 0.55]]}
+{"text": "AB1234567C è la mia patente", "results": [["IT_DRIVER_LICENSE", 0, 10, 0.2]]}
+{"text": "La patente che mi hanno rilasciato in prefettura a Roma è AB1234567C.", "results": [["IT_DRIVER_LICENSE", 58, 68, 0.55]]}
+{"text": "Patente uno due tre quattro cinque sei AB1234567C", "results": [["IT_DRIVER_LICENSE", 39, 49, 0.55]]}
+{"text": "Patente alfa beta gamma delta epsilon AB1234567C", "results": [["IT_DRIVER_LICENSE", 38, 48, 0.2]]}
+{"text": "Patente alfa beta gamma delta epsilon zeta AB1234567C", "results": [["IT_DRIVER_LICENSE", 43, 53, 0.2]]}
+{"text": "Numero della carta d'identità: CA12345AB", "results": [["IT_IDENTITY_CARD", 31, 40, 0.4]]}
+{"text": "carta:CA12345AB e cie:1234567AB", "results": [["IT_IDENTITY_CARD", 6, 15, 0.4], ["IT_IDENTITY_CARD", 22, 31, 0.4]]}
+{"text": "Codice fiscale BNCMRA85T10H501A, il cf BNCMRA85T10H501A", "results": [["IT_FISCAL_CODE", 15, 31, 0.3], ["IT_FISCAL_CODE", 39, 55, 0.65]]}
+{"text": "Documento di riconoscimento per l'espatrio AB 1234567", "results": [["IT_IDENTITY_CARD", 43, 53, 0.4]]}
+{"text": "Viaggio all'estero, dogana: YA1234567", "results": [["IT_IDENTITY_CARD", 28, 37, 0.01], ["IT_PASSPORT", 28, 37, 0.4]]}
+{"text": "Passaporto-nuovo YA1234567 e patente-vecchia AB1234567C", "results": [["IT_DRIVER_LICENSE", 45, 55, 0.55], ["IT_IDENTITY_CARD", 17, 26, 0.01], ["IT_PASSPORT", 17, 26, 0.4]]}
+{"text": "Le mie patenti: AB1234567C e CD7654321E", "results": [["IT_DRIVER_LICENSE", 16, 26, 0.55], ["IT_DRIVER_LICENSE", 29, 39, 0.55]]}
+{"text": "I passaporti italiani YA1234567 e YB7654321", "results": [["IT_IDENTITY_CARD", 22, 31, 0.01], ["IT_IDENTITY_CARD", 34, 43, 0.01], ["IT_PASSPORT", 22, 31, 0.4], ["IT_PASSPORT", 34, 43, 0.4]]}
+{"text": "Documenti e carte d'identità elettroniche: CA12345AB", "results": [["IT_IDENTITY_CARD", 43, 52, 0.4]]}
+{"text": "Viaggiando con il passaporto elettronico YA1234567", "results": [["IT_IDENTITY_CARD", 41, 50, 0.01], ["IT_PASSPORT", 41, 50, 0.4]]}
+{"text": "Partita IVA 04829173055, piva 17382619041, P.IVA 04829173056", "results": [["IT_VAT_CODE", 12, 23, 1.0], ["IT_VAT_CODE", 30, 41, 1.0]]}
+{"text": "Gentile cliente, il suo codice fiscale BNCMRA85T10H501U e la partita IVA 04829173055 risultano registrati; allegare la carta d'identità CA12345AB e il passaporto YA1234567.", "results": [["IT_FISCAL_CODE", 39, 55, 1.0], ["IT_IDENTITY_CARD", 136, 145, 0.4], ["IT_IDENTITY_CARD", 162, 171, 0.4], ["IT_PASSPORT", 162, 171, 0.4], ["IT_VAT_CODE", 73, 85, 1.0]]}
