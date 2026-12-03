@@ -29,8 +29,8 @@
   <rect x="202" y="70" width="160" height="104" rx="8" class="box"/>
   <text x="216" y="96" class="h">Registry</text>
   <text x="216" y="118" class="t">recognizers chosen</text>
-  <text x="216" y="136" class="t">by language</text>
-  <text x="216" y="154" class="t">generic, US, UK, FR, DE, ES</text>
+  <text x="216" y="136" class="t">by language: generic,</text>
+  <text x="216" y="154" class="t">US, UK, FR, DE, ES, IT</text>
 
   <rect x="384" y="70" width="160" height="104" rx="8" class="key"/>
   <text x="398" y="96" class="h">Recognizers</text>

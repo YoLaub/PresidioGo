@@ -1,0 +1,20 @@
+{"text": "Il mio codice fiscale è BNCMRA85T10H501U.", "results": [["IT_FISCAL_CODE", 24, 40, 1.0]]}
+{"text": "CF VRDLRA92E52F205O e BNCMRA85T10H5LMX", "results": [["IT_FISCAL_CODE", 3, 19, 1.0], ["IT_FISCAL_CODE", 22, 38, 1.0]]}
+{"text": "minuscolo bncmra85t10h501u e sbagliato BNCMRA85T10H501A", "results": [["IT_FISCAL_CODE", 10, 26, 1.0], ["IT_FISCAL_CODE", 39, 55, 0.3]]}
+{"text": "incollato xxBNCMRA85T10H501Uyy e BNCMRA85T10H501U9", "results": [["IT_FISCAL_CODE", 12, 28, 1.0], ["IT_FISCAL_CODE", 33, 49, 1.0]]}
+{"text": "s lunga: ſNTGPP80A01H501Z e dotless i: KLNıRA75C15L219C e BNCLGı80A01H501O", "results": [["IT_FISCAL_CODE", 9, 25, 1.0], ["IT_FISCAL_CODE", 58, 74, 1.0]]}
+{"text": "controllo Kelvin: KLNMRA75C15L219K e klnmra75c15l219K", "results": [["IT_FISCAL_CODE", 18, 34, 0.3], ["IT_FISCAL_CODE", 37, 53, 0.3]]}
+{"text": "Kelvin nel corpo: KLNMRA75C15L219C", "results": [], "errors": ["ItFiscalCodeRecognizer: KeyError"]}
+{"text": "cifra araba: BNCMRA٨٥T10H501U", "results": [], "errors": ["ItFiscalCodeRecognizer: KeyError"]}
+{"text": "Partita IVA 04829173055 e 17382619041", "results": [["IT_VAT_CODE", 12, 24, 1.0], ["IT_VAT_CODE", 26, 37, 1.0]]}
+{"text": "P.IVA 048 291 730 55 e 04829_173055", "results": [["IT_VAT_CODE", 6, 21, 1.0], ["IT_VAT_CODE", 23, 35, 1.0]]}
+{"text": "errata 04829173056, zeri 00000000000, dodici 048291730557", "results": []}
+{"text": "spazio finale 04829173055 fine e trattino 04829-173055", "results": [["IT_VAT_CODE", 14, 26, 1.0]]}
+{"text": "arabo ٠٤٨٢٩١٧٣٠٥٤ e largo ０４８２９１７３０５４", "results": []}
+{"text": "Patente AB1234567C e U1BC12345Z e u1x9876543k", "results": [["IT_DRIVER_LICENSE", 8, 18, 0.2], ["IT_DRIVER_LICENSE", 21, 31, 0.2]]}
+{"text": "Carta AB 1234567, CIE 1234567AB, CIE 3.0 AB12345CD", "results": [["IT_IDENTITY_CARD", 6, 16, 0.01], ["IT_IDENTITY_CARD", 22, 31, 0.01], ["IT_IDENTITY_CARD", 41, 50, 0.01]]}
+{"text": "Passaporto YA1234567 e ya7654321", "results": [["IT_IDENTITY_CARD", 11, 20, 0.01], ["IT_IDENTITY_CARD", 23, 32, 0.01], ["IT_PASSPORT", 11, 20, 0.01], ["IT_PASSPORT", 23, 32, 0.01]]}
+{"text": "Spazi: AB 1234567 e AB 1234567 e AB\t1234567", "results": [["IT_IDENTITY_CARD", 7, 17, 0.01], ["IT_IDENTITY_CARD", 20, 30, 0.01], ["IT_IDENTITY_CARD", 33, 43, 0.01]]}
+{"text": "Cifre: AB١٢٣٤٥٦٧ e ٣٤٥٦٧٨٩CD", "results": [["IT_IDENTITY_CARD", 7, 16, 0.01], ["IT_IDENTITY_CARD", 19, 28, 0.01], ["IT_PASSPORT", 7, 16, 0.01]]}
+{"text": "Lettere: ſA1234567 e KA1234567 e ıA1234567 e İA1234567", "results": [["IT_IDENTITY_CARD", 9, 18, 0.01], ["IT_IDENTITY_CARD", 21, 30, 0.01], ["IT_IDENTITY_CARD", 33, 42, 0.01], ["IT_PASSPORT", 9, 18, 0.01], ["IT_PASSPORT", 21, 30, 0.01], ["IT_PASSPORT", 33, 42, 0.01]]}
+{"text": "Gentile cliente, il suo codice fiscale BNCMRA85T10H501U e la partita IVA 04829173055 risultano registrati; allegare la carta d'identità CA12345AB e il passaporto YA1234567.", "results": [["IT_FISCAL_CODE", 39, 55, 1.0], ["IT_IDENTITY_CARD", 136, 145, 0.01], ["IT_IDENTITY_CARD", 162, 171, 0.01], ["IT_PASSPORT", 162, 171, 0.01], ["IT_VAT_CODE", 73, 85, 1.0]]}

@@ -83,9 +83,10 @@ englobe l'URL `example.org`.
 | France | `FR_NIR` (clé 97, Corse incluse), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV), `FR_PHONE_NUMBER` |
 | Allemagne | `DE_TAX_ID` (MOD 11,10), `DE_TAX_NUMBER`, `DE_PASSPORT` et `DE_ID_CARD` (ICAO 9303), `DE_SOCIAL_SECURITY` (VKVV), `DE_HEALTH_INSURANCE` (SGB V), `DE_KFZ`, `DE_HANDELSREGISTER`, `DE_PLZ`, `DE_LANR`, `DE_BSNR`, `DE_VAT_ID`, `DE_FUEHRERSCHEIN` |
 | Espagne | `ES_NIF` et `ES_NIE` (lettre de contrôle mod 23), `ES_PASSPORT` (désactivé par défaut, comme chez Presidio) |
+| Italie | `IT_FISCAL_CODE` (caractère de contrôle), `IT_VAT_CODE` (chiffre de contrôle), `IT_DRIVER_LICENSE`, `IT_IDENTITY_CARD`, `IT_PASSPORT` |
 | NER (opt-in) | `PERSON`, `LOCATION`, `ORGANIZATION`, `NRP` via BERT-NER (ONNX) |
 
-`registry.Default("en", "fr", "de", "es")` assemble génériques + recognizers de chaque
+`registry.Default("en", "fr", "de", "es", "it")` assemble génériques + recognizers de chaque
 langue demandée (Presidio livre ses recognizers allemands désactivés ; ici,
 demander `"de"` suffit ; pour `"es"`, NIF et NIE comme chez Presidio, le passeport
 via `es.NewPassport`). Ajouter un recognizer maison = implémenter une petite interface et
@@ -118,7 +119,7 @@ le modèle :
   valeurs, espaces insécables, chiffres non ASCII, emails accentués). Toutes les
   entités non-NER du service anglais par défaut sont couvertes. Les 13
   recognizers allemands donnent les mêmes types, positions et scores que ceux de
-  Presidio sur 46/46 textes, les 3 espagnols sur 16/16.
+  Presidio sur 46/46 textes, les 3 espagnols sur 16/16, les 5 italiens sur 20/20.
   Détail par entité : [`docs/compatibility.md`](docs/compatibility.md).
 - **NER maîtrisé.** Là où Presidio embarque spaCy, PresidioGo propose un NER
   opt-in : tokenizer WordPiece et agrégation BIO en pur Go, inférence
@@ -128,8 +129,8 @@ le modèle :
 
 - **Version 0.x** : l'API peut encore bouger.
 - **Couverture pays** : génériques, États-Unis, Royaume-Uni (NHS), France,
-  Allemagne et Espagne. Les autres pays que Presidio propose (désactivés par défaut chez
-  lui) ne sont pas encore portés.
+  Allemagne, Espagne et Italie. Les autres pays que Presidio propose (Pologne,
+  Finlande, Suède…) ne sont pas encore portés.
 - **Téléphone** : niveaux de tolérance POSSIBLE et VALID seulement (VALID est le
   défaut de Presidio). Chercher dans les 8 régions par défaut coûte cher en
   mémoire ; `generic.WithPhoneRegions("FR")` réduit ce coût d'environ 8×.
@@ -140,7 +141,9 @@ le modèle :
   contient « carte ») ; une forme irrégulière peut ne pas déclencher le boost.
   Le découpage en mots imite celui de spaCy (tirets, `/`, apostrophes selon la
   langue) sans être identique. Mesuré contre Presidio : 38/38 textes anglais et
-  30/31 allemands et 16/16 espagnols reçoivent le même boost.
+  30/31 allemands, 16/16 espagnols et 17/19 italiens reçoivent le même boost
+  (en italien, les pluriels comme « patenti » ou « passaporti » ne contiennent
+  pas le mot de contexte, alors que leur lemme si).
 - **NER** : modèle BERT via ONNX au lieu de spaCy ; les entités ont les mêmes
   noms mais ne sont pas comparées span par span.
 
@@ -172,11 +175,12 @@ fait pas :
 - **Allemagne** : les 13 recognizers de Presidio (Steuer-ID, Personalausweis,
   Rentenversicherungsnummer, KVNR, plaques, USt-IdNr…), avec leurs checksums.
 - **Espagne** : NIF (DNI) et NIE avec leur lettre de contrôle, et le passeport.
+- **Italie** : codice fiscale et partita IVA avec leur contrôle, permis de
+  conduire, carte d'identité (papier et CIE) et passeport.
 - **Reste de l'Europe** : couvert seulement pour l'IBAN (tous pays) et les
   téléphones (régions DE et FR par défaut, et tout numéro au format
-  international `+CC`). Presidio propose l'Italie, la Pologne, la Finlande et
-  la Suède (désactivés par défaut chez lui) : ce sont les prochains
-  candidats au portage.
+  international `+CC`). Presidio propose aussi la Pologne, la Finlande et la
+  Suède : ce sont les prochains candidats au portage.
 
 Cette section décrit le fonctionnement de l'outil ; ce n'est pas un avis
 juridique.
@@ -262,7 +266,7 @@ go run ./internal/benchharness > docs/benchmark.md               # benchmark cô
 ```
 
 Statut : v0.4 (preview) — pipeline complet (analyzer, anonymizer,
-41 recognizers génériques/US/UK/FR/DE/ES, NER ONNX optionnel, harness E2E et
+46 recognizers génériques/US/UK/FR/DE/ES/IT, NER ONNX optionnel, harness E2E et
 benchmark contre Presidio). Feuille de route : `docs/PLAN.md`, fiches par
 feature : `docs/index/`.
 
