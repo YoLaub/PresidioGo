@@ -82,11 +82,13 @@ englobe l'URL `example.org`.
 | Royaume-Uni | `UK_NHS` (mod-11) |
 | France | `FR_NIR` (clé 97, Corse incluse), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV), `FR_PHONE_NUMBER` |
 | Allemagne | `DE_TAX_ID` (MOD 11,10), `DE_TAX_NUMBER`, `DE_PASSPORT` et `DE_ID_CARD` (ICAO 9303), `DE_SOCIAL_SECURITY` (VKVV), `DE_HEALTH_INSURANCE` (SGB V), `DE_KFZ`, `DE_HANDELSREGISTER`, `DE_PLZ`, `DE_LANR`, `DE_BSNR`, `DE_VAT_ID`, `DE_FUEHRERSCHEIN` |
+| Espagne | `ES_NIF` et `ES_NIE` (lettre de contrôle mod 23), `ES_PASSPORT` (désactivé par défaut, comme chez Presidio) |
 | NER (opt-in) | `PERSON`, `LOCATION`, `ORGANIZATION`, `NRP` via BERT-NER (ONNX) |
 
-`registry.Default("en", "fr", "de")` assemble génériques + recognizers de chaque
+`registry.Default("en", "fr", "de", "es")` assemble génériques + recognizers de chaque
 langue demandée (Presidio livre ses recognizers allemands désactivés ; ici,
-demander `"de"` suffit). Ajouter un recognizer maison = implémenter une petite interface et
+demander `"de"` suffit ; pour `"es"`, NIF et NIE comme chez Presidio, le passeport
+via `es.NewPassport`). Ajouter un recognizer maison = implémenter une petite interface et
 l'enregistrer.
 
 ## Pourquoi un portage Go ?
@@ -116,7 +118,7 @@ le modèle :
   valeurs, espaces insécables, chiffres non ASCII, emails accentués). Toutes les
   entités non-NER du service anglais par défaut sont couvertes. Les 13
   recognizers allemands donnent les mêmes types, positions et scores que ceux de
-  Presidio sur 46/46 textes.
+  Presidio sur 46/46 textes, les 3 espagnols sur 16/16.
   Détail par entité : [`docs/compatibility.md`](docs/compatibility.md).
 - **NER maîtrisé.** Là où Presidio embarque spaCy, PresidioGo propose un NER
   opt-in : tokenizer WordPiece et agrégation BIO en pur Go, inférence
@@ -125,8 +127,8 @@ le modèle :
 ## Limites (à connaître avant de l'adopter)
 
 - **Version 0.x** : l'API peut encore bouger.
-- **Couverture pays** : génériques, États-Unis, Royaume-Uni (NHS), France et
-  Allemagne. Les autres pays que Presidio propose (désactivés par défaut chez
+- **Couverture pays** : génériques, États-Unis, Royaume-Uni (NHS), France,
+  Allemagne et Espagne. Les autres pays que Presidio propose (désactivés par défaut chez
   lui) ne sont pas encore portés.
 - **Téléphone** : niveaux de tolérance POSSIBLE et VALID seulement (VALID est le
   défaut de Presidio). Chercher dans les 8 régions par défaut coûte cher en
@@ -138,7 +140,7 @@ le modèle :
   contient « carte ») ; une forme irrégulière peut ne pas déclencher le boost.
   Le découpage en mots imite celui de spaCy (tirets, `/`, apostrophes selon la
   langue) sans être identique. Mesuré contre Presidio : 38/38 textes anglais et
-  30/31 allemands reçoivent le même boost.
+  30/31 allemands et 16/16 espagnols reçoivent le même boost.
 - **NER** : modèle BERT via ONNX au lieu de spaCy ; les entités ont les mêmes
   noms mais ne sont pas comparées span par span.
 
@@ -169,10 +171,11 @@ fait pas :
   à le repérer là où il ne devrait pas être (logs, tickets, exports).
 - **Allemagne** : les 13 recognizers de Presidio (Steuer-ID, Personalausweis,
   Rentenversicherungsnummer, KVNR, plaques, USt-IdNr…), avec leurs checksums.
+- **Espagne** : NIF (DNI) et NIE avec leur lettre de contrôle, et le passeport.
 - **Reste de l'Europe** : couvert seulement pour l'IBAN (tous pays) et les
   téléphones (régions DE et FR par défaut, et tout numéro au format
-  international `+CC`). Presidio propose l'Espagne, l'Italie, la Pologne, la
-  Finlande et la Suède (désactivés par défaut chez lui) : ce sont les prochains
+  international `+CC`). Presidio propose l'Italie, la Pologne, la Finlande et
+  la Suède (désactivés par défaut chez lui) : ce sont les prochains
   candidats au portage.
 
 Cette section décrit le fonctionnement de l'outil ; ce n'est pas un avis
@@ -259,7 +262,7 @@ go run ./internal/benchharness > docs/benchmark.md               # benchmark cô
 ```
 
 Statut : v0.4 (preview) — pipeline complet (analyzer, anonymizer,
-38 recognizers génériques/US/UK/FR/DE, NER ONNX optionnel, harness E2E et
+41 recognizers génériques/US/UK/FR/DE/ES, NER ONNX optionnel, harness E2E et
 benchmark contre Presidio). Feuille de route : `docs/PLAN.md`, fiches par
 feature : `docs/index/`.
 
