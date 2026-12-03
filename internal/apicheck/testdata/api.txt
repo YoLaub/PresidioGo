@@ -95,6 +95,7 @@ recognizers/fr func NewSIRET
 recognizers/generic const PhonePossible
 recognizers/generic const PhoneValid
 recognizers/generic func All
+recognizers/generic func DefaultPhoneRegions
 recognizers/generic func NewCreditCard
 recognizers/generic func NewCrypto
 recognizers/generic func NewDate
@@ -121,13 +122,13 @@ recognizers/generic type IBANRecognizer
 recognizers/generic type PhoneLeniency
 recognizers/generic type PhoneOption
 recognizers/generic type PhoneRecognizer
-recognizers/generic var DefaultPhoneRegions
 recognizers/it func All
 recognizers/it func NewDriverLicense
 recognizers/it func NewFiscalCode
 recognizers/it func NewIdentityCard
 recognizers/it func NewPassport
 recognizers/it func NewVATCode
+recognizers/ner func DefaultMapping
 recognizers/ner func New
 recognizers/ner func NewWithMapping
 recognizers/ner method Recognizer.Analyze
@@ -135,7 +136,6 @@ recognizers/ner method Recognizer.Language
 recognizers/ner method Recognizer.Name
 recognizers/ner method Recognizer.SupportedEntities
 recognizers/ner type Recognizer
-recognizers/ner var DefaultMapping
 recognizers/uk func All
 recognizers/uk func NewNHS
 recognizers/us func All

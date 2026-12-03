@@ -70,3 +70,31 @@ func TestSupportedEntities(t *testing.T) {
 		t.Errorf("SupportedEntities = %v", got)
 	}
 }
+
+func TestDefaultMapping_ReturnsACopy(t *testing.T) {
+	m := ner.DefaultMapping()
+	if m["PER"] != "PERSON" || len(m) != 4 {
+		t.Fatalf("DefaultMapping() = %v", m)
+	}
+	m["PER"] = "CHANGED"
+	if ner.DefaultMapping()["PER"] != "PERSON" {
+		t.Error("changing the returned map must not change the default")
+	}
+}
+
+func TestNewWithMapping_CopiesTheMapping(t *testing.T) {
+	m := map[string]string{"PER": "PERSON"}
+	rec := ner.NewWithMapping("en", m)
+	m["PER"] = "CHANGED"
+	m["LOC"] = "LOCATION"
+	got, _ := rec.Analyze(context.Background(), "Jean", &nlp.Artifacts{NerEntities: []nlp.NerEntity{
+		{Label: "PER", Start: 0, End: 4, Score: 0.9},
+		{Label: "LOC", Start: 0, End: 4, Score: 0.9},
+	}})
+	if len(got) != 1 || got[0].EntityType != "PERSON" {
+		t.Errorf("results = %+v, want one PERSON", got)
+	}
+	if e := rec.SupportedEntities(); len(e) != 1 || e[0] != "PERSON" {
+		t.Errorf("SupportedEntities = %v", e)
+	}
+}

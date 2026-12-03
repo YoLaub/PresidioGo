@@ -29,7 +29,7 @@ func spans(t *testing.T, results []pii.Result) [][2]int {
 // Cases from Presidio's test_phone_recognizer.py (test_when_all_phones_then_succeed),
 // which uses the default regions plus JP and CN.
 func TestPhone_PresidioCases(t *testing.T) {
-	regions := append(slices.Clone(generic.DefaultPhoneRegions), "JP", "CN")
+	regions := append(generic.DefaultPhoneRegions(), "JP", "CN")
 	rec := generic.NewPhone("en", generic.WithPhoneRegions(regions...))
 	for _, tc := range []struct {
 		text string
@@ -139,8 +139,13 @@ func TestPhone_Metadata(t *testing.T) {
 	if !slices.Equal(rec.ContextWords(), want) {
 		t.Errorf("context words = %v", rec.ContextWords())
 	}
-	if got := strings.Join(generic.DefaultPhoneRegions, ","); got != "US,GB,DE,FR,IL,IN,CA,BR" {
+	regions := generic.DefaultPhoneRegions()
+	if got := strings.Join(regions, ","); got != "US,GB,DE,FR,IL,IN,CA,BR" {
 		t.Errorf("default regions = %s", got)
+	}
+	regions[0] = "JP"
+	if generic.DefaultPhoneRegions()[0] != "US" {
+		t.Error("changing the returned slice must not change the default")
 	}
 }
 
