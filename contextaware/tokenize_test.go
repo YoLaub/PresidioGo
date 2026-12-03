@@ -29,6 +29,10 @@ func TestTokenize_LikeSpacy(t *testing.T) {
 			[]string{"abc", "def", "12", "34", "ab-12", "12-ab", "IdNr", "DE136", "a.b@example.org", "tel:0612", "IBAN", "FR76"}},
 		{"fr", "abc/def 12-34 ab-12 12-ab IdNr.DE136 a.b@example.org tel:0612 IBAN:FR76",
 			[]string{"abc", "def", "12", "34", "ab-12", "12-ab", "IdNr", "DE136", "a.b@example.org", "tel:0612", "IBAN", "FR76"}},
+		{"es", "abc/def 12-34 ab-12 12-ab IdNr.DE136 a.b@example.org tel:0612 IBAN:FR76",
+			[]string{"abc", "def", "12-34", "ab-12", "12-ab", "IdNr", "DE136", "a.b@example.org", "tel:0612", "IBAN", "FR76"}},
+		{"es", "Mi credit-card, ok-ko 12/31/2020. ssn's d'Artagnan ¿Cuál? ¡Hola!",
+			[]string{"Mi", "credit-card", "ok-ko", "12/31/2020", "ssn's", "d'Artagnan", "Cuál", "Hola"}},
 		{"en", "My credit-card, e-mail: (x) «y» \"z\" ok-ko 12/31/2020.",
 			[]string{"My", "credit", "card", "e", "mail", "x", "y", "z", "ok", "ko", "12/31/2020"}},
 		{"de", "USt-IdNr. DE136912011 und Steuer-ID ok-ko 133/8150/8159",
@@ -63,6 +67,8 @@ func TestIsKeyword(t *testing.T) {
 		{"de", "be", false}, // excluded by Presidio in every language
 		{"fr", "l'", false},
 		{"fr", "numéro", true},
+		{"es", "del", false},
+		{"es", "dni", true},
 		{"xx", "the", true}, // no list: nothing is a stop word
 	}
 	for _, tc := range cases {

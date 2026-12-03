@@ -12,8 +12,8 @@ type token struct{ start, end int }
 // is split on whitespace, leading and trailing punctuation is cut off, and
 // a few infix rules split the rest. The infix rules differ by language, as
 // in spaCy:
-//   - a hyphen between digits always splits; English also splits a hyphen
-//     followed by a letter, French one between two letters, German never;
+//   - a hyphen between digits splits, except in Spanish; English also splits
+//     a hyphen followed by a letter, French one between two letters;
 //   - '/' and ':' followed by a letter split; German also splits '/' between
 //     digits;
 //   - '.' between a lowercase and an uppercase letter splits;
@@ -78,6 +78,8 @@ func splitsAt(p, c, n rune, lang string) bool {
 	switch {
 	case isHyphen(c):
 		switch {
+		case lang == "es":
+			return false
 		case unicode.IsDigit(p) && unicode.IsDigit(n):
 			return true
 		case lang == "en":
