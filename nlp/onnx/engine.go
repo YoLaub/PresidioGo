@@ -10,6 +10,7 @@ package onnx
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"os"
@@ -82,13 +83,13 @@ func (e *Engine) Load() error {
 	}
 	if !ort.IsInitialized() {
 		if err := ort.InitializeEnvironment(); err != nil {
-			return fmt.Errorf("onnx: initialisation onnxruntime : %w", err)
+			return fmt.Errorf("onnx: initializing onnxruntime: %w", err)
 		}
 	}
 
 	vocab, err := os.Open(filepath.Join(e.modelDir, "vocab.txt"))
 	if err != nil {
-		return fmt.Errorf("onnx: vocab.txt : %w", err)
+		return fmt.Errorf("onnx: vocab.txt: %w", err)
 	}
 	defer vocab.Close()
 	// bert-base-NER is a CASED model: case carries the signal of proper
@@ -109,7 +110,7 @@ func (e *Engine) Load() error {
 		[]string{"input_ids", "attention_mask", "token_type_ids"},
 		[]string{"logits"}, nil)
 	if err != nil {
-		return fmt.Errorf("onnx: session : %w", err)
+		return fmt.Errorf("onnx: session: %w", err)
 	}
 	e.loaded = true
 	return nil
@@ -199,7 +200,7 @@ func (e *Engine) run(ids, mask, types []int64) ([]float32, []int64, error) {
 	e.mu.RLock()
 	defer e.mu.RUnlock()
 	if e.session == nil {
-		return nil, nil, fmt.Errorf("onnx: session détruite")
+		return nil, nil, errors.New("onnx: session destroyed")
 	}
 
 	seq := int64(len(ids))
@@ -222,7 +223,7 @@ func (e *Engine) run(ids, mask, types []int64) ([]float32, []int64, error) {
 
 	outputs := []ort.Value{nil}
 	if err := e.session.Run([]ort.Value{idsT, maskT, typesT}, outputs); err != nil {
-		return nil, nil, fmt.Errorf("onnx: inférence : %w", err)
+		return nil, nil, fmt.Errorf("onnx: inference: %w", err)
 	}
 	out := outputs[0].(*ort.Tensor[float32])
 	defer out.Destroy()
@@ -277,13 +278,13 @@ func doLowerCase(modelDir string) bool {
 func loadLabels(path string) ([]string, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("onnx: config.json : %w", err)
+		return nil, fmt.Errorf("onnx: config.json: %w", err)
 	}
 	var cfg struct {
 		Id2Label map[string]string `json:"id2label"`
 	}
 	if err := json.Unmarshal(raw, &cfg); err != nil {
-		return nil, fmt.Errorf("onnx: config.json : %w", err)
+		return nil, fmt.Errorf("onnx: config.json: %w", err)
 	}
 	type kv struct {
 		id    int
@@ -293,7 +294,7 @@ func loadLabels(path string) ([]string, error) {
 	for k, v := range cfg.Id2Label {
 		id, err := strconv.Atoi(k)
 		if err != nil {
-			return nil, fmt.Errorf("onnx: id2label : %w", err)
+			return nil, fmt.Errorf("onnx: id2label: %w", err)
 		}
 		pairs = append(pairs, kv{id, v})
 	}

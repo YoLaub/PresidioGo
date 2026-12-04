@@ -171,3 +171,10 @@ func TestAnalyze_ArtifactsTransmisAuxRecognizers(t *testing.T) {
 		t.Fatal("les artifacts du moteur NLP doivent être transmis aux recognizers")
 	}
 }
+
+func TestNew_RegistryRequiredError(t *testing.T) {
+	_, err := analyzer.New()
+	if err == nil || err.Error() != "analyzer: a registry is required (WithRegistry)" {
+		t.Errorf("error = %v", err)
+	}
+}
