@@ -46,7 +46,7 @@ func WithNotPrecededBy(chars string) Option {
 // NewPattern builds a PatternRecognizer. At least one pattern is required.
 func NewPattern(name, entity, language string, patterns []pii.Pattern, opts ...Option) (*PatternRecognizer, error) {
 	if len(patterns) == 0 {
-		return nil, errors.New("recognizer: au moins un pattern est requis")
+		return nil, errors.New("recognizer: at least one pattern is required")
 	}
 	r := &PatternRecognizer{
 		name:     name,

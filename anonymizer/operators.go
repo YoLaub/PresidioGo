@@ -104,7 +104,7 @@ func newGCM(key []byte) (cipher.AEAD, error) {
 	switch len(key) {
 	case 16, 24, 32:
 	default:
-		return nil, errors.New("anonymizer: la clé AES doit faire 16, 24 ou 32 octets")
+		return nil, fmt.Errorf("anonymizer: the AES key must be 16, 24 or 32 bytes, got %d", len(key))
 	}
 	block, err := aes.NewCipher(key)
 	if err != nil {
@@ -139,14 +139,14 @@ func Decrypt(key []byte) (Operator, error) {
 	return funcOperator{"decrypt", func(v string) (string, error) {
 		raw, err := base64.StdEncoding.DecodeString(v)
 		if err != nil {
-			return "", fmt.Errorf("anonymizer: base64 invalide : %w", err)
+			return "", fmt.Errorf("anonymizer: invalid base64: %w", err)
 		}
 		if len(raw) < gcm.NonceSize() {
-			return "", errors.New("anonymizer: données chiffrées tronquées")
+			return "", errors.New("anonymizer: encrypted data is truncated")
 		}
 		plain, err := gcm.Open(nil, raw[:gcm.NonceSize()], raw[gcm.NonceSize():], nil)
 		if err != nil {
-			return "", fmt.Errorf("anonymizer: déchiffrement impossible : %w", err)
+			return "", fmt.Errorf("anonymizer: decryption failed: %w", err)
 		}
 		return string(plain), nil
 	}}, nil

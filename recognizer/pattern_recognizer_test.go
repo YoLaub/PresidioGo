@@ -154,3 +154,10 @@ func TestValidIf(t *testing.T) {
 		t.Error("ValidIf(false) must be Invalid")
 	}
 }
+
+func TestNewPattern_NoPatternError(t *testing.T) {
+	_, err := recognizer.NewPattern("R", "X", "en", nil)
+	if err == nil || err.Error() != "recognizer: at least one pattern is required" {
+		t.Errorf("error = %v", err)
+	}
+}

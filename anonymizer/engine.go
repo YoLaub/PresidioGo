@@ -45,13 +45,13 @@ func (e *Engine) Anonymize(text string, results []pii.Result, operators map[stri
 
 	for _, r := range kept {
 		if r.Start < 0 || r.End > len(runes) || r.Start > r.End {
-			return nil, fmt.Errorf("anonymizer: offsets hors bornes [%d:%d] pour un texte de %d runes",
+			return nil, fmt.Errorf("anonymizer: offsets [%d:%d] out of range for a text of %d runes",
 				r.Start, r.End, len(runes))
 		}
 		op := pickOperator(operators, r.EntityType)
 		replaced, err := op.Operate(string(runes[r.Start:r.End]))
 		if err != nil {
-			return nil, fmt.Errorf("anonymizer: opérateur %s sur %s : %w", op.Name(), r.EntityType, err)
+			return nil, fmt.Errorf("anonymizer: operator %s on %s: %w", op.Name(), r.EntityType, err)
 		}
 		out = append(out, runes[cursor:r.Start]...)
 		newStart := len(out)
