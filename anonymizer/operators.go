@@ -130,7 +130,7 @@ func Encrypt(key []byte) (Operator, error) {
 	}}, nil
 }
 
-// Decrypt inverse Encrypt.
+// Decrypt reverses Encrypt (same key).
 func Decrypt(key []byte) (Operator, error) {
 	gcm, err := newGCM(key)
 	if err != nil {
