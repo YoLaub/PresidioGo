@@ -1,58 +1,67 @@
 # PresidioGo
 
-Bibliothèque Go de **détection** (analyzer) et d'**anonymisation** (anonymizer) de
-données personnelles (PII) dans du texte. Refonte Go idiomatique du cœur de
-[Presidio](https://github.com/data-privacy-stack/presidio) (MIT), pensée pour être
-importée comme module dans un projet Go — pas comme un microservice à déployer.
+[![Go Reference](https://pkg.go.dev/badge/github.com/YoLaub/PresidioGo.svg)](https://pkg.go.dev/github.com/YoLaub/PresidioGo)
+[![CI](https://github.com/YoLaub/PresidioGo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/YoLaub/PresidioGo/actions/workflows/ci.yml)
+[![Go Report Card](https://goreportcard.com/badge/github.com/YoLaub/PresidioGo)](https://goreportcard.com/report/github.com/YoLaub/PresidioGo)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+*[Version française](README.fr.md)*
+
+A Go library that **detects** (analyzer) and **anonymizes** (anonymizer)
+personal data (PII) in text. An idiomatic Go rewrite of the core of
+[Presidio](https://github.com/data-privacy-stack/presidio) (MIT), meant to be
+imported as a module in a Go project, not deployed as a microservice.
 
 ```go
-eng, _ := analyzer.New(analyzer.WithRegistry(registry.Default("fr")))
-results, _ := eng.Analyze(ctx, "Contact : jean@exemple.fr", analyzer.MinScore(0.4))
+eng, _ := analyzer.New(analyzer.WithRegistry(registry.Default("en")))
+results, _ := eng.Analyze(ctx, "Contact: jane@example.com", analyzer.MinScore(0.4))
 
 out, _ := anonymizer.New().Anonymize(text, results, map[string]anonymizer.Operator{
     "DEFAULT": anonymizer.Replace("<PII>"),
 })
 ```
 
-## Ce que fait PresidioGo
+## What PresidioGo does
 
-Le pipeline complet tient en deux moteurs :
+The whole pipeline fits in two engines:
 
-1. **Analyzer** — parcourt le texte avec des *recognizers* (regex + validation par
-   checksum, et NER optionnel) enregistrés par langue dans un *registry*. Chaque
-   résultat porte un type d'entité, une position `[Start:End]` **en runes** (sûre
-   avec accents et emoji), un score et une explication. Un *boost contextuel*
-   augmente le score quand un mot de contexte (« iban », « carte », « ssn »…)
-   précède l'entité ; un seuil `MinScore` filtre le bruit.
-2. **Anonymizer** — remplace les spans détectés selon un opérateur choisi par
-   entité : `Replace`, `Redact`, `Mask`, `Hash`, `Keep`, `Custom`, ou
-   `Encrypt`/`Decrypt` (AES-GCM, avec `Deanonymize` pour le round-trip). Les
-   chevauchements sont résolus avant substitution : l'entité au meilleur score gagne.
+1. **Analyzer**: scans the text with *recognizers* (regex + checksum
+   validation, and optional NER) registered by language in a *registry*. Each
+   result carries an entity type, a `[Start:End]` position **in runes** (safe
+   with accents and emoji), a score and an explanation. A *context boost*
+   raises the score when a context word ("iban", "card", "ssn"...) comes
+   before the entity; a `MinScore` threshold filters out noise.
+2. **Anonymizer**: replaces the detected spans with an operator chosen per
+   entity: `Replace`, `Redact`, `Mask`, `Hash`, `Keep`, `Custom`, or
+   `Encrypt`/`Decrypt` (AES-GCM, with `Deanonymize` for the round trip).
+   Overlaps are resolved before substitution: the entity with the best score
+   wins.
 
-Un match regex peut être **validé** (checksum OK → score maximal), **invalidé**
-(checksum KO → rejeté) ou laissé au score du pattern — exactement la sémantique
-de Presidio.
+A regex match can be **validated** (checksum passes, maximum score),
+**invalidated** (checksum fails, dropped) or left at the pattern score:
+exactly Presidio's semantics.
 
-![Pipeline PresidioGo : le texte passe par le registry, les recognizers en parallèle, le boost contextuel et le filtrage, puis l'anonymizer applique un opérateur par entité — le tout dans le processus Go](docs/assets/pipeline.svg)
+![PresidioGo pipeline: the text goes through the registry, the recognizers in parallel, the context boost and filtering, then the anonymizer applies one operator per entity, all inside the Go process](docs/assets/pipeline.svg)
 
-### Exemple réel, vérifié à chaque build
+### Real output, checked on every build
 
-Ce n'est pas une sortie retouchée : elle est produite par
-`go run ./examples/showcase`, et le test `examples/showcase` la compare
-octet par octet à `examples/showcase/testdata/output.golden` en CI. Si le
-comportement de la bibliothèque change, le build casse. Toutes les valeurs sont
-synthétiques (checksums calculés, numéro de fiction ARCEP, IP de documentation).
+This output is not edited: `go run ./examples/showcase` produces it, and the
+`examples/showcase` test compares it byte for byte with
+`examples/showcase/testdata/output.golden` in CI. If the library's behavior
+changes, the build breaks. Every value is synthetic (computed checksums,
+fictional phone number reserved by the French regulator ARCEP, documentation
+IP address). The input is French, to show the French recognizers.
 
-Entrée :
+Input:
 
 > Bonjour, je m'appelle Claire Dubois, née le 14/03/1990. Mon numéro de sécurité sociale : 2 90 03 75 056 412 54. Pour le remboursement, mon IBAN est FR76 3000 1000 6400 0123 4567 831 et ma carte 4012 8888 8888 1881. Vous pouvez me joindre au 01 99 00 12 34 ou à claire.dubois@example.org. Mon entreprise (SIREN 732 829 320) a immatriculé le véhicule AB-123-CD. Dernière connexion depuis 192.0.2.44.
 
-Sortie anonymisée (carte masquée sauf les 4 derniers chiffres, le reste remplacé
-par son type) :
+Anonymized output (card masked except its last 4 digits, everything else
+replaced by its type):
 
 > Bonjour, je m'appelle Claire Dubois, née le <DATE_TIME>. Mon numéro de sécurité sociale : <FR_NIR>. Pour le remboursement, mon IBAN est <IBAN_CODE> et ma carte ***************1881. Vous pouvez me joindre au <FR_PHONE_NUMBER> ou à <EMAIL_ADDRESS>. Mon entreprise (SIREN <FR_SIREN>) a immatriculé le véhicule <FR_LICENSE_PLATE>. Dernière connexion depuis <IP_ADDRESS>.
 
-Détections (type, position en runes, score, recognizer) :
+Detections (type, position in runes, score, recognizer):
 
 ```text
 DATE_TIME         [ 44: 54] 0.60  "14/03/1990"                         DateRecognizer
@@ -68,134 +77,131 @@ FR_LICENSE_PLATE  [349:358] 0.75  "AB-123-CD"                          FrLicense
 IP_ADDRESS        [386:396] 0.60  "192.0.2.44"                         IpRecognizer
 ```
 
-Le nom « Claire Dubois » n'est pas détecté : les noms demandent le NER
-optionnel (tag `onnx`). Les chevauchements sont tranchés par le score :
-`FR_PHONE_NUMBER` (0,75) l'emporte sur `PHONE_NUMBER` (0,40), et l'email
-englobe l'URL `example.org`.
+The name "Claire Dubois" is not detected: names need the optional NER (`onnx`
+tag). Overlaps are settled by score: `FR_PHONE_NUMBER` (0.75) beats
+`PHONE_NUMBER` (0.40), and the email swallows the URL `example.org`.
 
-### Entités supportées
+### Supported entities
 
-| Groupe | Entités |
+| Group | Entities |
 |---|---|
-| Génériques | `CREDIT_CARD` (Luhn), `EMAIL_ADDRESS`, `IBAN_CODE` (mod-97), `IP_ADDRESS` (v4/v6), `URL`, `MAC_ADDRESS`, `CRYPTO` (base58check, bech32), `PHONE_NUMBER` (règles libphonenumber, multi-pays), `DATE_TIME` (dont ISO 8601), `UUID` |
-| États-Unis | `US_SSN`, `US_ITIN`, `US_PASSPORT`, `US_DRIVER_LICENSE`, `US_BANK_NUMBER`, `ABA_ROUTING_NUMBER`, `US_NPI` (Luhn), `US_MBI`, `MEDICAL_LICENSE` (DEA) |
-| Royaume-Uni | `UK_NHS` (mod-11) |
-| France | `FR_NIR` (clé 97, Corse incluse), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV), `FR_PHONE_NUMBER` |
-| Allemagne | `DE_TAX_ID` (MOD 11,10), `DE_TAX_NUMBER`, `DE_PASSPORT` et `DE_ID_CARD` (ICAO 9303), `DE_SOCIAL_SECURITY` (VKVV), `DE_HEALTH_INSURANCE` (SGB V), `DE_KFZ`, `DE_HANDELSREGISTER`, `DE_PLZ`, `DE_LANR`, `DE_BSNR`, `DE_VAT_ID`, `DE_FUEHRERSCHEIN` |
-| Espagne | `ES_NIF` et `ES_NIE` (lettre de contrôle mod 23), `ES_PASSPORT` (désactivé par défaut, comme chez Presidio) |
-| Italie | `IT_FISCAL_CODE` (caractère de contrôle), `IT_VAT_CODE` (chiffre de contrôle), `IT_DRIVER_LICENSE`, `IT_IDENTITY_CARD`, `IT_PASSPORT` |
-| NER (opt-in) | `PERSON`, `LOCATION`, `ORGANIZATION`, `NRP` via BERT-NER (ONNX) |
+| Generic | `CREDIT_CARD` (Luhn), `EMAIL_ADDRESS`, `IBAN_CODE` (mod 97), `IP_ADDRESS` (v4/v6), `URL`, `MAC_ADDRESS`, `CRYPTO` (base58check, bech32), `PHONE_NUMBER` (libphonenumber rules, many countries), `DATE_TIME` (ISO 8601 included), `UUID` |
+| United States | `US_SSN`, `US_ITIN`, `US_PASSPORT`, `US_DRIVER_LICENSE`, `US_BANK_NUMBER`, `ABA_ROUTING_NUMBER`, `US_NPI` (Luhn), `US_MBI`, `MEDICAL_LICENSE` (DEA) |
+| United Kingdom | `UK_NHS` (mod 11) |
+| France | `FR_NIR` (key 97, Corsica included), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV), `FR_PHONE_NUMBER` |
+| Germany | `DE_TAX_ID` (MOD 11,10), `DE_TAX_NUMBER`, `DE_PASSPORT` and `DE_ID_CARD` (ICAO 9303), `DE_SOCIAL_SECURITY` (VKVV), `DE_HEALTH_INSURANCE` (SGB V), `DE_KFZ`, `DE_HANDELSREGISTER`, `DE_PLZ`, `DE_LANR`, `DE_BSNR`, `DE_VAT_ID`, `DE_FUEHRERSCHEIN` |
+| Spain | `ES_NIF` and `ES_NIE` (mod 23 check letter), `ES_PASSPORT` (off by default, as in Presidio) |
+| Italy | `IT_FISCAL_CODE` (check character), `IT_VAT_CODE` (check digit), `IT_DRIVER_LICENSE`, `IT_IDENTITY_CARD`, `IT_PASSPORT` |
+| NER (opt-in) | `PERSON`, `LOCATION`, `ORGANIZATION`, `NRP` through BERT NER (ONNX) |
 
-`registry.Default("en", "fr", "de", "es", "it")` assemble génériques + recognizers de chaque
-langue demandée (Presidio livre ses recognizers allemands désactivés ; ici,
-demander `"de"` suffit ; pour `"es"`, NIF et NIE comme chez Presidio, le passeport
-via `es.NewPassport`). Ajouter un recognizer maison = implémenter une petite interface et
-l'enregistrer.
+`registry.Default("en", "fr", "de", "es", "it")` puts together the generic
+recognizers and those of each requested language. Presidio ships its German
+recognizers disabled; here asking for `"de"` is enough. For `"es"`, NIF and
+NIE as in Presidio; the passport is available through `es.NewPassport`.
+A custom recognizer is a small interface to implement, or a
+`recognizer.NewPattern` call, then `Add` to the registry (see the
+[package examples](https://pkg.go.dev/github.com/YoLaub/PresidioGo/recognizer#example-NewPattern)).
 
-## Pourquoi un portage Go ?
+## Why a Go port?
 
-Presidio est une excellente référence, mais c'est un **service Python** : pour
-l'utiliser depuis un backend Go il faut déployer un conteneur, gérer un runtime
-Python + spaCy, et payer un aller-retour HTTP par analyse. PresidioGo inverse
-le modèle :
+Presidio is an excellent reference, but it is a **Python service**: using it
+from a Go backend means deploying a container, running Python and spaCy, and
+paying an HTTP round trip per analysis. PresidioGo turns that around:
 
-- **Une bibliothèque, pas un service.** `go get`, un import, zéro
-  infrastructure. L'analyse se fait dans le processus, sans latence réseau ni
-  sérialisation.
-- **100 % Go pur par défaut.** Sans le tag `onnx`, aucune dépendance cgo ni
-  binaire externe : la lib se cross-compile et s'embarque dans un binaire
-  statique unique (CLI, Lambda, sidecar…).
-- **Rapide.** Regex RE2 en temps linéaire garanti, recognizers exécutés en
-  parallèle (goroutines). Sur le même texte de 26 Ko, comparé à l'image
-  officielle `presidio-analyzer` 2.2.366 : **98 ms sur un seul cœur contre
-  ~655 ms pour Presidio** (~6,5×, Python n'utilisant qu'un cœur), et 28 ms sur
-  10 cœurs. Méthode et chiffres complets : [`docs/benchmark.md`](docs/benchmark.md).
-- **Fidèle à l'original.** Les patterns et règles de validation sont extraits du
-  code Python (par AST, pas retranscrits à la main) et un corpus oracle
-  (`internal/testdata/oracle.jsonl`) issu des tests de Presidio verrouille la
-  non-régression. Le harness E2E compare span par span avec le service
-  Presidio officiel, à tous les niveaux de score : **81/81 spans identiques**,
-  plus 39/39 sur un corpus Unicode (lettres accentuées ou cyrilliques collées aux
-  valeurs, espaces insécables, chiffres non ASCII, emails accentués). Toutes les
-  entités non-NER du service anglais par défaut sont couvertes. Les 13
-  recognizers allemands donnent les mêmes types, positions et scores que ceux de
-  Presidio sur 46/46 textes, les 3 espagnols sur 16/16, les 5 italiens sur 20/20.
-  Détail par entité : [`docs/compatibility.md`](docs/compatibility.md).
-- **NER maîtrisé.** Là où Presidio embarque spaCy, PresidioGo propose un NER
-  opt-in : tokenizer WordPiece et agrégation BIO en pur Go, inférence
-  BERT-NER via ONNX Runtime uniquement si vous activez le tag de build.
+- **A library, not a service.** `go get`, one import, no infrastructure. The
+  analysis runs in your process, with no network latency or serialization.
+- **Pure Go by default.** Without the `onnx` tag there is no cgo and no
+  external binary: the library cross-compiles and fits in a single static
+  binary (CLI, Lambda, sidecar...).
+- **Fast.** RE2 regexes run in guaranteed linear time, and the recognizers run
+  in parallel (goroutines). On the same 26 KB text, compared with the official
+  `presidio-analyzer` 2.2.366 image: **98 ms on a single core against
+  ~655 ms for Presidio** (~6.5×; Python uses one core), and 28 ms on 10 cores.
+  Method and full figures: [`docs/benchmark.md`](docs/benchmark.md).
+- **Faithful to the original.** Patterns and validation rules are extracted
+  from the Python code (through its syntax tree, not retyped by hand), and an
+  oracle corpus (`internal/testdata/oracle.jsonl`) taken from Presidio's tests
+  guards against regressions. The end-to-end harness compares span by span
+  with the official Presidio service, at every score level: **81/81 identical
+  spans**, plus 39/39 on a Unicode corpus (accented or Cyrillic letters glued
+  to values, non-breaking spaces, non-ASCII digits, accented emails). Every
+  non-NER entity of the default English service is covered. The 13 German
+  recognizers give the same types, positions and scores as Presidio's on 46/46
+  texts, the 3 Spanish ones on 16/16, the 5 Italian ones on 20/20.
+  Per-entity detail: [`docs/compatibility.md`](docs/compatibility.md).
+- **NER under control.** Where Presidio ships spaCy, PresidioGo offers opt-in
+  NER: WordPiece tokenizer and BIO aggregation in pure Go, BERT NER inference
+  through ONNX Runtime only if you turn on the build tag.
 
-## Limites (à connaître avant de l'adopter)
+## Limits (to know before adopting it)
 
-- **API figée depuis v1.0.0** : un changement cassant passerait par un module v2 (voir `CHANGELOG.md`).
-- **Couverture pays** : génériques, États-Unis, Royaume-Uni (NHS), France,
-  Allemagne, Espagne et Italie. Les autres pays que Presidio propose (Pologne,
-  Finlande, Suède…) ne sont pas encore portés.
-- **Téléphone** : niveaux de tolérance POSSIBLE et VALID seulement (VALID est le
-  défaut de Presidio). Chercher dans les 8 régions par défaut coûte cher en
-  mémoire ; `generic.WithPhoneRegions("FR")` réduit ce coût d'environ 8×.
-- **Contexte** : même fenêtre que Presidio (boost +0,35, 5 mots avant
-  l'entité sans compter les mots vides de spaCy, recherche par sous-chaîne mot
-  par mot), mais sur les mots tels qu'écrits alors que Presidio cherche dans
-  les lemmes de spaCy. La sous-chaîne couvre les pluriels réguliers (« cartes »
-  contient « carte ») ; une forme irrégulière peut ne pas déclencher le boost.
-  Le découpage en mots imite celui de spaCy (tirets, `/`, apostrophes selon la
-  langue) sans être identique. Mesuré contre Presidio : 38/38 textes anglais et
-  30/31 allemands, 16/16 espagnols et 17/19 italiens reçoivent le même boost
-  (en italien, les pluriels comme « patenti » ou « passaporti » ne contiennent
-  pas le mot de contexte, alors que leur lemme si).
-- **NER** : modèle BERT via ONNX au lieu de spaCy ; les entités ont les mêmes
-  noms mais ne sont pas comparées span par span.
+- **API stable since v1.0.0**: a breaking change would need a v2 module (see
+  [`CHANGELOG.md`](CHANGELOG.md)).
+- **Countries**: generic, United States, United Kingdom (NHS), France,
+  Germany, Spain and Italy. Presidio's other countries (Poland, Finland,
+  Sweden...) are not ported yet.
+- **Phone numbers**: POSSIBLE and VALID leniencies only (VALID is Presidio's
+  default). Searching the 8 default regions costs memory;
+  `generic.WithPhoneRegions("FR")` cuts that cost about 8×.
+- **Context**: the same window as Presidio (+0.35 boost, 5 words before the
+  entity not counting spaCy's stop words, substring match word by word), but
+  on words as written, where Presidio looks at spaCy's lemmas (base forms). A
+  substring covers regular plurals ("cards" contains "card"); an irregular form
+  may miss the boost. The word splitting mimics spaCy's (hyphens, `/`,
+  apostrophes depending on the language) without being identical. Measured
+  against Presidio: 38/38 English, 30/31 German, 16/16 Spanish and 17/19
+  Italian texts get the same boost (Italian plurals such as "patenti" or
+  "passaporti" do not contain the context word, their lemma does).
+- **NER**: a BERT model through ONNX instead of spaCy; the entities have the
+  same names but are not compared span by span.
 
-## Europe et RGPD
+## Europe and the GDPR
 
-PresidioGo est un outil qui aide à protéger des données personnelles ; il ne
-rend pas un traitement conforme à lui seul. Ce qu'il apporte, et ce qu'il ne
-fait pas :
+PresidioGo helps protect personal data; it does not make processing compliant
+on its own. What it brings, and what it does not:
 
-- **Les données restent chez vous.** L'analyse tourne dans votre processus :
-  aucun envoi à un service tiers pour cette étape. C'est cohérent avec la
-  protection des données dès la conception (art. 25) et la sécurité du
-  traitement (art. 32).
-- **Pseudonymiser n'est pas anonymiser.** `Replace`, `Mask` et `Redact` retirent
-  la valeur du texte. `Encrypt` est réversible avec la clé. `Hash` ajoute à
-  chaque entité un sel aléatoire de 32 octets, comme Presidio : on ne retrouve
-  pas un téléphone ou un NIR en essayant toutes les possibilités.
-  `HashWithSalt` donne un résultat stable (utile pour relier les documents d'une
-  même personne) ; le sel doit alors rester secret. Une donnée pseudonymisée reste une
-  donnée personnelle au sens du RGPD (considérant 26) ; seule une anonymisation
-  irréversible la fait sortir du champ du règlement.
-- **La détection n'est pas exhaustive.** Regex et checksums ne voient que ce qui
-  a un format. Un nom (sans le NER), une adresse postale ou une donnée de santé
-  écrite en toutes lettres passent à travers. Pour les données sensibles
-  (art. 9), prévoyez d'autres contrôles.
-- **France** : NIR, SIREN, SIRET, plaques et téléphones français, absents de
-  Presidio. L'usage du NIR est strictement encadré en France : le détecter aide
-  à le repérer là où il ne devrait pas être (logs, tickets, exports).
-- **Allemagne** : les 13 recognizers de Presidio (Steuer-ID, Personalausweis,
-  Rentenversicherungsnummer, KVNR, plaques, USt-IdNr…), avec leurs checksums.
-- **Espagne** : NIF (DNI) et NIE avec leur lettre de contrôle, et le passeport.
-- **Italie** : codice fiscale et partita IVA avec leur contrôle, permis de
-  conduire, carte d'identité (papier et CIE) et passeport.
-- **Reste de l'Europe** : couvert seulement pour l'IBAN (tous pays) et les
-  téléphones (régions DE et FR par défaut, et tout numéro au format
-  international `+CC`). Presidio propose aussi la Pologne, la Finlande et la
-  Suède : ce sont les prochains candidats au portage.
+- **The data stays with you.** The analysis runs in your process: nothing is
+  sent to a third party for this step. That fits data protection by design
+  (art. 25) and security of processing (art. 32).
+- **Pseudonymizing is not anonymizing.** `Replace`, `Mask` and `Redact` remove
+  the value from the text. `Encrypt` is reversible with the key. `Hash` adds a
+  random 32-byte salt to each entity, as Presidio does: a phone number or a
+  NIR cannot be found back by trying every possibility. `HashWithSalt` gives a
+  stable result (useful to link the documents of one person); the salt must
+  then stay secret. Pseudonymized data is still personal data under the GDPR
+  (recital 26); only irreversible anonymization takes it out of the
+  regulation's scope.
+- **Detection is not exhaustive.** Regexes and checksums only see what has a
+  format. A name (without NER), a postal address or health data written in
+  plain words slip through. For special categories of data (art. 9), plan
+  other controls.
+- **France**: NIR, SIREN, SIRET, license plates and French phone numbers,
+  which Presidio lacks. Use of the NIR is strictly regulated in France:
+  detecting it helps find it where it should not be (logs, tickets, exports).
+- **Germany**: Presidio's 13 recognizers (Steuer-ID, Personalausweis,
+  Rentenversicherungsnummer, KVNR, license plates, USt-IdNr...), with their
+  checksums.
+- **Spain**: NIF (DNI) and NIE with their check letter, and the passport.
+- **Italy**: codice fiscale and partita IVA with their checks, driver
+  license, identity card (paper and CIE) and passport.
+- **Rest of Europe**: covered only for IBAN (every country) and phone numbers
+  (DE and FR regions by default, and any number in international `+CC`
+  format). Presidio also covers Poland, Finland and Sweden: they are the next
+  candidates for porting.
 
-Cette section décrit le fonctionnement de l'outil ; ce n'est pas un avis
-juridique.
+This section describes how the tool behaves; it is not legal advice.
 
 ## Installation
 
-Go ≥ 1.26.
+Go 1.26 or later.
 
 ```sh
 go get github.com/YoLaub/PresidioGo
 ```
 
-C'est tout pour l'usage par défaut (regex + checksums + contexte, pur Go).
+That is all for the default use (regex + checksums + context, pure Go).
 
-### Démarrage rapide
+### Quick start
 
 ```go
 package main
@@ -210,15 +216,12 @@ import (
 )
 
 func main() {
-    eng, err := analyzer.New(
-        analyzer.WithRegistry(registry.Default("fr")),
-        analyzer.WithDefaultLanguage("fr"),
-    )
+    eng, err := analyzer.New(analyzer.WithRegistry(registry.Default("en")))
     if err != nil {
         panic(err)
     }
 
-    text := "Email : info@presidio.site, carte 4012-8888-8888-1881, IBAN GB29NWBK60161331926819"
+    text := "Email: info@presidio.site, card 4012-8888-8888-1881, IBAN GB29NWBK60161331926819"
 
     results, _ := eng.Analyze(context.Background(), text, analyzer.MinScore(0.4))
 
@@ -230,46 +233,46 @@ func main() {
 }
 ```
 
-Exemple complet exécutable : `go run ./examples/basic`.
+More runnable examples: `go run ./examples/basic`, and the examples on
+[pkg.go.dev](https://pkg.go.dev/github.com/YoLaub/PresidioGo).
 
-### NER (optionnel, tag `onnx`)
+### NER (optional, `onnx` tag)
 
-Le NER ajoute la détection de personnes, lieux et organisations via
-BERT-NER (modèle quantisé int8, ~110 Mo). Il nécessite cgo et ONNX Runtime :
+NER adds the detection of people, places and organizations through BERT NER
+(int8 quantized model, ~110 MB). It needs cgo and ONNX Runtime:
 
 ```sh
-# 1. Télécharger le modèle + onnxruntime 1.26.x
-./scripts/download-model.sh        # ou scripts/download-model.ps1 sous Windows
+# 1. Download the model and onnxruntime 1.26.x
+./scripts/download-model.sh        # or scripts/download-model.ps1 on Windows
 
-# 2. Indiquer la bibliothèque ONNX Runtime
-export ONNXRUNTIME_LIB=/chemin/vers/libonnxruntime.so
+# 2. Point to the ONNX Runtime library
+export ONNXRUNTIME_LIB=/path/to/libonnxruntime.so
 
-# 3. Compiler avec le tag
+# 3. Build with the tag
 go build -tags onnx ./...
 go run -tags onnx ./examples/ner
 ```
 
-Sans le tag, ces packages sont simplement absents du build : rien à installer,
-rien à configurer.
+Without the tag, these packages are simply left out of the build: nothing to
+install, nothing to configure.
 
-## Développement
+## Development
 
 ```sh
-go test ./...          # tests (TDD, corpus oracle)
+go test ./...          # tests (TDD, oracle corpus)
 golangci-lint run      # lint
 
-# Comparaison avec le service Presidio officiel
+# Comparison with the official Presidio service
 docker run -d --name presidio-analyzer-e2e -p 127.0.0.1:5002:3000 \
     ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366
-go run ./internal/oracleharness -report docs/compatibility.md   # E2E span par span
-go run ./internal/benchharness > docs/benchmark.md               # benchmark côte à côte
+go run ./internal/oracleharness -report docs/compatibility.md   # span-by-span E2E
+go run ./internal/benchharness > docs/benchmark.md               # side-by-side benchmark
 ```
 
-Statut : v1.0 — pipeline complet (analyzer, anonymizer,
-46 recognizers génériques/US/UK/FR/DE/ES/IT, NER ONNX optionnel, harness E2E et
-benchmark contre Presidio). Feuille de route : `docs/PLAN.md`, fiches par
-feature : `docs/index/`.
+Status: v1.0. Full pipeline (analyzer, anonymizer, 46 generic/US/UK/FR/DE/ES/IT
+recognizers, optional ONNX NER, E2E harness and benchmark against Presidio).
+Changes: [`CHANGELOG.md`](CHANGELOG.md). Per-feature notes: `docs/index/`.
 
-## Licence
+## License
 
-MIT — dérivé de l'architecture de Microsoft Presidio (MIT).
+MIT. Derived from the architecture of Presidio (MIT).

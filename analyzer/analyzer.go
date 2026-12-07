@@ -60,11 +60,11 @@ func New(opts ...Option) (*Engine, error) {
 		opt(e)
 	}
 	if e.registry == nil {
-		return nil, errors.New("analyzer: un registry est requis (WithRegistry)")
+		return nil, errors.New("analyzer: a registry is required (WithRegistry)")
 	}
 	if e.nlpEngine != nil {
 		if err := e.nlpEngine.Load(); err != nil {
-			return nil, fmt.Errorf("analyzer: chargement du moteur NLP : %w", err)
+			return nil, fmt.Errorf("analyzer: loading the NLP engine: %w", err)
 		}
 	}
 	return e, nil
@@ -106,7 +106,7 @@ func (e *Engine) Analyze(ctx context.Context, text string, opts ...CallOption) (
 	if e.nlpEngine != nil {
 		var err error
 		if artifacts, err = e.nlpEngine.Process(ctx, text, cfg.language); err != nil {
-			return nil, fmt.Errorf("analyzer: moteur NLP : %w", err)
+			return nil, fmt.Errorf("analyzer: NLP engine: %w", err)
 		}
 	}
 
@@ -128,7 +128,7 @@ func (e *Engine) Analyze(ctx context.Context, text string, opts ...CallOption) (
 	var results []pii.Result
 	for i, rec := range recognizers {
 		if errs[i] != nil {
-			return nil, fmt.Errorf("analyzer: %s : %w", rec.Name(), errs[i])
+			return nil, fmt.Errorf("analyzer: %s: %w", rec.Name(), errs[i])
 		}
 		results = append(results, perRec[i]...)
 	}
