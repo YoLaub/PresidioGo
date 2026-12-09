@@ -129,7 +129,7 @@ func NewLicensePlate(language string) *recognizer.PatternRecognizer {
 }
 
 // NewPhone detects French phone numbers (FR_PHONE_NUMBER), national
-// (06 01 02 03 04) and international (+33 6 ...) formats.
+// (06 01 02 03 04) and international (+33 6 ..., +33 (0)6 ...) formats.
 func NewPhone(language string) *recognizer.PatternRecognizer {
 	return must("FrPhoneRecognizer", "FR_PHONE_NUMBER", language, []pii.Pattern{
 		{
@@ -138,8 +138,9 @@ func NewPhone(language string) *recognizer.PatternRecognizer {
 			Score: 0.4,
 		},
 		{
-			Name:  "Téléphone international",
-			Regex: regexp.MustCompile(`(?:\+33|0033)` + dsp + `[1-9](?:` + dsp + `\d{2}){4}\b`),
+			Name: "Téléphone international",
+			// The trunk prefix is often kept in brackets: +33 (0)6 ...
+			Regex: regexp.MustCompile(`(?:\+33|0033)` + dsp + `(?:\(0\)` + dsp + `)?[1-9](?:` + dsp + `\d{2}){4}\b`),
 			Score: 0.5,
 		},
 	},

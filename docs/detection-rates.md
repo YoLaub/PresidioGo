@@ -39,7 +39,7 @@ below.
 | `PERSON` | 292 | 0.0 % | 0.0 % | 100.0 % | 0.0 % |
 | `LOCATION` | 137 | 0.0 % | 0.0 % | 100.0 % | 0.0 % |
 | `EMAIL_ADDRESS` | 93 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
-| `FR_PHONE_NUMBER` | 145 | 99.3 % | 0.7 % | 0.0 % | 99.3 % |
+| `FR_PHONE_NUMBER` | 145 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_NIR` | 55 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIREN` | 72 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
@@ -64,7 +64,7 @@ False positives (detections on text that holds no personal data), over 500 texts
 | `PERSON` | 292 | 0.0 % | 0.0 % | 100.0 % | 0.0 % |
 | `LOCATION` | 137 | 0.0 % | 0.0 % | 100.0 % | 0.0 % |
 | `EMAIL_ADDRESS` | 93 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
-| `FR_PHONE_NUMBER` | 145 | 99.3 % | 0.7 % | 0.0 % | 99.3 % |
+| `FR_PHONE_NUMBER` | 145 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_NIR` | 55 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIREN` | 72 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
@@ -95,8 +95,7 @@ False positives (detections on text that holds no personal data), over 500 texts
 - **Pre-2009 license plates (`1234 AB 29`) are found** with the current
   `AB-123-CD` format. A date in capitals with a two-digit year
   (`12 MAR 24`) has the same shape and is masked as a plate.
-- **`+33 (0)6 …` leaks its first characters**: the number is found without
-  the `+33 (0)` prefix.
+- **`+33 (0)6 …` is found whole**, trunk prefix in brackets included.
 - **Random 9- and 14-digit numbers pass Luhn one time in ten** and are then
   reported as SIREN or SIRET with the highest score (1.0), like in Presidio: a
   valid checksum raises a match to the maximum score. A threshold does not
@@ -132,7 +131,7 @@ with another runtime version.
 | `PERSON` | 292 | 81.8 % | 4.5 % | 13.7 % | 76.4 % |
 | `LOCATION` | 137 | 89.8 % | 8.8 % | 1.5 % | 51.8 % |
 | `EMAIL_ADDRESS` | 93 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
-| `FR_PHONE_NUMBER` | 145 | 99.3 % | 0.7 % | 0.0 % | 99.3 % |
+| `FR_PHONE_NUMBER` | 145 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_NIR` | 55 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIREN` | 72 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
@@ -161,7 +160,7 @@ False positives (detections on text that holds no personal data), over 500 texts
 | `PERSON` | 292 | 89.0 % | 0.7 % | 10.3 % | 85.3 % |
 | `LOCATION` | 137 | 100.0 % | 0.0 % | 0.0 % | 87.6 % |
 | `EMAIL_ADDRESS` | 93 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
-| `FR_PHONE_NUMBER` | 145 | 99.3 % | 0.7 % | 0.0 % | 99.3 % |
+| `FR_PHONE_NUMBER` | 145 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_NIR` | 55 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIREN` | 72 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
