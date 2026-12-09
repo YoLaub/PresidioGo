@@ -43,8 +43,8 @@ below.
 | `FR_NIR` | 55 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIREN` | 72 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
-| `IBAN_CODE` | 58 | 72.4 % | 0.0 % | 27.6 % | 72.4 % |
-| `CREDIT_CARD` | 59 | 96.6 % | 0.0 % | 3.4 % | 89.8 % |
+| `IBAN_CODE` | 58 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
+| `CREDIT_CARD` | 59 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_LICENSE_PLATE` | 69 | 73.9 % | 0.0 % | 26.1 % | 73.9 % |
 | `IP_ADDRESS` | 51 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 
@@ -68,8 +68,8 @@ False positives (detections on text that holds no personal data), over 500 texts
 | `FR_NIR` | 55 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIREN` | 72 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
-| `IBAN_CODE` | 58 | 72.4 % | 0.0 % | 27.6 % | 72.4 % |
-| `CREDIT_CARD` | 59 | 96.6 % | 0.0 % | 3.4 % | 89.8 % |
+| `IBAN_CODE` | 58 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
+| `CREDIT_CARD` | 59 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_LICENSE_PLATE` | 69 | 73.9 % | 0.0 % | 26.1 % | 73.9 % |
 | `IP_ADDRESS` | 51 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 
@@ -88,9 +88,10 @@ False positives (detections on text that holds no personal data), over 500 texts
 
 - **Names and places are not detected without NER**: regexes cannot find
   them. See the NER section below, or plan other controls.
-- **IBANs grouped with no-break spaces are missed** (all of them), as in
-  Presidio (data-privacy-stack/presidio#2438). Card numbers grouped the same
-  way are masked under another type, or missed.
+- **Numbers grouped with no-break spaces are found** (IBANs, cards, NIR,
+  SIREN, SIRET, phone numbers). Presidio misses them
+  (data-privacy-stack/presidio#2438); PresidioGo accepts U+00A0 and U+202F
+  wherever it accepts a space.
 - **Pre-2009 license plates (`1234 AB 29`) are not detected**: only the
   current `AB-123-CD` format is.
 - **`+33 (0)6 …` leaks its first characters**: the number is found without
@@ -134,8 +135,8 @@ with another runtime version.
 | `FR_NIR` | 55 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIREN` | 72 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
-| `IBAN_CODE` | 58 | 72.4 % | 0.0 % | 27.6 % | 72.4 % |
-| `CREDIT_CARD` | 59 | 96.6 % | 0.0 % | 3.4 % | 89.8 % |
+| `IBAN_CODE` | 58 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
+| `CREDIT_CARD` | 59 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_LICENSE_PLATE` | 69 | 73.9 % | 5.8 % | 20.3 % | 73.9 % |
 | `IP_ADDRESS` | 51 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 
@@ -163,8 +164,8 @@ False positives (detections on text that holds no personal data), over 500 texts
 | `FR_NIR` | 55 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIREN` | 72 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
-| `IBAN_CODE` | 58 | 72.4 % | 0.0 % | 27.6 % | 72.4 % |
-| `CREDIT_CARD` | 59 | 96.6 % | 0.0 % | 3.4 % | 89.8 % |
+| `IBAN_CODE` | 58 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
+| `CREDIT_CARD` | 59 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `FR_LICENSE_PLATE` | 69 | 73.9 % | 0.0 % | 26.1 % | 73.9 % |
 | `IP_ADDRESS` | 51 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 

@@ -17,12 +17,16 @@ const (
 	ibanScore   = 0.5
 )
 
-var ibanSeparators = strings.NewReplacer("-", "", " ", "")
+var ibanSeparators = strings.NewReplacer("-", "", " ", "", "\u00a0", "", "\u202f", "")
+
+// isIbanSeparator accepts Presidio's space and dash, plus the no-break spaces
+// (U+00A0, U+202F) word processors put between groups, which Presidio misses.
+func isIbanSeparator(r rune) bool { return r == ' ' || r == '-' || r == '\u00a0' || r == '\u202f' }
 
 var ibanContext = []string{"iban", "bank", "transaction"}
 
 // IBANRecognizer detects IBANs (IBAN_CODE) like Presidio's IbanRecognizer:
-// groups of four may be separated by spaces or dashes, the check digits must
+// groups of four may be separated by spaces, no-break spaces or dashes, the check digits must
 // pass ISO 7064 mod 97-10 and the country format must match. When a match
 // ends with extra characters ("DE89… 2 days"), shorter variants are tried.
 type IBANRecognizer struct{ language string }
@@ -116,7 +120,7 @@ func ibanMatchAt(t []rune, i int) ([3]int, bool) {
 // readIbanBlock reads [ -]?[A-Z0-9]{4} at p. The separator is greedy, and
 // without it the block cannot start on a separator, so the read is unique.
 func readIbanBlock(t []rune, p int) (int, bool) {
-	if p < len(t) && (t[p] == ' ' || t[p] == '-') {
+	if p < len(t) && isIbanSeparator(t[p]) {
 		p++
 	}
 	if p+4 > len(t) {
@@ -134,7 +138,7 @@ func readIbanBlock(t []rune, p int) (int, bool) {
 // p in Python's order: 3, 2 then 1 characters, then absent.
 func ibanTailEnds(t []rune, p int) []int {
 	q := p
-	if q < len(t) && (t[q] == ' ' || t[q] == '-') {
+	if q < len(t) && isIbanSeparator(t[q]) {
 		q++
 	}
 	run := 0

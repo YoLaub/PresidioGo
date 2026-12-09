@@ -35,6 +35,15 @@ var excluded = map[string]bool{
 	"ABA_ROUTING_NUMBER": true, "US_NPI": true, "US_MBI": true,
 }
 
+// deliberate lists, per case id, the entity Go finds on purpose where Presidio
+// misses it: values grouped with no-break spaces (presidio#2438). They are
+// printed but left out of the agreement count.
+var deliberate = map[string]string{
+	"nbsp-card":  "CREDIT_CARD",
+	"nnbsp-card": "CREDIT_CARD",
+	"nbsp-iban":  "IBAN_CODE",
+}
+
 type oracleCase struct {
 	ID       string `json:"id"`
 	Language string `json:"language"`
@@ -117,6 +126,10 @@ func main() {
 			}
 		}
 		for s := range goSet {
+			if deliberate[c.ID] == s.entity && !pySet[s] {
+				fmt.Printf("  [%s] Go seul, voulu : %s [%d:%d]\n", c.ID, s.entity, s.start, s.end)
+				continue
+			}
 			total++
 			stats.add(s.entity, pySet[s])
 			if pySet[s] {
