@@ -264,8 +264,9 @@ Le NER ajoute la détection de personnes, lieux et organisations via
 BERT-NER (modèle quantisé int8, ~110 Mo). Il nécessite cgo et ONNX Runtime :
 
 ```sh
-# 1. Télécharger le modèle + onnxruntime 1.26.x
-./scripts/download-model.sh        # ou scripts/download-model.ps1 sous Windows
+# 1. Télécharger le modèle + onnxruntime 1.26.x (Linux x64, macOS)
+./scripts/download-model.sh               # modèle anglais, ou scripts/download-model.ps1 sous Windows
+./scripts/download-model.sh multilingual  # français et 9 autres langues (~180 Mo)
 
 # 2. Indiquer la bibliothèque ONNX Runtime
 export ONNXRUNTIME_LIB=/chemin/vers/libonnxruntime.so
@@ -274,6 +275,12 @@ export ONNXRUNTIME_LIB=/chemin/vers/libonnxruntime.so
 go build -tags onnx ./...
 go run -tags onnx ./examples/ner
 ```
+
+Pour du texte français, prendre le modèle multilingue (`onnx.New("models/bert-ner-multilingual")`) :
+sur le [corpus français](docs/detection-rates.md), il masque 89 % des noms au
+lieu de 82 %, et étiquette à tort 8 mots ordinaires comme organisations au
+lieu de 257. Comme le modèle anglais, il s'appuie sur les majuscules : les
+noms écrits en minuscules passent le plus souvent.
 
 Sans le tag, ces packages sont simplement absents du build : rien à installer,
 rien à configurer.
