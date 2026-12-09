@@ -19,4 +19,5 @@ decisions:
 
 **Found**: IBAN with NBSP missed 100 %, FNI plates missed, `+33 (0)` leaks
 its prefix, random 9/14-digit numbers passing Luhn reported as SIREN/SIRET
-at 1.0. Not fixed here (measure only).
+at 1.0. The first three are fixed in v1.1.0 (see okf-032); the Luhn false
+positives are kept: lowering the score would miss bare SIRENs.

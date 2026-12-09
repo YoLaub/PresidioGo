@@ -82,7 +82,7 @@ englobe l'URL `example.org`.
 | Génériques | `CREDIT_CARD` (Luhn), `EMAIL_ADDRESS`, `IBAN_CODE` (mod-97), `IP_ADDRESS` (v4/v6), `URL`, `MAC_ADDRESS`, `CRYPTO` (base58check, bech32), `PHONE_NUMBER` (règles libphonenumber, multi-pays), `DATE_TIME` (dont ISO 8601), `UUID` |
 | États-Unis | `US_SSN`, `US_ITIN`, `US_PASSPORT`, `US_DRIVER_LICENSE`, `US_BANK_NUMBER`, `ABA_ROUTING_NUMBER`, `US_NPI` (Luhn), `US_MBI`, `MEDICAL_LICENSE` (DEA) |
 | Royaume-Uni | `UK_NHS` (mod-11) |
-| France | `FR_NIR` (clé 97, Corse incluse), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV), `FR_PHONE_NUMBER` |
+| France | `FR_NIR` (clé 97, Corse incluse), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV et FNI), `FR_PHONE_NUMBER` |
 | Allemagne | `DE_TAX_ID` (MOD 11,10), `DE_TAX_NUMBER`, `DE_PASSPORT` et `DE_ID_CARD` (ICAO 9303), `DE_SOCIAL_SECURITY` (VKVV), `DE_HEALTH_INSURANCE` (SGB V), `DE_KFZ`, `DE_HANDELSREGISTER`, `DE_PLZ`, `DE_LANR`, `DE_BSNR`, `DE_VAT_ID`, `DE_FUEHRERSCHEIN` |
 | Espagne | `ES_NIF` et `ES_NIE` (lettre de contrôle mod 23), `ES_PASSPORT` (désactivé par défaut, comme chez Presidio) |
 | Italie | `IT_FISCAL_CODE` (caractère de contrôle), `IT_VAT_CODE` (chiffre de contrôle), `IT_DRIVER_LICENSE`, `IT_IDENTITY_CARD`, `IT_PASSPORT` |

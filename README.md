@@ -88,7 +88,7 @@ tag). Overlaps are settled by score: `FR_PHONE_NUMBER` (0.75) beats
 | Generic | `CREDIT_CARD` (Luhn), `EMAIL_ADDRESS`, `IBAN_CODE` (mod 97), `IP_ADDRESS` (v4/v6), `URL`, `MAC_ADDRESS`, `CRYPTO` (base58check, bech32), `PHONE_NUMBER` (libphonenumber rules, many countries), `DATE_TIME` (ISO 8601 included), `UUID` |
 | United States | `US_SSN`, `US_ITIN`, `US_PASSPORT`, `US_DRIVER_LICENSE`, `US_BANK_NUMBER`, `ABA_ROUTING_NUMBER`, `US_NPI` (Luhn), `US_MBI`, `MEDICAL_LICENSE` (DEA) |
 | United Kingdom | `UK_NHS` (mod 11) |
-| France | `FR_NIR` (key 97, Corsica included), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV), `FR_PHONE_NUMBER` |
+| France | `FR_NIR` (key 97, Corsica included), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV and pre-2009 FNI), `FR_PHONE_NUMBER` |
 | Germany | `DE_TAX_ID` (MOD 11,10), `DE_TAX_NUMBER`, `DE_PASSPORT` and `DE_ID_CARD` (ICAO 9303), `DE_SOCIAL_SECURITY` (VKVV), `DE_HEALTH_INSURANCE` (SGB V), `DE_KFZ`, `DE_HANDELSREGISTER`, `DE_PLZ`, `DE_LANR`, `DE_BSNR`, `DE_VAT_ID`, `DE_FUEHRERSCHEIN` |
 | Spain | `ES_NIF` and `ES_NIE` (mod 23 check letter), `ES_PASSPORT` (off by default, as in Presidio) |
 | Italy | `IT_FISCAL_CODE` (check character), `IT_VAT_CODE` (check digit), `IT_DRIVER_LICENSE`, `IT_IDENTITY_CARD`, `IT_PASSPORT` |
