@@ -124,7 +124,9 @@ paying an HTTP round trip per analysis. PresidioGo turns that around:
   guards against regressions. The end-to-end harness compares span by span
   with the official Presidio service, at every score level: **81/81 identical
   spans**, plus 39/39 on a Unicode corpus (accented or Cyrillic letters glued
-  to values, non-breaking spaces, non-ASCII digits, accented emails). Every
+  to values, non-breaking spaces, non-ASCII digits, accented emails). One deliberate
+  difference: PresidioGo also finds cards and IBANs grouped with non-breaking
+  spaces, which Presidio misses. Every
   non-NER entity of the default English service is covered. The 13 German
   recognizers give the same types, positions and scores as Presidio's on 46/46
   texts, the 3 Spanish ones on 16/16, the 5 Italian ones on 20/20.

@@ -118,7 +118,9 @@ le modèle :
   non-régression. Le harness E2E compare span par span avec le service
   Presidio officiel, à tous les niveaux de score : **81/81 spans identiques**,
   plus 39/39 sur un corpus Unicode (lettres accentuées ou cyrilliques collées aux
-  valeurs, espaces insécables, chiffres non ASCII, emails accentués). Toutes les
+  valeurs, espaces insécables, chiffres non ASCII, emails accentués). Seul écart, voulu :
+  PresidioGo trouve aussi les cartes et IBAN groupés par des espaces insécables,
+  que Presidio rate. Toutes les
   entités non-NER du service anglais par défaut sont couvertes. Les 13
   recognizers allemands donnent les mêmes types, positions et scores que ceux de
   Presidio sur 46/46 textes, les 3 espagnols sur 16/16, les 5 italiens sur 20/20.
