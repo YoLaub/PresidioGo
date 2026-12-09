@@ -174,6 +174,9 @@ on its own. What it brings, and what it does not:
 - **LLMs**: `Pseudonymize` hides direct identifiers from an LLM provider and
   `Restore` puts them back in its answer. The provider sees `<PERSON_1>`, not
   the name; you still hold personal data, in the vault.
+- **Accountability** (art. 5(2), 30): `result.Audit()` counts what was masked, per
+  entity type and operator, without values or positions: it can go to logs or
+  to a periodic report (`Audit.Add` totals many calls).
 - **Detection is not exhaustive.** Regexes and checksums only see what has a
   format. A name (without NER), a postal address or health data written in
   plain words slip through. For special categories of data (art. 9), plan

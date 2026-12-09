@@ -22,12 +22,15 @@ anonymizer func NewVault
 anonymizer func OpenVault
 anonymizer func Redact
 anonymizer func Replace
+anonymizer method Audit.Add
 anonymizer method Engine.Anonymize
 anonymizer method Engine.Deanonymize
 anonymizer method Engine.Pseudonymize
+anonymizer method Result.Audit
 anonymizer method Vault.Len
 anonymizer method Vault.Restore
 anonymizer method Vault.Seal
+anonymizer type Audit
 anonymizer type Engine
 anonymizer type Item
 anonymizer type Operator

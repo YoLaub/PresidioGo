@@ -170,6 +170,9 @@ fait pas :
 - **LLM** : `Pseudonymize` cache les identifiants directs au fournisseur du LLM
   et `Restore` les remet dans sa réponse. Le fournisseur voit `<PERSON_1>`, pas
   le nom ; vous détenez toujours une donnée personnelle, dans le coffre.
+- **Responsabilité** (art. 5(2), 30) : `result.Audit()` compte ce qui a été masqué,
+  par type d.entité et par opérateur, sans valeur ni position : il peut aller
+  dans les logs ou dans un rapport périodique (`Audit.Add` additionne les appels).
 - **La détection n'est pas exhaustive.** Regex et checksums ne voient que ce qui
   a un format. Un nom (sans le NER), une adresse postale ou une donnée de santé
   écrite en toutes lettres passent à travers. Pour les données sensibles
