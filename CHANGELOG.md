@@ -6,6 +6,8 @@ from 1.0.0 on, a breaking change to the public API needs a new major version.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-09
+
 ### Added
 
 - `Engine.Pseudonymize` and `Vault`: consistent pseudonyms (`<PERSON_1>`) for a whole
@@ -18,6 +20,14 @@ from 1.0.0 on, a breaking change to the public API needs a new major version.
 - `scripts/download-model.sh multilingual` (and `.ps1 multilingual`): a NER model for French and 9
   other languages, measured against the English one on the French corpus. The `.sh` script
   now also fetches onnxruntime for macOS.
+- `FR_LICENSE_PLATE` also finds plates issued before 2009 (FNI, `1234 AB 29`).
+
+### Fixed
+
+- Numbers grouped with no-break spaces (U+00A0, U+202F), as pasted from a word processor, are
+  found: IBANs, cards, NIR, SIREN, SIRET and French phone numbers. Presidio misses them
+  (data-privacy-stack/presidio#2438), so this is a deliberate difference from Presidio.
+- `FR_PHONE_NUMBER` covers the whole of `+33 (0)6 ...`; the prefix used to stay in clear.
 
 ## [1.0.1] - 2026-12-04
 
@@ -128,7 +138,8 @@ First tagged preview.
 
 - Case-insensitive pattern matching like Presidio's.
 
-[Unreleased]: https://github.com/YoLaub/PresidioGo/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/YoLaub/PresidioGo/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/YoLaub/PresidioGo/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/YoLaub/PresidioGo/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/YoLaub/PresidioGo/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/YoLaub/PresidioGo/compare/v0.4.1...v0.5.0
