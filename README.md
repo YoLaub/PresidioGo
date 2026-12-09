@@ -171,6 +171,9 @@ on its own. What it brings, and what it does not:
   then stay secret. Pseudonymized data is still personal data under the GDPR
   (recital 26); only irreversible anonymization takes it out of the
   regulation's scope.
+- **LLMs**: `Pseudonymize` hides direct identifiers from an LLM provider and
+  `Restore` puts them back in its answer. The provider sees `<PERSON_1>`, not
+  the name; you still hold personal data, in the vault.
 - **Detection is not exhaustive.** Regexes and checksums only see what has a
   format. A name (without NER), a postal address or health data written in
   plain words slip through. For special categories of data (art. 9), plan
@@ -235,6 +238,25 @@ func main() {
 
 More runnable examples: `go run ./examples/basic`, and the examples on
 [pkg.go.dev](https://pkg.go.dev/github.com/YoLaub/PresidioGo).
+
+### Pseudonymize before an LLM
+
+To send a text to an LLM without the personal data, use `Pseudonymize` with a
+`Vault`. The same value gets the same pseudonym (`<PERSON_1>`) for the whole
+conversation, so the LLM can still reason about who is who, and `Restore`
+puts the real values back in its answer, wherever they appear:
+
+```go
+vault := anonymizer.NewVault() // one per conversation
+out, _ := anonymizer.New().Pseudonymize(text, results, vault)
+// send out.Text to the LLM ... then:
+fmt.Println(vault.Restore(answer))
+```
+
+The vault keeps the original values in memory. `vault.Seal(key)` and
+`anonymizer.OpenVault(sealed, key)` store it encrypted (AES-GCM) between two
+requests. The match is exact: `06 12 34 56 78` and `0612345678` get two
+pseudonyms.
 
 ### NER (optional, `onnx` tag)
 

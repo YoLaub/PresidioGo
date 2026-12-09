@@ -167,6 +167,9 @@ fait pas :
   même personne) ; le sel doit alors rester secret. Une donnée pseudonymisée reste une
   donnée personnelle au sens du RGPD (considérant 26) ; seule une anonymisation
   irréversible la fait sortir du champ du règlement.
+- **LLM** : `Pseudonymize` cache les identifiants directs au fournisseur du LLM
+  et `Restore` les remet dans sa réponse. Le fournisseur voit `<PERSON_1>`, pas
+  le nom ; vous détenez toujours une donnée personnelle, dans le coffre.
 - **La détection n'est pas exhaustive.** Regex et checksums ne voient que ce qui
   a un format. Un nom (sans le NER), une adresse postale ou une donnée de santé
   écrite en toutes lettres passent à travers. Pour les données sensibles
@@ -233,6 +236,26 @@ func main() {
 ```
 
 Exemple complet exécutable : `go run ./examples/basic`.
+
+### Pseudonymiser avant un LLM
+
+Pour envoyer un texte à un LLM sans les données personnelles, utiliser
+`Pseudonymize` avec un `Vault`. Une même valeur garde le même pseudonyme
+(`<PERSON_1>`) pendant toute la conversation, le LLM peut donc encore savoir
+qui est qui, et `Restore` remet les vraies valeurs dans sa réponse, où
+qu'elles soient :
+
+```go
+vault := anonymizer.NewVault() // un par conversation
+out, _ := anonymizer.New().Pseudonymize(text, results, vault)
+// envoyer out.Text au LLM… puis :
+fmt.Println(vault.Restore(answer))
+```
+
+Le coffre garde les valeurs d'origine en mémoire. `vault.Seal(key)` et
+`anonymizer.OpenVault(sealed, key)` le stockent chiffré (AES-GCM) entre deux
+requêtes. La correspondance est exacte : `06 12 34 56 78` et `0612345678`
+reçoivent deux pseudonymes.
 
 ### NER (optionnel, tag `onnx`)
 

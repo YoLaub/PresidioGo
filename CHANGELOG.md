@@ -4,6 +4,14 @@ All notable changes to PresidioGo. Versions follow [Semantic Versioning](https:/
 from 1.0.0 on, a breaking change to the public API needs a new major version.
 `internal/apicheck` lists every exported name and fails when that list changes.
 
+## [Unreleased]
+
+### Added
+
+- `Engine.Pseudonymize` and `Vault`: consistent pseudonyms (`<PERSON_1>`) for a whole
+  conversation, `Vault.Restore` to put the values back in any text (an LLM answer),
+  `Vault.Seal` and `OpenVault` to store the vault encrypted with AES-GCM.
+
 ## [1.0.1] - 2026-12-04
 
 ### Changed
@@ -113,6 +121,7 @@ First tagged preview.
 
 - Case-insensitive pattern matching like Presidio's.
 
+[Unreleased]: https://github.com/YoLaub/PresidioGo/compare/v1.0.1...HEAD
 [1.0.1]: https://github.com/YoLaub/PresidioGo/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/YoLaub/PresidioGo/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/YoLaub/PresidioGo/compare/v0.4.1...v0.5.0
