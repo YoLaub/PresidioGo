@@ -82,7 +82,7 @@ englobe l'URL `example.org`.
 | Génériques | `CREDIT_CARD` (Luhn), `EMAIL_ADDRESS`, `IBAN_CODE` (mod-97), `IP_ADDRESS` (v4/v6), `URL`, `MAC_ADDRESS`, `CRYPTO` (base58check, bech32), `PHONE_NUMBER` (règles libphonenumber, multi-pays), `DATE_TIME` (dont ISO 8601), `UUID` |
 | États-Unis | `US_SSN`, `US_ITIN`, `US_PASSPORT`, `US_DRIVER_LICENSE`, `US_BANK_NUMBER`, `ABA_ROUTING_NUMBER`, `US_NPI` (Luhn), `US_MBI`, `MEDICAL_LICENSE` (DEA) |
 | Royaume-Uni | `UK_NHS` (mod-11) |
-| France | `FR_NIR` (clé 97, Corse incluse), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV), `FR_PHONE_NUMBER` |
+| France | `FR_NIR` (clé 97, Corse incluse), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV et FNI), `FR_PHONE_NUMBER` |
 | Allemagne | `DE_TAX_ID` (MOD 11,10), `DE_TAX_NUMBER`, `DE_PASSPORT` et `DE_ID_CARD` (ICAO 9303), `DE_SOCIAL_SECURITY` (VKVV), `DE_HEALTH_INSURANCE` (SGB V), `DE_KFZ`, `DE_HANDELSREGISTER`, `DE_PLZ`, `DE_LANR`, `DE_BSNR`, `DE_VAT_ID`, `DE_FUEHRERSCHEIN` |
 | Espagne | `ES_NIF` et `ES_NIE` (lettre de contrôle mod 23), `ES_PASSPORT` (désactivé par défaut, comme chez Presidio) |
 | Italie | `IT_FISCAL_CODE` (caractère de contrôle), `IT_VAT_CODE` (chiffre de contrôle), `IT_DRIVER_LICENSE`, `IT_IDENTITY_CARD`, `IT_PASSPORT` |
@@ -118,7 +118,9 @@ le modèle :
   non-régression. Le harness E2E compare span par span avec le service
   Presidio officiel, à tous les niveaux de score : **81/81 spans identiques**,
   plus 39/39 sur un corpus Unicode (lettres accentuées ou cyrilliques collées aux
-  valeurs, espaces insécables, chiffres non ASCII, emails accentués). Toutes les
+  valeurs, espaces insécables, chiffres non ASCII, emails accentués). Seul écart, voulu :
+  PresidioGo trouve aussi les cartes et IBAN groupés par des espaces insécables,
+  que Presidio rate. Toutes les
   entités non-NER du service anglais par défaut sont couvertes. Les 13
   recognizers allemands donnent les mêmes types, positions et scores que ceux de
   Presidio sur 46/46 textes, les 3 espagnols sur 16/16, les 5 italiens sur 20/20.
@@ -167,10 +169,17 @@ fait pas :
   même personne) ; le sel doit alors rester secret. Une donnée pseudonymisée reste une
   donnée personnelle au sens du RGPD (considérant 26) ; seule une anonymisation
   irréversible la fait sortir du champ du règlement.
+- **LLM** : `Pseudonymize` cache les identifiants directs au fournisseur du LLM
+  et `Restore` les remet dans sa réponse. Le fournisseur voit `<PERSON_1>`, pas
+  le nom ; vous détenez toujours une donnée personnelle, dans le coffre.
+- **Responsabilité** (art. 5(2), 30) : `result.Audit()` compte ce qui a été masqué,
+  par type d.entité et par opérateur, sans valeur ni position : il peut aller
+  dans les logs ou dans un rapport périodique (`Audit.Add` additionne les appels).
 - **La détection n'est pas exhaustive.** Regex et checksums ne voient que ce qui
   a un format. Un nom (sans le NER), une adresse postale ou une donnée de santé
   écrite en toutes lettres passent à travers. Pour les données sensibles
   (art. 9), prévoyez d'autres contrôles.
+  Taux mesurés par entité sur du texte français (en anglais) : [docs/detection-rates.md](docs/detection-rates.md).
 - **France** : NIR, SIREN, SIRET, plaques et téléphones français, absents de
   Presidio. L'usage du NIR est strictement encadré en France : le détecter aide
   à le repérer là où il ne devrait pas être (logs, tickets, exports).
@@ -234,14 +243,35 @@ func main() {
 
 Exemple complet exécutable : `go run ./examples/basic`.
 
+### Pseudonymiser avant un LLM
+
+Pour envoyer un texte à un LLM sans les données personnelles, utiliser
+`Pseudonymize` avec un `Vault`. Une même valeur garde le même pseudonyme
+(`<PERSON_1>`) pendant toute la conversation, le LLM peut donc encore savoir
+qui est qui, et `Restore` remet les vraies valeurs dans sa réponse, où
+qu'elles soient :
+
+```go
+vault := anonymizer.NewVault() // un par conversation
+out, _ := anonymizer.New().Pseudonymize(text, results, vault)
+// envoyer out.Text au LLM… puis :
+fmt.Println(vault.Restore(answer))
+```
+
+Le coffre garde les valeurs d'origine en mémoire. `vault.Seal(key)` et
+`anonymizer.OpenVault(sealed, key)` le stockent chiffré (AES-GCM) entre deux
+requêtes. La correspondance est exacte : `06 12 34 56 78` et `0612345678`
+reçoivent deux pseudonymes.
+
 ### NER (optionnel, tag `onnx`)
 
 Le NER ajoute la détection de personnes, lieux et organisations via
 BERT-NER (modèle quantisé int8, ~110 Mo). Il nécessite cgo et ONNX Runtime :
 
 ```sh
-# 1. Télécharger le modèle + onnxruntime 1.26.x
-./scripts/download-model.sh        # ou scripts/download-model.ps1 sous Windows
+# 1. Télécharger le modèle + onnxruntime 1.26.x (Linux x64, macOS)
+./scripts/download-model.sh               # modèle anglais, ou scripts/download-model.ps1 sous Windows
+./scripts/download-model.sh multilingual  # français et 9 autres langues (~180 Mo)
 
 # 2. Indiquer la bibliothèque ONNX Runtime
 export ONNXRUNTIME_LIB=/chemin/vers/libonnxruntime.so
@@ -250,6 +280,12 @@ export ONNXRUNTIME_LIB=/chemin/vers/libonnxruntime.so
 go build -tags onnx ./...
 go run -tags onnx ./examples/ner
 ```
+
+Pour du texte français, prendre le modèle multilingue (`onnx.New("models/bert-ner-multilingual")`) :
+sur le [corpus français](docs/detection-rates.md), il masque 89 % des noms au
+lieu de 82 %, et étiquette à tort 8 mots ordinaires comme organisations au
+lieu de 257. Comme le modèle anglais, il s'appuie sur les majuscules : les
+noms écrits en minuscules passent le plus souvent.
 
 Sans le tag, ces packages sont simplement absents du build : rien à installer,
 rien à configurer.

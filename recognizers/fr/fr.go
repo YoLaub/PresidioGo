@@ -32,8 +32,19 @@ func must(name, entity, language string, patterns []pii.Pattern, opts ...recogni
 	return r
 }
 
+// Word processors group digits with no-break spaces: every separator below
+// also accepts them.
+const (
+	nbsp       = "\u00a0"
+	narrowNbsp = "\u202f"
+	// sp is an optional digit-group separator, dsp the same with dots and
+	// dashes (phone numbers).
+	sp  = `[ \x{00A0}\x{202F}]?`
+	dsp = `[ .\x{00A0}\x{202F}-]?`
+)
+
 func stripSpaces(s string) string {
-	return strings.NewReplacer(" ", "", ".", "", "-", "").Replace(s)
+	return strings.NewReplacer(" ", "", ".", "", "-", "", nbsp, "", narrowNbsp, "").Replace(s)
 }
 
 // NewNIR detects the French social security number (FR_NIR), validated by
@@ -41,7 +52,7 @@ func stripSpaces(s string) string {
 func NewNIR(language string) *recognizer.PatternRecognizer {
 	return must("FrNirRecognizer", "FR_NIR", language, []pii.Pattern{{
 		Name:  "NIR (weak)",
-		Regex: regexp.MustCompile(`\b[12][ ]?\d{2}[ ]?\d{2}[ ]?(\d{2}|2[AB])[ ]?\d{3}[ ]?\d{3}[ ]?\d{2}\b`),
+		Regex: regexp.MustCompile(`\b[12]` + sp + `\d{2}` + sp + `\d{2}` + sp + `(\d{2}|2[AB])` + sp + `\d{3}` + sp + `\d{3}` + sp + `\d{2}\b`),
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("sécurité sociale", "sécu", "nir", "insee", "assuré"),
@@ -76,7 +87,7 @@ func nirKey(nir string) bool {
 func NewSIREN(language string) *recognizer.PatternRecognizer {
 	return must("FrSirenRecognizer", "FR_SIREN", language, []pii.Pattern{{
 		Name:  "SIREN (weak)",
-		Regex: regexp.MustCompile(`\b\d{3}[ ]?\d{3}[ ]?\d{3}\b`),
+		Regex: regexp.MustCompile(`\b\d{3}` + sp + `\d{3}` + sp + `\d{3}\b`),
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("siren", "entreprise", "société", "rcs"),
@@ -90,7 +101,7 @@ func NewSIREN(language string) *recognizer.PatternRecognizer {
 func NewSIRET(language string) *recognizer.PatternRecognizer {
 	return must("FrSiretRecognizer", "FR_SIRET", language, []pii.Pattern{{
 		Name:  "SIRET (weak)",
-		Regex: regexp.MustCompile(`\b\d{3}[ ]?\d{3}[ ]?\d{3}[ ]?\d{5}\b`),
+		Regex: regexp.MustCompile(`\b\d{3}` + sp + `\d{3}` + sp + `\d{3}` + sp + `\d{5}\b`),
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("siret", "établissement", "facture"),
@@ -100,29 +111,36 @@ func NewSIRET(language string) *recognizer.PatternRecognizer {
 		}))
 }
 
-// NewLicensePlate detects SIV license plates (FR_LICENSE_PLATE), format
-// AA-123-AA, letters I, O and U excluded.
+// NewLicensePlate detects French license plates (FR_LICENSE_PLATE): SIV,
+// format AA-123-AA with letters I, O and U excluded, and FNI, issued before
+// 2009 and still on the road: 1 to 4 digits, 2 or 3 letters (no I or O) and
+// a department (01-95, 2A, 2B, 971-976), as in 1234 AB 29.
 func NewLicensePlate(language string) *recognizer.PatternRecognizer {
 	return must("FrLicensePlateRecognizer", "FR_LICENSE_PLATE", language, []pii.Pattern{{
 		Name:  "Plaque SIV",
 		Regex: regexp.MustCompile(`\b[A-HJ-NP-TV-Z]{2}-\d{3}-[A-HJ-NP-TV-Z]{2}\b`),
+		Score: 0.4,
+	}, {
+		Name:  "Plaque FNI",
+		Regex: regexp.MustCompile(`\b\d{1,4}[ -]?[A-HJ-NP-Z]{2,3}[ -]?(?:0[1-9]|[1-8]\d|9[0-5]|2[AB]|97[1-6])\b`),
 		Score: 0.4,
 	}},
 		recognizer.WithContextWords("immatriculation", "plaque", "véhicule", "voiture"))
 }
 
 // NewPhone detects French phone numbers (FR_PHONE_NUMBER), national
-// (06 01 02 03 04) and international (+33 6 ...) formats.
+// (06 01 02 03 04) and international (+33 6 ..., +33 (0)6 ...) formats.
 func NewPhone(language string) *recognizer.PatternRecognizer {
 	return must("FrPhoneRecognizer", "FR_PHONE_NUMBER", language, []pii.Pattern{
 		{
 			Name:  "Téléphone national",
-			Regex: regexp.MustCompile(`\b0[1-9](?:[ .-]?\d{2}){4}\b`),
+			Regex: regexp.MustCompile(`\b0[1-9](?:` + dsp + `\d{2}){4}\b`),
 			Score: 0.4,
 		},
 		{
-			Name:  "Téléphone international",
-			Regex: regexp.MustCompile(`(?:\+33|0033)[ .-]?[1-9](?:[ .-]?\d{2}){4}\b`),
+			Name: "Téléphone international",
+			// The trunk prefix is often kept in brackets: +33 (0)6 ...
+			Regex: regexp.MustCompile(`(?:\+33|0033)` + dsp + `(?:\(0\)` + dsp + `)?[1-9](?:` + dsp + `\d{2}){4}\b`),
 			Score: 0.5,
 		},
 	},

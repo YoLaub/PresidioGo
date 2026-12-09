@@ -88,7 +88,7 @@ tag). Overlaps are settled by score: `FR_PHONE_NUMBER` (0.75) beats
 | Generic | `CREDIT_CARD` (Luhn), `EMAIL_ADDRESS`, `IBAN_CODE` (mod 97), `IP_ADDRESS` (v4/v6), `URL`, `MAC_ADDRESS`, `CRYPTO` (base58check, bech32), `PHONE_NUMBER` (libphonenumber rules, many countries), `DATE_TIME` (ISO 8601 included), `UUID` |
 | United States | `US_SSN`, `US_ITIN`, `US_PASSPORT`, `US_DRIVER_LICENSE`, `US_BANK_NUMBER`, `ABA_ROUTING_NUMBER`, `US_NPI` (Luhn), `US_MBI`, `MEDICAL_LICENSE` (DEA) |
 | United Kingdom | `UK_NHS` (mod 11) |
-| France | `FR_NIR` (key 97, Corsica included), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV), `FR_PHONE_NUMBER` |
+| France | `FR_NIR` (key 97, Corsica included), `FR_SIREN`, `FR_SIRET` (Luhn), `FR_LICENSE_PLATE` (SIV and pre-2009 FNI), `FR_PHONE_NUMBER` |
 | Germany | `DE_TAX_ID` (MOD 11,10), `DE_TAX_NUMBER`, `DE_PASSPORT` and `DE_ID_CARD` (ICAO 9303), `DE_SOCIAL_SECURITY` (VKVV), `DE_HEALTH_INSURANCE` (SGB V), `DE_KFZ`, `DE_HANDELSREGISTER`, `DE_PLZ`, `DE_LANR`, `DE_BSNR`, `DE_VAT_ID`, `DE_FUEHRERSCHEIN` |
 | Spain | `ES_NIF` and `ES_NIE` (mod 23 check letter), `ES_PASSPORT` (off by default, as in Presidio) |
 | Italy | `IT_FISCAL_CODE` (check character), `IT_VAT_CODE` (check digit), `IT_DRIVER_LICENSE`, `IT_IDENTITY_CARD`, `IT_PASSPORT` |
@@ -124,7 +124,9 @@ paying an HTTP round trip per analysis. PresidioGo turns that around:
   guards against regressions. The end-to-end harness compares span by span
   with the official Presidio service, at every score level: **81/81 identical
   spans**, plus 39/39 on a Unicode corpus (accented or Cyrillic letters glued
-  to values, non-breaking spaces, non-ASCII digits, accented emails). Every
+  to values, non-breaking spaces, non-ASCII digits, accented emails). One deliberate
+  difference: PresidioGo also finds cards and IBANs grouped with non-breaking
+  spaces, which Presidio misses. Every
   non-NER entity of the default English service is covered. The 13 German
   recognizers give the same types, positions and scores as Presidio's on 46/46
   texts, the 3 Spanish ones on 16/16, the 5 Italian ones on 20/20.
@@ -171,10 +173,17 @@ on its own. What it brings, and what it does not:
   then stay secret. Pseudonymized data is still personal data under the GDPR
   (recital 26); only irreversible anonymization takes it out of the
   regulation's scope.
+- **LLMs**: `Pseudonymize` hides direct identifiers from an LLM provider and
+  `Restore` puts them back in its answer. The provider sees `<PERSON_1>`, not
+  the name; you still hold personal data, in the vault.
+- **Accountability** (art. 5(2), 30): `result.Audit()` counts what was masked, per
+  entity type and operator, without values or positions: it can go to logs or
+  to a periodic report (`Audit.Add` totals many calls).
 - **Detection is not exhaustive.** Regexes and checksums only see what has a
   format. A name (without NER), a postal address or health data written in
   plain words slip through. For special categories of data (art. 9), plan
   other controls.
+  Measured rates per entity on French text: [docs/detection-rates.md](docs/detection-rates.md).
 - **France**: NIR, SIREN, SIRET, license plates and French phone numbers,
   which Presidio lacks. Use of the NIR is strictly regulated in France:
   detecting it helps find it where it should not be (logs, tickets, exports).
@@ -236,14 +245,34 @@ func main() {
 More runnable examples: `go run ./examples/basic`, and the examples on
 [pkg.go.dev](https://pkg.go.dev/github.com/YoLaub/PresidioGo).
 
+### Pseudonymize before an LLM
+
+To send a text to an LLM without the personal data, use `Pseudonymize` with a
+`Vault`. The same value gets the same pseudonym (`<PERSON_1>`) for the whole
+conversation, so the LLM can still reason about who is who, and `Restore`
+puts the real values back in its answer, wherever they appear:
+
+```go
+vault := anonymizer.NewVault() // one per conversation
+out, _ := anonymizer.New().Pseudonymize(text, results, vault)
+// send out.Text to the LLM ... then:
+fmt.Println(vault.Restore(answer))
+```
+
+The vault keeps the original values in memory. `vault.Seal(key)` and
+`anonymizer.OpenVault(sealed, key)` store it encrypted (AES-GCM) between two
+requests. The match is exact: `06 12 34 56 78` and `0612345678` get two
+pseudonyms.
+
 ### NER (optional, `onnx` tag)
 
 NER adds the detection of people, places and organizations through BERT NER
 (int8 quantized model, ~110 MB). It needs cgo and ONNX Runtime:
 
 ```sh
-# 1. Download the model and onnxruntime 1.26.x
-./scripts/download-model.sh        # or scripts/download-model.ps1 on Windows
+# 1. Download the model and onnxruntime 1.26.x (Linux x64, macOS)
+./scripts/download-model.sh               # English model, or scripts/download-model.ps1 on Windows
+./scripts/download-model.sh multilingual  # French and 9 other languages (~180 MB)
 
 # 2. Point to the ONNX Runtime library
 export ONNXRUNTIME_LIB=/path/to/libonnxruntime.so
@@ -252,6 +281,12 @@ export ONNXRUNTIME_LIB=/path/to/libonnxruntime.so
 go build -tags onnx ./...
 go run -tags onnx ./examples/ner
 ```
+
+For French text, use the multilingual model (`onnx.New("models/bert-ner-multilingual")`):
+on the [French corpus](docs/detection-rates.md) it masks 89 % of names
+instead of 82 %, and wrongly tags 8 ordinary words as organizations instead
+of 257. Like the English model, it relies on capital letters: names written
+in lower case are mostly missed.
 
 Without the tag, these packages are simply left out of the build: nothing to
 install, nothing to configure.
