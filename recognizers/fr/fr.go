@@ -111,12 +111,18 @@ func NewSIRET(language string) *recognizer.PatternRecognizer {
 		}))
 }
 
-// NewLicensePlate detects SIV license plates (FR_LICENSE_PLATE), format
-// AA-123-AA, letters I, O and U excluded.
+// NewLicensePlate detects French license plates (FR_LICENSE_PLATE): SIV,
+// format AA-123-AA with letters I, O and U excluded, and FNI, issued before
+// 2009 and still on the road: 1 to 4 digits, 2 or 3 letters (no I or O) and
+// a department (01-95, 2A, 2B, 971-976), as in 1234 AB 29.
 func NewLicensePlate(language string) *recognizer.PatternRecognizer {
 	return must("FrLicensePlateRecognizer", "FR_LICENSE_PLATE", language, []pii.Pattern{{
 		Name:  "Plaque SIV",
 		Regex: regexp.MustCompile(`\b[A-HJ-NP-TV-Z]{2}-\d{3}-[A-HJ-NP-TV-Z]{2}\b`),
+		Score: 0.4,
+	}, {
+		Name:  "Plaque FNI",
+		Regex: regexp.MustCompile(`\b\d{1,4}[ -]?[A-HJ-NP-Z]{2,3}[ -]?(?:0[1-9]|[1-8]\d|9[0-5]|2[AB]|97[1-6])\b`),
 		Score: 0.4,
 	}},
 		recognizer.WithContextWords("immatriculation", "plaque", "véhicule", "voiture"))
