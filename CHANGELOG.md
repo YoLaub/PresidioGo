@@ -13,6 +13,8 @@ from 1.0.0 on, a breaking change to the public API needs a new major version.
   `Vault.Seal` and `OpenVault` to store the vault encrypted with AES-GCM.
 - `docs/detection-rates.md`: measured masking rates per entity on a synthetic French corpus,
   regenerated and checked by `go test`.
+- `Result.Audit` and `Audit.Add`: what an anonymization masked, per entity type and operator,
+  without values or positions, for logs and reports.
 - `scripts/download-model.sh multilingual` (and `.ps1 multilingual`): a NER model for French and 9
   other languages, measured against the English one on the French corpus. The `.sh` script
   now also fetches onnxruntime for macOS.

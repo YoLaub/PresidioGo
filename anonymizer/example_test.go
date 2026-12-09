@@ -1,6 +1,7 @@
 package anonymizer_test
 
 import (
+	"encoding/json"
 	"fmt"
 
 	"github.com/YoLaub/PresidioGo/anonymizer"
@@ -58,4 +59,17 @@ func ExampleEngine_Pseudonymize() {
 	// Output:
 	// <PERSON_1> asks: can <PERSON_2> call <PERSON_1> back?
 	// Yes: Paul Martin will call Marie Dupont tomorrow.
+}
+
+// Audit tells what was masked without carrying the values: safe to log.
+func ExampleResult_Audit() {
+	text := "Marie Dupont, NIR 2 84 05 76 451 089 46"
+	out, _ := anonymizer.New().Anonymize(text, []pii.Result{
+		{EntityType: "PERSON", Start: 0, End: 12, Score: 0.85},
+		{EntityType: "FR_NIR", Start: 18, End: 39, Score: 1},
+	}, nil)
+	raw, _ := json.Marshal(out.Audit())
+	fmt.Println(string(raw))
+	// Output:
+	// {"count":2,"by_entity":{"FR_NIR":1,"PERSON":1},"by_operator":{"replace":2}}
 }
