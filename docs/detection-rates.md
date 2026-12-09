@@ -45,7 +45,7 @@ below.
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `IBAN_CODE` | 58 | 72.4 % | 0.0 % | 27.6 % | 72.4 % |
 | `CREDIT_CARD` | 59 | 96.6 % | 0.0 % | 3.4 % | 89.8 % |
-| `FR_LICENSE_PLATE` | 69 | 73.9 % | 0.0 % | 26.1 % | 73.9 % |
+| `FR_LICENSE_PLATE` | 69 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `IP_ADDRESS` | 51 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 
 False positives (detections on text that holds no personal data), over 500 texts:
@@ -70,7 +70,7 @@ False positives (detections on text that holds no personal data), over 500 texts
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `IBAN_CODE` | 58 | 72.4 % | 0.0 % | 27.6 % | 72.4 % |
 | `CREDIT_CARD` | 59 | 96.6 % | 0.0 % | 3.4 % | 89.8 % |
-| `FR_LICENSE_PLATE` | 69 | 73.9 % | 0.0 % | 26.1 % | 73.9 % |
+| `FR_LICENSE_PLATE` | 69 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `IP_ADDRESS` | 51 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 
 False positives (detections on text that holds no personal data), over 500 texts:
@@ -91,8 +91,9 @@ False positives (detections on text that holds no personal data), over 500 texts
 - **IBANs grouped with no-break spaces are missed** (all of them), as in
   Presidio (data-privacy-stack/presidio#2438). Card numbers grouped the same
   way are masked under another type, or missed.
-- **Pre-2009 license plates (`1234 AB 29`) are not detected**: only the
-  current `AB-123-CD` format is.
+- **Pre-2009 license plates (`1234 AB 29`) are found** with the current
+  `AB-123-CD` format. A date in capitals with a two-digit year
+  (`12 MAR 24`) has the same shape and is masked as a plate.
 - **`+33 (0)6 …` leaks its first characters**: the number is found without
   the `+33 (0)` prefix.
 - **Random 9- and 14-digit numbers pass Luhn one time in ten** and are then
@@ -136,7 +137,7 @@ with another runtime version.
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `IBAN_CODE` | 58 | 72.4 % | 0.0 % | 27.6 % | 72.4 % |
 | `CREDIT_CARD` | 59 | 96.6 % | 0.0 % | 3.4 % | 89.8 % |
-| `FR_LICENSE_PLATE` | 69 | 73.9 % | 5.8 % | 20.3 % | 73.9 % |
+| `FR_LICENSE_PLATE` | 69 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `IP_ADDRESS` | 51 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 
 False positives (detections on text that holds no personal data), over 500 texts:
@@ -165,7 +166,7 @@ False positives (detections on text that holds no personal data), over 500 texts
 | `FR_SIRET` | 36 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `IBAN_CODE` | 58 | 72.4 % | 0.0 % | 27.6 % | 72.4 % |
 | `CREDIT_CARD` | 59 | 96.6 % | 0.0 % | 3.4 % | 89.8 % |
-| `FR_LICENSE_PLATE` | 69 | 73.9 % | 0.0 % | 26.1 % | 73.9 % |
+| `FR_LICENSE_PLATE` | 69 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 | `IP_ADDRESS` | 51 | 100.0 % | 0.0 % | 0.0 % | 100.0 % |
 
 False positives (detections on text that holds no personal data), over 500 texts:
