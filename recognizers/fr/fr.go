@@ -32,8 +32,19 @@ func must(name, entity, language string, patterns []pii.Pattern, opts ...recogni
 	return r
 }
 
+// Word processors group digits with no-break spaces: every separator below
+// also accepts them.
+const (
+	nbsp       = "\u00a0"
+	narrowNbsp = "\u202f"
+	// sp is an optional digit-group separator, dsp the same with dots and
+	// dashes (phone numbers).
+	sp  = `[ \x{00A0}\x{202F}]?`
+	dsp = `[ .\x{00A0}\x{202F}-]?`
+)
+
 func stripSpaces(s string) string {
-	return strings.NewReplacer(" ", "", ".", "", "-", "").Replace(s)
+	return strings.NewReplacer(" ", "", ".", "", "-", "", nbsp, "", narrowNbsp, "").Replace(s)
 }
 
 // NewNIR detects the French social security number (FR_NIR), validated by
@@ -41,7 +52,7 @@ func stripSpaces(s string) string {
 func NewNIR(language string) *recognizer.PatternRecognizer {
 	return must("FrNirRecognizer", "FR_NIR", language, []pii.Pattern{{
 		Name:  "NIR (weak)",
-		Regex: regexp.MustCompile(`\b[12][ ]?\d{2}[ ]?\d{2}[ ]?(\d{2}|2[AB])[ ]?\d{3}[ ]?\d{3}[ ]?\d{2}\b`),
+		Regex: regexp.MustCompile(`\b[12]` + sp + `\d{2}` + sp + `\d{2}` + sp + `(\d{2}|2[AB])` + sp + `\d{3}` + sp + `\d{3}` + sp + `\d{2}\b`),
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("sécurité sociale", "sécu", "nir", "insee", "assuré"),
@@ -76,7 +87,7 @@ func nirKey(nir string) bool {
 func NewSIREN(language string) *recognizer.PatternRecognizer {
 	return must("FrSirenRecognizer", "FR_SIREN", language, []pii.Pattern{{
 		Name:  "SIREN (weak)",
-		Regex: regexp.MustCompile(`\b\d{3}[ ]?\d{3}[ ]?\d{3}\b`),
+		Regex: regexp.MustCompile(`\b\d{3}` + sp + `\d{3}` + sp + `\d{3}\b`),
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("siren", "entreprise", "société", "rcs"),
@@ -90,7 +101,7 @@ func NewSIREN(language string) *recognizer.PatternRecognizer {
 func NewSIRET(language string) *recognizer.PatternRecognizer {
 	return must("FrSiretRecognizer", "FR_SIRET", language, []pii.Pattern{{
 		Name:  "SIRET (weak)",
-		Regex: regexp.MustCompile(`\b\d{3}[ ]?\d{3}[ ]?\d{3}[ ]?\d{5}\b`),
+		Regex: regexp.MustCompile(`\b\d{3}` + sp + `\d{3}` + sp + `\d{3}` + sp + `\d{5}\b`),
 		Score: 0.3,
 	}},
 		recognizer.WithContextWords("siret", "établissement", "facture"),
@@ -117,12 +128,12 @@ func NewPhone(language string) *recognizer.PatternRecognizer {
 	return must("FrPhoneRecognizer", "FR_PHONE_NUMBER", language, []pii.Pattern{
 		{
 			Name:  "Téléphone national",
-			Regex: regexp.MustCompile(`\b0[1-9](?:[ .-]?\d{2}){4}\b`),
+			Regex: regexp.MustCompile(`\b0[1-9](?:` + dsp + `\d{2}){4}\b`),
 			Score: 0.4,
 		},
 		{
 			Name:  "Téléphone international",
-			Regex: regexp.MustCompile(`(?:\+33|0033)[ .-]?[1-9](?:[ .-]?\d{2}){4}\b`),
+			Regex: regexp.MustCompile(`(?:\+33|0033)` + dsp + `[1-9](?:` + dsp + `\d{2}){4}\b`),
 			Score: 0.5,
 		},
 	},
