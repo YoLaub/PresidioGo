@@ -265,8 +265,9 @@ NER adds the detection of people, places and organizations through BERT NER
 (int8 quantized model, ~110 MB). It needs cgo and ONNX Runtime:
 
 ```sh
-# 1. Download the model and onnxruntime 1.26.x
-./scripts/download-model.sh        # or scripts/download-model.ps1 on Windows
+# 1. Download the model and onnxruntime 1.26.x (Linux x64, macOS)
+./scripts/download-model.sh               # English model, or scripts/download-model.ps1 on Windows
+./scripts/download-model.sh multilingual  # French and 9 other languages (~180 MB)
 
 # 2. Point to the ONNX Runtime library
 export ONNXRUNTIME_LIB=/path/to/libonnxruntime.so
@@ -275,6 +276,12 @@ export ONNXRUNTIME_LIB=/path/to/libonnxruntime.so
 go build -tags onnx ./...
 go run -tags onnx ./examples/ner
 ```
+
+For French text, use the multilingual model (`onnx.New("models/bert-ner-multilingual")`):
+on the [French corpus](docs/detection-rates.md) it masks 89 % of names
+instead of 82 %, and wrongly tags 8 ordinary words as organizations instead
+of 257. Like the English model, it relies on capital letters: names written
+in lower case are mostly missed.
 
 Without the tag, these packages are simply left out of the build: nothing to
 install, nothing to configure.

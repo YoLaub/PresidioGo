@@ -61,23 +61,29 @@ func TestPublishedRates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := beginMarker + "\n\n" + measured(t, eng) + endMarker
+	checkSection(t, beginMarker, endMarker, measured(t, eng))
+}
 
+// checkSection compares the generated section between begin and end in
+// docs/detection-rates.md with body, and rewrites it with -update.
+func checkSection(t *testing.T, begin, end, body string) {
+	t.Helper()
+	got := begin + "\n\n" + body + end
 	doc, err := os.ReadFile(docPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	text := string(doc)
-	i, j := strings.Index(text, beginMarker), strings.Index(text, endMarker)
+	i, j := strings.Index(text, begin), strings.Index(text, end)
 	if i < 0 || j < i {
 		t.Fatalf("%s: markers not found", docPath)
 	}
-	current := text[i : j+len(endMarker)]
+	current := text[i : j+len(end)]
 	if current == got {
 		return
 	}
 	if *update {
-		if err := os.WriteFile(docPath, []byte(text[:i]+got+text[j+len(endMarker):]), 0o644); err != nil {
+		if err := os.WriteFile(docPath, []byte(text[:i]+got+text[j+len(end):]), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		return
