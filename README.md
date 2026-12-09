@@ -178,6 +178,7 @@ on its own. What it brings, and what it does not:
   format. A name (without NER), a postal address or health data written in
   plain words slip through. For special categories of data (art. 9), plan
   other controls.
+  Measured rates per entity on French text: [docs/detection-rates.md](docs/detection-rates.md).
 - **France**: NIR, SIREN, SIRET, license plates and French phone numbers,
   which Presidio lacks. Use of the NIR is strictly regulated in France:
   detecting it helps find it where it should not be (logs, tickets, exports).

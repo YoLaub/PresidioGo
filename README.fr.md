@@ -174,6 +174,7 @@ fait pas :
   a un format. Un nom (sans le NER), une adresse postale ou une donnée de santé
   écrite en toutes lettres passent à travers. Pour les données sensibles
   (art. 9), prévoyez d'autres contrôles.
+  Taux mesurés par entité sur du texte français (en anglais) : [docs/detection-rates.md](docs/detection-rates.md).
 - **France** : NIR, SIREN, SIRET, plaques et téléphones français, absents de
   Presidio. L'usage du NIR est strictement encadré en France : le détecter aide
   à le repérer là où il ne devrait pas être (logs, tickets, exports).
