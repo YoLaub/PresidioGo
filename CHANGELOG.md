@@ -11,6 +11,8 @@ from 1.0.0 on, a breaking change to the public API needs a new major version.
 - `Engine.Pseudonymize` and `Vault`: consistent pseudonyms (`<PERSON_1>`) for a whole
   conversation, `Vault.Restore` to put the values back in any text (an LLM answer),
   `Vault.Seal` and `OpenVault` to store the vault encrypted with AES-GCM.
+- `docs/detection-rates.md`: measured masking rates per entity on a synthetic French corpus,
+  regenerated and checked by `go test`.
 
 ## [1.0.1] - 2026-12-04
 
